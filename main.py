@@ -1,13 +1,22 @@
+from scenarios.auditory_hallucination import patient_case
+from scenarios.behavior_engine import update_patient_state
 
-import platform
+print("=== PsychNurse AI ===")
+print("Patient:", patient_case["name"])
 
+initial_state = patient_case["patient_state"]
 
-def main():
-    print("Hello, PsychNurse AI!")
-    print("Device:", platform.system())
-    print("Project: Psychiatric Nursing AI Simulation")
-    print("Status: Ready for development!")
+print("\nInitial State:")
+print(initial_state)
 
+# Untuk sementara kategori respons ditentukan manual
+response_type = "dismissive"
 
-if __name__ == "__main__":
-    main()
+updated_state = update_patient_state(
+    initial_state,
+    response_type
+)
+
+print("\nStudent Response:", response_type)
+print("Updated State:")
+print(updated_state)
