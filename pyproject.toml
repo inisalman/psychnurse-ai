@@ -1,0 +1,7 @@
+[project]
+name = "psychnurse-ai"
+version = "0.1.0"
+description = "AI-powered psychiatric nursing simulation for therapeutic communication training"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = []
