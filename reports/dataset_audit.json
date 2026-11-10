@@ -1,0 +1,14 @@
+{
+  "dataset": "hllzmz/synthetic-mental-health-convos",
+  "sample_size": 100,
+  "columns": [
+    "conversations"
+  ],
+  "valid_conversations": 100,
+  "role_distribution": {
+    "system": 100,
+    "user": 368,
+    "assistant": 367
+  },
+  "average_message_length": 301.63
+}

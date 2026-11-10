@@ -5,5 +5,7 @@ description = "AI-powered psychiatric nursing simulation for therapeutic communi
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "datasets>=5.2.0",
     "gradio>=6,<7",
+    "pandas>=3.1.1",
 ]
