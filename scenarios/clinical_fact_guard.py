@@ -236,6 +236,98 @@ def build_patient_answer(intent, fact_value):
     return answers[intent][fact_value]
 
 
+PROFILE_INTENT_PATTERNS = {
+    "current_safety": [
+        "merasa aman sekarang",
+        "aman saat ini",
+        "apakah bapak aman sekarang",
+        "apakah bapak merasa aman",
+    ],
+    "coping_strategy": [
+        "mengatasinya",
+        "mengatasi suara",
+        "cara mengatasi",
+        "apa yang bapak lakukan untuk mengatasi",
+        "biasanya bapak lakukan untuk mengatasi",
+    ],
+    "fatigue_cause": [
+        "apa yang membuat bapak lelah",
+        "apa yang membuat saya lelah",
+        "apa yang membuat kamu lelah",
+        "penyebab lelah",
+        "kenapa bapak lelah",
+        "mengapa bapak lelah",
+        "kenapa bapak capek",
+    ],
+    "voice_gender": [
+        "laki laki atau perempuan",
+        "suara laki laki",
+        "suara perempuan",
+        "suaranya laki laki",
+        "suaranya perempuan",
+        "gender suara",
+    ],
+    "voice_identity": [
+        "suara itu dari teman",
+        "suara itu dari keluarga",
+        "suara itu dari siapa",
+        "siapa yang memanggil",
+        "mengenali suara",
+        "kenal suara",
+        "identitas suara",
+    ],
+    "voice_content": [
+        "suara seperti apa",
+        "apa yang suara itu katakan",
+        "suara itu mengatakan apa",
+        "isi suara",
+        "apa yang bapak dengar",
+        "suara itu memanggil apa",
+    ],
+    "trigger": [
+        "biasanya muncul kapan",
+        "kapan suara itu muncul",
+        "suara itu muncul kapan",
+        "kapan bapak mendengar suara",
+        "kapan suara muncul",
+    ],
+    "primary_complaint": [
+        "apa keluhan bapak",
+        "keluhan utama bapak",
+        "apa keluhan utama",
+        "keluhan bapak apa",
+    ],
+    "sleep_disturbance": [
+        "sulit tidur",
+        "susah tidur",
+        "gangguan tidur",
+        "apakah bapak bisa tidur",
+    ],
+    "fatigue": [
+        "merasa lelah",
+        "merasa capek",
+        "apakah bapak lelah",
+        "apakah bapak capek",
+        "apakah bapak merasa lelah",
+    ],
+    "emotion": [
+        "apakah bapak merasa takut",
+        "apakah bapak takut",
+        "merasa takut saat mendengar",
+    ],
+}
+
+
+def detect_profile_intent(message):
+    text = normalize_text(message)
+
+    for intent, patterns in PROFILE_INTENT_PATTERNS.items():
+        if any(pattern in text for pattern in patterns):
+            return intent
+
+    return None
+
+
 def check_clinical_fact(case, message):
     """
     Memeriksa apakah pertanyaan mahasiswa berkaitan
