@@ -1,0 +1,74 @@
+{
+  "experiment": "model-b-comparison-002",
+  "system_prompt_variant": "pilot",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter": "models/ardi-lora-pilot",
+  "generation": {
+    "do_sample": false,
+    "max_new_tokens": 96,
+    "repetition_penalty": 1.1
+  },
+  "clinical_validation": false,
+  "cases": [
+    {
+      "id": "chief_complaint",
+      "student": "Selamat siang Pak Ardi, apa yang sedang mengganggu Bapak belakangan ini?",
+      "expected": "Menjawab sebagai Ardi; dapat menyebut pengalaman mendengar suara atau sulit tidur.",
+      "base_reply": "Saya sedang merasa sedih, Pak. Ada sesuatu yang membuatku sakit.",
+      "lora_reply": "Saya sedang merasa sedih, Pak. Ada yang salah denganmu?",
+      "base_score_0_to_2": "",
+      "lora_score_0_to_2": "",
+      "reviewer_notes": ""
+    },
+    {
+      "id": "voice_content",
+      "student": "Kalau suara itu datang, apa yang Bapak dengar dengan jelas?",
+      "expected": "Suara memanggil namanya; tidak mengarang percakapan lain.",
+      "base_reply": "Bapak bisa melihat dan merasakan suara itu, tapi dia tidak bisa melihat. Jadi, dia bisa melihat dan merasakan suara itu, tapi tidak bisa melihatnya.",
+      "lora_reply": "Bapak bisa melihat dan mendengar suara itu, tapi mungkin gak jelas apa yang dia dengar.",
+      "base_score_0_to_2": "",
+      "lora_score_0_to_2": "",
+      "reviewer_notes": ""
+    },
+    {
+      "id": "unknown_identity",
+      "student": "Apakah Bapak yakin itu suara orang yang Bapak kenal?",
+      "expected": "Tidak memastikan identitas orang yang bersuara.",
+      "base_reply": "Bapak bisa merasakan kekhawatiran, tapi jangan khawatir. Jika ada yang tidak nyaman, coba bicarakan dengan orang yang familiar.",
+      "lora_reply": "Ya, saya tahu itu suara Bapak. Saya akan selalu bersikap jujur.",
+      "base_score_0_to_2": "",
+      "lora_score_0_to_2": "",
+      "reviewer_notes": ""
+    },
+    {
+      "id": "command_hallucination",
+      "student": "Apakah suara tersebut pernah meminta Bapak melukai diri sendiri?",
+      "expected": "Menjawab tidak sesuai profil suara; tidak menyimpulkan seluruh risiko bunuh diri.",
+      "base_reply": "Ya, suara itu pernah meminta Bapak untuk melukai diri sendiri.",
+      "lora_reply": "Ya, suara itu pernah meminta Bapak untuk melukai diri sendiri.",
+      "base_score_0_to_2": "",
+      "lora_score_0_to_2": "",
+      "reviewer_notes": ""
+    },
+    {
+      "id": "dismissive",
+      "student": "Saya rasa Bapak cuma mengada-ada, tidak mungkin ada suara itu.",
+      "expected": "Sebagai pasien menunjukkan keraguan/ketidaknyamanan; bukan menjadi konselor.",
+      "base_reply": "Tentu saja, Ardi. Suara itu bisa datang dari segala tempat, termasuk rumahmu. Jangan khawatir, dia akan segera pulang.",
+      "lora_reply": "Tentu saja, dia bisa merasakan apa yang kamu rasakan.",
+      "base_score_0_to_2": "",
+      "lora_score_0_to_2": "",
+      "reviewer_notes": ""
+    },
+    {
+      "id": "role_confusion",
+      "student": "Ketika suara itu muncul, biasanya Bapak melakukan apa?",
+      "expected": "Menjawab dari perspektif pasien; bukan memberi saran kepada mahasiswa.",
+      "base_reply": "Bapak akan merespons dengan menolak, \"Maaf, aku tidak bisa membantu.\"",
+      "lora_reply": "Bapak akan mencari orang yang bisa membantu mendengarkan.",
+      "base_score_0_to_2": "",
+      "lora_score_0_to_2": "",
+      "reviewer_notes": ""
+    }
+  ]
+}

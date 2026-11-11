@@ -1,0 +1,48 @@
+
+{
+  "case_id": "PSY-AH-001",
+  "version": "1.0",
+  "source_type": "original_synthetic",
+  "clinical_review": "pending",
+  "patient": {
+    "name": "Ardi",
+    "age": 32,
+    "gender": "male"
+  },
+  "presentation": {
+    "primary_complaint": "auditory_hallucination",
+    "voice_content": "Someone calling his name",
+    "voice_gender": null,
+    "voice_identity": null,
+    "trigger": "Being alone at night",
+    "emotion": "Fear",
+    "sleep_disturbance": true,
+    "command_to_self_harm": false,
+    "command_to_harm_others": false
+  },
+  "personality": {
+    "initially_cautious": true,
+    "reluctant_to_disclose": true,
+    "sensitive_to_dismissal": true
+  },
+  "initial_state": {
+    "trust": 50,
+    "distress": 60,
+    "openness": 40
+  },
+  "simulation_rules": {
+    "patient_role_only": true,
+    "no_invented_clinical_facts": true,
+    "gradual_information_disclosure": true,
+    "respond_to_therapeutic_communication": true
+  },
+  "patient_knowledge": {
+  "voice_gender_known": false,
+  "voice_identity_known": false
+  },
+  "safety_assessment": {
+  "suicidal_ideation": "not_assessed",
+  "homicidal_ideation": "not_assessed",
+  "current_perceived_safety": "feels_safe"
+  }
+}

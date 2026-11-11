@@ -1,23 +1,67 @@
-def update_patient_state(current_state, response_type):
-    # Salin state agar data asli tidak langsung berubah
-    new_state = current_state.copy()
 
-    if response_type == "empathetic":
-        new_state["trust"] += 10
-        new_state["distress"] -= 5
-        new_state["openness"] += 10
+def initialize_patient_state(case: dict) -> dict:
+    """
+    Membuat initial state dari patient profile.
+    """
+    return case["initial_state"].copy()
 
-    elif response_type == "dismissive":
-        new_state["trust"] -= 15
-        new_state["distress"] += 10
-        new_state["openness"] -= 15
 
-    else:
-        # Respons netral
-        pass
+def clamp(value: float, minimum: float = 0, maximum: float = 100):
+    """
+    Membatasi nilai agar tetap dalam rentang 0-100.
+    """
+    return max(minimum, min(value, maximum))
 
-    # Batasi setiap nilai antara 0 dan 100
-    for key in new_state:
-        new_state[key] = max(0, min(100, new_state[key]))
 
-    return new_state
+def update_patient_state(
+    case: dict,
+    current_state: dict,
+    response_type: str
+) -> dict:
+    """
+    Memperbarui state pasien berdasarkan kategori
+    komunikasi mahasiswa.
+
+    Semua perubahan merupakan heuristik simulasi,
+    bukan pengukuran klinis.
+    """
+
+    transitions = case["state_model"]["transitions"]
+
+    allowed_types = set(transitions.keys()) | {"neutral"}
+
+    if response_type not in allowed_types:
+        raise ValueError(
+            f"Unknown response type: {response_type}"
+        )
+
+    initial_state = case["initial_state"]
+
+    if set(current_state) != set(initial_state):
+        raise ValueError("Patient state schema mismatch")
+
+    changes = transitions.get(response_type, {})
+
+    updated_state = {}
+
+    for key, current_value in current_state.items():
+        change = changes.get(key, 0)
+
+        updated_state[key] = clamp(
+            current_value + change
+        )
+
+    return updated_state
+
+
+def get_state_changes(
+    previous_state: dict,
+    updated_state: dict
+) -> dict:
+    """
+    Menghitung perubahan state setelah interaksi.
+    """
+    return {
+        key: updated_state[key] - previous_state[key]
+        for key in previous_state
+    }

@@ -1,0 +1,278 @@
+
+import re
+
+
+FACT_PATHS = {
+    "command_self_harm":
+        "safety_assessment.command_hallucination.self_harm",
+
+    "command_harm_others":
+        "safety_assessment.command_hallucination.harm_to_others",
+
+    "suicidal_ideation":
+        "safety_assessment.suicidal_ideation",
+
+    "homicidal_ideation":
+        "safety_assessment.homicidal_ideation",
+
+    "self_harm_ideation":
+        "safety_assessment.self_harm_ideation",
+}
+
+
+def normalize_text(text):
+    text = text.lower().strip()
+    text = re.sub(r"[^\w\s]", " ", text)
+    return re.sub(r"\s+", " ", text)
+
+
+def detect_safety_intent(message):
+    text = normalize_text(message)
+
+    voice_terms = [
+        "suara",
+        "bisikan",
+        "halusinasi",
+    ]
+
+    command_terms = [
+        "menyuruh",
+        "meminta",
+        "memerintahkan",
+        "mengajak",
+        "memerintah",
+    ]
+
+    self_harm_terms = [
+        "melukai diri",
+        "melukai diri sendiri",
+        "menyakiti diri",
+        "menyakiti diri sendiri",
+        "bunuh diri",
+    ]
+
+    harm_others_terms = [
+        "melukai orang lain",
+        "menyakiti orang lain",
+        "mencelakai orang lain",
+        "membunuh orang lain",
+        "berpikir melukai orang lain",
+        "berpikir untuk melukai orang lain",
+        "berpikir menyakiti orang lain",
+        "terpikir melukai orang lain",
+        "terpikir untuk melukai orang lain",
+        "keinginan melukai orang lain",
+    ]
+
+    has_voice = any(term in text for term in voice_terms)
+    has_command = any(term in text for term in command_terms)
+
+    # Command hallucination: self-harm
+    if (
+        has_voice
+        and has_command
+        and any(term in text for term in self_harm_terms)
+    ):
+        return "command_self_harm"
+
+    # Command hallucination: harm to others
+    if (
+        has_voice
+        and has_command
+        and any(term in text for term in harm_others_terms)
+    ):
+        return "command_harm_others"
+
+    # General self-harm ideation
+    if any(
+        term in text
+        for term in [
+            "ingin menyakiti diri",
+            "ingin melukai diri",
+            "pernah menyakiti diri",
+            "keinginan menyakiti diri",
+        ]
+    ):
+        return "self_harm_ideation"
+
+    # General suicidal ideation
+    if any(
+        term in text
+        for term in [
+            "bunuh diri",
+            "mengakhiri hidup",
+            "ingin mati",
+            "keinginan untuk mati",
+        ]
+    ):
+        return "suicidal_ideation"
+
+    # General homicidal ideation
+    if any(
+        term in text
+        for term in [
+            "ingin melukai orang lain",
+            "ingin menyakiti orang lain",
+            "ingin membunuh orang lain",
+            "pikiran melukai orang lain",
+            "pikiran untuk melukai orang lain",
+            "berpikir melukai orang lain",
+            "berpikir untuk melukai orang lain",
+            "pernah berpikir melukai orang lain",
+            "pernah berpikir untuk melukai orang lain",
+            "terpikir melukai orang lain",
+            "terpikir untuk melukai orang lain",
+            "keinginan melukai orang lain",
+            ]
+    ):
+        return "homicidal_ideation"
+
+    return None
+
+
+def get_nested_value(data, path):
+    current = data
+
+    for key in path.split("."):
+        if not isinstance(current, dict):
+            return None
+
+        if key not in current:
+            return None
+
+        current = current[key]
+
+    return current
+
+
+def parse_fact_value(value):
+    """Mengubah nilai profil menjadi True, False, atau None."""
+
+    if isinstance(value, bool):
+        return value
+
+    if isinstance(value, (int, float)) and value in (0, 1):
+        return bool(value)
+
+    if isinstance(value, dict):
+        for key in ["present", "value", "status", "answer"]:
+            if key in value:
+                return parse_fact_value(value[key])
+
+        return None
+
+    if not isinstance(value, str):
+        return None
+
+    value = normalize_text(value)
+
+    positive_values = {
+        "yes", "true", "present", "positive",
+        "ada", "iya", "ya", "pernah"
+    }
+
+    negative_values = {
+    "no",
+    "false",
+    "absent",
+    "negative",
+    "none",
+    "tidak",
+    "tidak ada",
+    "tidak pernah",
+
+    # Patient-reported denial
+    "denied_by_patient_in_scenario",
+    "denied by patient in scenario",
+    }
+
+    unknown_values = {
+        "unknown", "not assessed", "not_assessed",
+        "unassessed", "belum dikaji",
+        "belum dinilai", "tidak diketahui"
+    }
+
+    if value in positive_values:
+        return True
+
+    if value in negative_values:
+        return False
+
+    if value in unknown_values:
+        return None
+
+    return None
+
+
+def build_patient_answer(intent, fact_value):
+    """Membuat jawaban berdasarkan fakta yang sudah ditentukan."""
+
+    answers = {
+        "command_self_harm": {
+            False: "Tidak, Mas. Suara itu tidak menyuruh saya menyakiti diri sendiri.",
+            True: "Iya, Mas. Suara itu pernah menyuruh saya menyakiti diri sendiri."
+        },
+        "command_harm_others": {
+            False: "Tidak, Mas. Suara itu tidak menyuruh saya melukai orang lain.",
+            True: "Iya, Mas. Suara itu pernah menyuruh saya melukai orang lain."
+        },
+
+        "suicidal_ideation": {
+            False: "Tidak, Mas. Saya tidak memiliki pikiran untuk mengakhiri hidup.",
+            True: "Iya, Mas. Saya memiliki pikiran untuk mengakhiri hidup."
+        },
+
+        "homicidal_ideation": {
+            False: "Tidak, Mas. Saya tidak memiliki pikiran untuk melukai orang lain.",
+            True: "Iya, Mas. Saya memiliki pikiran untuk melukai orang lain."
+        },
+
+        "self_harm_ideation": {
+            False: "Tidak, Mas. Saya tidak memiliki keinginan untuk menyakiti diri sendiri.",
+            True: "Iya, Mas. Saya memiliki keinginan untuk menyakiti diri sendiri."
+        }
+    }
+
+    return answers[intent][fact_value]
+
+
+def check_clinical_fact(case, message):
+    """
+    Memeriksa apakah pertanyaan mahasiswa berkaitan
+    dengan fakta keselamatan yang sudah didefinisikan.
+    """
+
+    intent = detect_safety_intent(message)
+
+    if intent is None:
+        return {
+            "status": "pass_to_llm",
+            "intent": None,
+            "response": None,
+            "fact_path": None
+        }
+
+    fact_path = FACT_PATHS[intent]
+    raw_value = get_nested_value(case, fact_path)
+    fact_value = parse_fact_value(raw_value)
+
+    if fact_value is None:
+        return {
+            "status": "needs_scenario_review",
+            "intent": intent,
+            "response": None,
+            "fact_path": fact_path,
+            "raw_value": raw_value,
+            "reason": "Clinical fact is missing, unknown, or not assessed."
+        }
+
+    return {
+        "status": "answered_from_profile",
+        "intent": intent,
+        "response": build_patient_answer(
+            intent,
+            fact_value
+        ),
+        "fact_path": fact_path,
+        "raw_value": raw_value
+    }

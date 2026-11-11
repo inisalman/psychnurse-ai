@@ -1,0 +1,10 @@
+{
+  "case_id": "PSY-AH-001",
+  "sessions": 6,
+  "training_examples": 18,
+  "independent_patients": 1,
+  "source": "original_synthetic",
+  "clinical_review": "pending",
+  "purpose": "pipeline_smoke_test",
+  "training_approved_for_clinical_use": false
+}
