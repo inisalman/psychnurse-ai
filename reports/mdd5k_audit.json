@@ -1,0 +1,23 @@
+{
+  "source": "lemonsis/MDD-5k",
+  "file_counts": {
+    "MDD_5k": 925,
+    "Label": 925,
+    "raw_data": 1
+  },
+  "readable_dialogue_files": 925,
+  "errors": {},
+  "example_schema": {
+    "type": "list",
+    "length": 5,
+    "first_item": {
+      "type": "dict",
+      "fields": {
+        "conversation": "list"
+      }
+    }
+  },
+  "training_approved": false,
+  "privacy_review": "pending",
+  "license_review": "pending"
+}

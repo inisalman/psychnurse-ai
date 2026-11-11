@@ -1,0 +1,25 @@
+{
+  "dataset": "thu-coai/esconv",
+  "split": "train",
+  "conversations": 910,
+  "seeker_turns": 13889,
+  "candidate_pairs": 10072,
+  "sample_saved": 30,
+  "problem_distribution": {
+    "job crisis": 199,
+    "ongoing depression": 255,
+    "breakup with partner": 168,
+    "problems with friends": 118,
+    "academic pressure": 105,
+    "conflict with parents": 9,
+    "Issues with Children": 9,
+    "Sleep Problems": 19,
+    "Appearance Anxiety": 8,
+    "Alcohol Abuse": 7,
+    "Procrastination": 7,
+    "Issues with Parents": 4,
+    "School Bullying": 2
+  },
+  "clinical_validation": "not_validated",
+  "training_approved": false
+}

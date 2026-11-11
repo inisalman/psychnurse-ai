@@ -1,0 +1,54 @@
+{
+  "source_repository": "ioana-raluca-zaman/Generating-conversations-with-hallucinations",
+  "total_files": 225,
+  "extensions": {
+    "": 1,
+    ".md": 1,
+    ".csv": 3,
+    ".json": 4,
+    ".txt": 213,
+    ".ipynb": 1,
+    ".py": 1,
+    ".xlsx": 1
+  },
+  "license_files_found": [],
+  "csv_files": [
+    {
+      "file": "analysis/Rater_2_Full_Evaluation_Anonymized.csv",
+      "columns": [
+        "Conversation ID",
+        "Validity/Realism",
+        "Comments on validity",
+        "Presence of Hallucinations",
+        "Type of Hallucinations",
+        "Other Symptoms Present",
+        "Other Observations"
+      ],
+      "rows": 200
+    },
+    {
+      "file": "analysis/Rater_1_Full_Evaluation_Anonymized.csv",
+      "columns": [
+        "Conversation ID",
+        "Validity/Realism",
+        "Comments on validity",
+        "Presence of Hallucinations",
+        "Type of Hallucinations",
+        "Other Symptoms Present",
+        "Other Observations"
+      ],
+      "rows": 200
+    },
+    {
+      "file": "analysis/conversations_metadata.csv",
+      "columns": [
+        "conversation_id",
+        "has_hallucinations",
+        "hallucination_type"
+      ],
+      "rows": 200
+    }
+  ],
+  "training_approved": false,
+  "clinical_validation": "requires_review"
+}

@@ -14,3 +14,6 @@ data/processed/
 
 # Hugging Face cache lokal
 .cache/
+
+models/
+data/external/

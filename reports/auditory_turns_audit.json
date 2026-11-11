@@ -1,0 +1,14 @@
+{
+  "source": "hallucination-study",
+  "candidate_type": "auditory_metadata",
+  "statistics": {
+    "dialogues": 62,
+    "invalid_rows": 0,
+    "patient_turns": 2946,
+    "psychiatrist_turns": 2941,
+    "response_pairs": 2885
+  },
+  "clinical_validation": "not_verified",
+  "license_status": "permission_required",
+  "training_approved": false
+}

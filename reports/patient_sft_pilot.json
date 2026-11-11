@@ -1,0 +1,10 @@
+{
+  "dataset": "PsychNurse AI Ardi Pilot",
+  "source": "original_synthetic",
+  "sessions": 6,
+  "training_examples": 18,
+  "independent_cases": 1,
+  "split": "pilot_train_only",
+  "clinical_validation": false,
+  "ready_for_production": false
+}
