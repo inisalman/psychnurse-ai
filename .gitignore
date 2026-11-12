@@ -17,3 +17,5 @@ data/processed/
 
 models/
 data/external/
+
+.venv-lora/

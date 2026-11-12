@@ -70,35 +70,44 @@ class PatientLLM:
 
         print("PsychNurse AI ready!")
 
+
     def generate_response(
         self,
         messages: list,
         max_new_tokens: int = 120
     ) -> str:
 
-        inputs = self.tokenizer.apply_chat_template(
+        # 1. Format conversation menggunakan Qwen chat template
+        prompt = self.tokenizer.apply_chat_template(
             messages,
-            tokenize=True,
-            add_generation_prompt=True,
-            return_tensors="pt"
+            tokenize=False,
+            add_generation_prompt=True
+        )
+
+        # 2. Tokenisasi sekaligus membuat attention_mask
+        inputs = self.tokenizer(
+            prompt,
+            return_tensors="pt",
+            add_special_tokens=False,
+            return_attention_mask=True
         ).to(self.device)
 
+        # 3. Generate respons
         with torch.inference_mode():
-
             outputs = self.model.generate(
-                input_ids=inputs,
+                **inputs,
                 max_new_tokens=max_new_tokens,
-                do_sample=True,
-                temperature=0.7,
-                top_p=0.9,
+                do_sample=False,
                 repetition_penalty=1.1,
                 pad_token_id=self.tokenizer.eos_token_id
             )
 
+        # 4. Ambil token baru saja, bukan seluruh prompt
         new_tokens = outputs[
-            0, inputs.shape[-1]:
+            0, inputs["input_ids"].shape[-1]:
         ]
 
+        # 5. Decode menjadi teks
         response = self.tokenizer.decode(
             new_tokens,
             skip_special_tokens=True

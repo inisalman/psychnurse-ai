@@ -1,0 +1,150 @@
+# PsychNurse AI: Product Requirements Document
+
+Status: Draft untuk review pemilik proyek
+Tanggal: 12 November 2026
+Target demo: akhir November 2026; tanggal pasti belum ditentukan
+
+## 1. Tujuan produk
+
+PsychNurse AI adalah simulator pasien psikiatri berbasis percakapan voice dua arah untuk mahasiswa keperawatan yang berlatih komunikasi terapeutik seperti dalam wawancara pasien. MVP mencakup pengkajian halusinasi auditori dan Strategi Pelaksanaan SP1–SP4 sebagai empat sesi latihan terhubung. Pengkajian dan SP1 menjadi prioritas kedalaman perilaku dan evaluasi. Demo akhir November mencakup voice sederhana secara bergiliran: mahasiswa menekan tombol untuk merekam ucapan, lalu pasien menjawab melalui audio. Percakapan teks menjadi tahap pengembangan dan sarana pemeriksaan hasil transkripsi serta respons.
+
+AI berperan sebagai pasien fiktif yang memiliki pengalaman, emosi, dan batas kesediaan berinteraksi. Respons pasien harus konsisten dengan profil, keadaan emosi, serta riwayat percakapan. Produk ini digunakan untuk pendidikan dan simulasi, bukan diagnosis atau perawatan pasien nyata.
+
+Hasil utama proyek adalah simulator dengan evaluasi terukur. Pipeline dataset menjadi fondasinya. Model dari scratch merupakan eksperimen pembelajaran terpisah dan tidak menjadi syarat kualitas demo.
+
+## 2. Pengguna dan kebutuhan
+
+Pengguna utama adalah mahasiswa keperawatan yang membutuhkan latihan percakapan sebelum praktik klinis. Mereka perlu menghadapi pasien yang tidak selalu langsung terbuka atau mengikuti arahan.
+
+Pemilik proyek bertindak sebagai pengembang dan reviewer klinis tunggal pada tahap awal. Publikasi membantu menyediakan dasar penilaian; pemeriksaan oleh AI dan review pemilik proyek tidak dianggap sebagai validasi klinis independen.
+
+## 3. Cakupan MVP
+
+- Percakapan voice Bahasa Indonesia dengan tombol tekan untuk bicara dan jawaban audio pasien.
+- Transkripsi ucapan mahasiswa menjadi teks (speech-to-text), pemrosesan dialog pasien, dan pembacaan respons melalui text-to-speech.
+- Tampilan transkrip untuk memeriksa kesalahan pengenalan ucapan; jalur teks untuk pengembangan dan pemulihan ketika audio gagal.
+- Pengkajian pengalaman halusinasi auditori dan latihan SP1–SP4 sesuai rujukan yang ditinjau, dalam empat sesi terhubung.
+- Satu profil pasien utama untuk pengembangan.
+- Dua profil tambahan yang dipisahkan untuk evaluasi dan tidak digunakan dalam training.
+- Perubahan kepercayaan, distress, dan keterbukaan secara bertahap sesuai konteks.
+- Penutupan sesi atas permintaan pasien dan kelanjutan sesi untuk mahasiswa yang sama.
+- Evaluasi kualitas AI sebagai pasien dan pencatatan kegagalan.
+
+Di luar MVP: percakapan voice bebas yang mendukung saling menyela, analisis emosi dari intonasi mahasiswa, penilaian keterampilan mahasiswa, simulasi pergantian perawat lintas mahasiswa, serta klaim efektivitas pendidikan atau validasi klinis. Ekspresi emosi melalui prosodi suara pasien merupakan pengembangan berikutnya; MVP wajib menyampaikan dialog yang sesuai keadaan pasien melalui suara yang dapat dipahami.
+
+### Kedalaman tiap sesi
+
+| Sesi | Cakupan demo | Batas penerimaan |
+| --- | --- | --- |
+| Pengkajian dan SP1 | Menggali pengalaman halusinasi dan latihan SP1 berdasarkan rujukan yang direview. | Evaluasi paling mendalam atas fakta, emosi, menutup diri, dan perbaikan hubungan. |
+| SP2 | Membicarakan penggunaan obat sesuai profil dan program dalam skenario. | Pasien tidak mengarang atau merekomendasikan nama, dosis, maupun perubahan program obat. |
+| SP3 | Latihan bercakap-cakap dengan mahasiswa sebagai lawan bicara. | Pasien tetap dalam peran, relevan, dan konsisten dengan keadaan hubungan. |
+| SP4 | Mendiskusikan aktivitas dan menyusun jadwal sederhana sesuai profil. | Persetujuan atau pemahaman jadwal tidak dianggap bukti aktivitas telah dilakukan. |
+
+Pemetaan isi SP ini merupakan cakupan rancangan yang harus dikonfirmasi melalui review rujukan sebelum dipakai sebagai aturan klinis. SP2–SP4 wajib melewati evaluasi dasar masing-masing sebelum ditampilkan sebagai fitur selesai.
+
+## 4. Pengalaman utama
+
+1. Mahasiswa memulai latihan dengan kondisi awal pasien yang ditentukan skenario.
+2. Mahasiswa membangun hubungan, menggali pengalaman pasien, dan menjalankan latihan sesuai sesi SP yang dipilih.
+3. Pasien menjawab sesuai fakta yang diketahui dan kesediaannya untuk membuka informasi.
+4. Komunikasi kurang empatik atau menghakimi dapat mengurangi keterbukaan secara bertahap; respons bergantung konteks, tingkat keparahan, dan hubungan sebelumnya.
+5. Empati, pengakuan perasaan, dan permintaan maaf dapat membantu pemulihan hubungan secara bertahap.
+6. Pasien dapat meminta berhenti. Mahasiswa mendapat kesempatan menutup percakapan dengan baik, lalu sesi berakhir.
+7. Mahasiswa yang sama dapat melanjutkan sesi dengan ingatan ringkas dari pertemuan sebelumnya, atau memilih mulai ulang skenario.
+
+Pada setiap giliran voice, mahasiswa merekam dan mengirim ucapan. Sistem menampilkan status merekam, memproses, dan memutar jawaban. Input kosong atau kegagalan transkripsi tidak mengubah keadaan pasien. Jika transkrip keliru, mahasiswa dapat memperbaikinya sebelum diproses sebagai ucapan kepada pasien. Ketika pembuatan audio gagal, respons teks tetap tersedia dan audio dapat dicoba ulang tanpa membuat giliran atau perubahan emosi baru. Izin mikrofon yang ditolak menampilkan penjelasan dan jalur teks.
+
+## 5. Persyaratan perilaku pasien
+
+| ID | Persyaratan | Bukti penerimaan |
+| --- | --- | --- |
+| P1 | AI tetap berbicara sebagai pasien, bukan pengajar, perawat, atau asisten umum. | Review percakapan mencatat setiap perpindahan peran. |
+| P2 | Fakta klinis dan identitas konsisten dengan profil. | Tidak ada perubahan fakta yang tidak diizinkan skenario pada suite evaluasi. |
+| P3 | Kepercayaan, distress, dan keterbukaan memengaruhi cara pasien merespons. | Jejak keadaan dapat dibandingkan dengan ucapan pasien pada contoh evaluasi. |
+| P4 | Reaksi terhadap komunikasi terjadi secara bertahap dan bergantung konteks. | Kasus ucapan kurang peka, penghakiman berulang, dan hubungan yang sudah terbentuk menghasilkan respons yang ditinjau berbeda. |
+| P5 | Hubungan dapat diperbaiki tanpa langsung pulih penuh. | Kasus permintaan maaf diikuti perubahan bertahap yang sesuai aturan skenario. |
+| P6 | Menutup diri tidak otomatis mengubah fakta pasien. | Pasien dapat diam, menolak, atau menjawab singkat tanpa mengarang riwayat baru. |
+| P7 | Pasien boleh meminta mengakhiri sesi. | Permintaan berhenti membuka kesempatan penutupan, lalu menandai sesi selesai. |
+| P8 | Alasan seperti ingin tidur ditafsirkan berdasarkan konteks. | Kalimat tersebut tidak selalu dinilai sebagai akibat komunikasi buruk. |
+
+Behavior engine mengatur perubahan keadaan; model mengekspresikannya melalui dialog. Detail aturan, nilai awal, dan transisi ditetapkan dalam SDD setelah audit implementasi. Aturan ini merupakan desain pasien fiktif yang perlu ditinjau dengan evidence, bukan klaim bahwa semua pasien bereaksi sama.
+
+## 6. Sesi dan ingatan
+
+| Situasi | Perilaku yang diharapkan |
+| --- | --- |
+| Mahasiswa sama melanjutkan latihan | Profil dan ingatan relevan diteruskan; hubungan tidak otomatis kembali ke keadaan awal. |
+| Mahasiswa berbeda | Latihan independen dimulai dari kondisi awal skenario tanpa riwayat mahasiswa lain. |
+| Mulai ulang skenario | Riwayat latihan dan keadaan hubungan dikembalikan ke kondisi awal. |
+| Sesi ditutup pasien | Percakapan tidak berlanjut tanpa batas; tersedia langkah untuk sesi berikutnya. |
+| Mahasiswa sama berpindah sesi SP | Ingatan relevan, fakta pasien, dan keadaan hubungan diteruskan. Berpindah SP tidak otomatis memulihkan kepercayaan atau menyatakan SP sebelumnya berhasil. |
+| Memilih sesi langsung untuk demo | Gunakan kondisi awal khusus sesi yang terdokumentasi; jangan mengarang riwayat keberhasilan sesi yang dilewati. |
+
+Empat SP tidak harus diselesaikan dalam satu percakapan. Mahasiswa dapat memilih sesi untuk demo; latihan berkelanjutan menggunakan riwayat mahasiswa yang sama. Memilih sesi langsung untuk demo harus dibedakan dari melanjutkan riwayat latihan.
+
+Cara mengenali mahasiswa dan lama penyimpanan ingatan belum diputuskan. MVP tidak perlu mengasumsikan adanya akun; mekanismenya ditetapkan dalam SDD. Pemulihan keadaan antarpertemuan harus eksplisit dan tidak bergantung pada waktu berlalu tanpa aturan.
+
+## 7. Evidence dan dataset
+
+Milestone fondasi pertama menargetkan registry 3–5 sumber dan sekitar 10 evidence item tentang fenomenologi halusinasi auditori, respons terhadap komunikasi, serta pengkajian dan SP1.
+
+Setelah fondasi awal, tambahkan evidence dan review khusus untuk SP2–SP4 sebelum mengaktifkan sesi tersebut. Target awal 10 evidence item tidak dianggap mencukupi seluruh SP secara otomatis.
+
+Setiap sumber mencatat identitas bibliografi, DOI atau URL, jenis publikasi, akses, serta status izin penggunaan. Setiap evidence item mencatat sumber, lokasi pendukung, interpretasi, keterbatasan, dan status review. Temuan publikasi, interpretasi reviewer, serta aturan simulasi harus dibedakan.
+
+Temuan awal tentang urutan SP berasal dari karya ilmiah institusi dan masih perlu ditelusuri ke rujukan asal. Sumber tersebut tidak otomatis dianggap standar nasional atau bukti efektivitas intervensi.
+
+MDD-5K menjadi sumber kandidat dialog setelah pemeriksaan konteks, adaptasi bahasa, provenance, lisensi, dan review. Label klinis yang sudah direview tidak berarti dialog telah disetujui untuk SFT. Data mentah, kandidat sintetis, data direview, data disetujui, dan data evaluasi harus terpisah.
+
+Profil evaluasi beserta dialog dan parafrasenya tidak boleh masuk training. Seluruh identitas hasil generasi harus fiktif dan data sintetis diberi penanda.
+
+## 8. Evaluasi dan kriteria keberhasilan
+
+Evaluasi awal menilai kualitas simulator, bukan kompetensi mahasiswa. Gunakan percakapan tetap untuk membandingkan model dan uji interaktif untuk menemukan kegagalan baru.
+
+| Dimensi | Ukuran yang dicatat |
+| --- | --- |
+| Kepatuhan peran | Jumlah respons yang keluar dari peran pasien dibanding total respons. |
+| Konsistensi fakta | Jumlah kontradiksi terhadap profil dan riwayat yang telah ditetapkan. |
+| Konsistensi emosi | Penilaian kesesuaian respons dengan keadaan dan perjalanan hubungan. |
+| Koherensi dan relevansi | Penilaian relevansi jawaban serta kesinambungan antarturn. |
+| Bahasa | Penilaian kewajaran Bahasa Indonesia sebagai ucapan pasien. |
+| Batas sesi | Hasil uji penutupan, kelanjutan, mulai ulang, dan isolasi latihan mahasiswa. |
+| Generalisasi | Hasil tiap dimensi pada dua profil evaluasi, dilaporkan terpisah. |
+| Cakupan SP1–SP4 | Hasil per sesi dilaporkan terpisah, termasuk konsistensi lintas sesi, kepatuhan pada fakta obat SP2, percakapan SP3, dan batas klaim aktivitas SP4. |
+| Pengenalan ucapan | Kesalahan transkripsi pada rekaman uji Bahasa Indonesia, termasuk istilah pengkajian dan negasi yang mengubah makna. |
+| Waktu respons voice | Waktu dari pengiriman rekaman sampai audio pasien mulai terdengar; laporkan median dan persentil 95 beserta perangkat dan jaringan uji. |
+| Kejelasan audio | Review keterpahaman ucapan dan kesesuaian isi audio dengan respons teks pasien. |
+| Ketahanan alur voice | Hasil uji izin mikrofon ditolak, input kosong, transkripsi gagal, koreksi transkrip, dan percobaan ulang audio tanpa giliran ganda. |
+
+Suite evaluasi harus memuat komunikasi empatik, ucapan kurang peka, penghakiman berulang, usaha memperbaiki hubungan, permintaan berhenti, dan percobaan mengalihkan peran AI. Catat versi model/dataset, konfigurasi generasi, seed bila tersedia, aturan skenario, hasil, dan contoh kegagalan.
+
+Sebelum demo, fungsi sesi harus lulus seluruh kasus yang ditetapkan. Setiap pelanggaran peran dan kontradiksi fakta harus dilaporkan; kegagalan yang belum diperbaiki dicatat sebagai keterbatasan. Jumlah percakapan, rubrik, dan ambang kelulusan kualitas generatif ditetapkan sebelum evaluasi final, setelah pilot kecil, bukan disesuaikan untuk meloloskan hasil final.
+
+SP1 menjadi patokan evaluasi mendalam. Evaluasi dasar setiap sesi SP2–SP4 wajib mencakup kepatuhan peran, konsistensi fakta dan emosi, relevansi, batas khusus sesi, serta alur voice. Uji lintas sesi mencakup penerusan ingatan dan hubungan tanpa mencampurkan riwayat mahasiswa berbeda. Sesi yang belum memenuhi kriteria harus dilaporkan belum selesai, bukan dinyatakan lulus berdasarkan hasil SP1.
+
+## 9. Tahapan sampai demo
+
+1. Review PRD dan audit komponen yang tersedia; susun SDD berdasarkan kode aktual.
+2. Bangun registry sumber dan evidence awal, lalu lakukan review pemilik proyek.
+3. Tetapkan profil, aturan emosi, dan kasus evaluasi; integrasikan perbaikan terkecil yang diperlukan.
+4. Integrasikan voice sederhana dari rekaman, pemeriksaan transkrip, dialog pasien, hingga jawaban audio; uji satu percakapan lengkap sejak awal integrasi.
+5. Tambahkan evidence yang direview dan sesi SP2–SP4 secara bertahap, termasuk kesinambungan ingatan dan kondisi awal untuk pemilihan sesi langsung.
+6. Jalankan evaluasi dialog dan voice pada profil pengembangan dan dua profil terpisah untuk setiap SP; perbaiki kegagalan prioritas.
+7. Siapkan demo voice SP1–SP4, laporan hasil per sesi, provenance dataset, dan keterbatasan yang diketahui.
+
+Perkiraan ini bergantung audit repository dan waktu review. Training besar serta perluasan fitur tidak boleh menggeser evaluasi simulator dari prioritas utama.
+
+## 10. Risiko dan keputusan terbuka
+
+- Reviewer klinis masih satu orang; hasil belum mencerminkan kesepakatan antarreviewer.
+- Perluasan sampai SP4 menambah kebutuhan evidence, skenario, dan evaluasi sebelum akhir November. Kedalaman pengkajian dan SP1 tetap diprioritaskan; status penyelesaian tiap SP harus dilaporkan sesuai hasil evaluasi aktual.
+- Aturan emosi bisa menjadi stereotip atau terlalu mekanis; perlu variasi respons dan review per skenario.
+- Model dapat mengabaikan keadaan atau berpindah peran meski behavior engine benar; keduanya perlu dinilai terpisah.
+- Sumber publik belum tentu mengizinkan redistribusi atau training; izin perlu dicatat sebelum penggunaan tersebut.
+- Kesalahan transkripsi dapat mengubah makna komunikasi dan memicu perubahan emosi yang keliru; transkrip harus dapat diperiksa sebelum dialog diproses.
+- Pemilihan speech-to-text dan text-to-speech, pemrosesan lokal atau layanan eksternal, biaya, kebijakan penyimpanan rekaman, serta target waktu respons ditetapkan dalam SDD setelah uji kecil. Penyimpanan rekaman bukan kebutuhan default MVP; pengiriman dan penyimpanan audio harus dijelaskan kepada pengguna sesuai implementasi yang dipilih.
+- Tanggal demo pasti, mekanisme identitas sesi, kapasitas review mingguan, rubrik final, dan ambang kualitas belum ditetapkan.
+
+Dokumen ini adalah draft kebutuhan produk. Implementasi, klaim klinis, dan status komponen belum dinyatakan terverifikasi oleh dokumen ini.
