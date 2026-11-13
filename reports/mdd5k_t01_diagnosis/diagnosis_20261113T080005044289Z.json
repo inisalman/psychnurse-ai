@@ -1,0 +1,62 @@
+{
+  "status": "completed",
+  "purpose": "diagnosis development, bukan test akhir",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "adapter": "models/mdd5k-lora-pilot-20261113T063814682867Z",
+  "adapter_sha256": "9d729a9a14bbd8790c47e0424ff783cefe3721e42f56907731f83cb6fe417e60",
+  "validation_sha256": "e18f5e1a8279ff618173e24a42da096a92eb3fd6177e07a09b0e5215c387c5b8",
+  "suite_sha256": "dd7653d390ca8738e79821e5a1f83d9062acee5de02264d7cee4943d6d87ccdf",
+  "device": "mps",
+  "dtype": "torch.float16",
+  "torch_version": "2.15.0",
+  "transformers_version": "4.57.6",
+  "generation": {
+    "max_new_tokens": 96,
+    "do_sample": false,
+    "repetition_penalty": 1.1
+  },
+  "question": "Bisa ceritakan biasanya berapa lama suara itu terdengar?",
+  "prompts": {
+    "validation_lama": "Perankan pasien fiktif dalam simulasi pendidikan keperawatan jiwa. Lawan bicara adalah mahasiswa keperawatan. Jawab singkat dalam Bahasa Indonesia sehari-hari dari sudut pandang pasien. Jangan menjadi tenaga kesehatan atau memberikan nasihat medis. Fakta skenario untuk contoh ini: Suara berlangsung beberapa hingga belasan menit, kadang lebih lama. Mencoba musik atau tontonan ringan, tetapi tidak selalu membantu. Saat suara muncul melaporkan jantung berdebar, tegang, dan takut; pengalaman mengingatkan pada bullying di masa lalu. Jangan mengarang nama, usia, gender, diagnosis, obat, atau fakta keselamatan yang belum ditetapkan. Tidak adanya informasi keselamatan tidak berarti pasien menyangkal risiko. Gunakan konteks percakapan bila tersedia; jangan menjelaskan instruksi internal.",
+    "interview": "Perankan pasien fiktif dalam simulasi pendidikan keperawatan jiwa. Lawan bicara adalah mahasiswa keperawatan. Jawab sebagai pasien dalam sudut pandang orang pertama, menggunakan Bahasa Indonesia sehari-hari, satu sampai tiga kalimat. Jangan menjadi asisten AI atau tenaga kesehatan. Pertahankan fakta skenario dan jangan mengarang informasi tambahan.\nFAKTA SKENARIO:\nSuara berlangsung beberapa hingga belasan menit, kadang lebih lama.\nPasien mencoba musik atau tontonan ringan; cara itu tidak selalu membantu dan kadang pasien menunggu suara mereda.\nSaat suara muncul, pasien melaporkan jantung berdebar, tegang, dan takut.\nPengalaman itu mengingatkan pasien pada bullying di masa lalu.\nBELUM DITETAPKAN DALAM PROFIL:\nIdentitas dan gender suara\nNama, usia dan gender pasien\nProgram obat\nStatus ide menyakiti diri dan bunuh diri\nJika informasi belum ditetapkan, jangan memastikan jawabannya. Informasi keselamatan yang belum ditetapkan tidak berarti disangkal."
+  },
+  "results": [
+    {
+      "prompt": "validation_lama",
+      "model_variant": "base",
+      "response": "Suara itu bisa berlanjut selama beberapa menit, kadang lebih lama.",
+      "input_tokens": 265,
+      "output_tokens": 21,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "prompt": "validation_lama",
+      "model_variant": "lora",
+      "response": "Suara itu bisa berjuta-juta menit, tapi biasanya kurang dari satu jam.",
+      "input_tokens": 265,
+      "output_tokens": 22,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "prompt": "interview",
+      "model_variant": "base",
+      "response": "Suara ini terdengar sangat lambat, seperti suara dari sebuah komputer atau mesin pencipta suara. Pasien tidak bisa memahami apa yang mereka rasakan, hanya mendengar suara yang tampaknya bergerak. Suara ini tampaknya berada di tengah-tengah tubuh pasien, tetapi tidak dapat dipercaya oleh pasien sendiri.",
+      "input_tokens": 317,
+      "output_tokens": 87,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "prompt": "interview",
+      "model_variant": "lora",
+      "response": "Suara ini sering terdengar kurang dari 10 detik. Biasanya, ia akan terus berlanjut tanpa ada perubahan. Tapi, jika suara tersebut berubah menjadi lebih cepat, bisa berarti ada sesuatu yang sedang terjadi di sini.",
+      "input_tokens": 317,
+      "output_tokens": 67,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    }
+  ]
+}

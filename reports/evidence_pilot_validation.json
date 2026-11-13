@@ -1,0 +1,9 @@
+{
+  "structural_validation": "pass",
+  "source_count": 4,
+  "evidence_count": 10,
+  "errors": [],
+  "generation_ready_ids": [],
+  "readiness": "not_ready",
+  "limits": "Checks data structure and approval consistency only; does not verify truth, legal permission, source passage accuracy or clinical validity."
+}

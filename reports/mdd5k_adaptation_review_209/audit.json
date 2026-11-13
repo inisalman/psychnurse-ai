@@ -1,0 +1,47 @@
+{
+  "rows": 209,
+  "source_profiles": 19,
+  "source_dialogue_branches": 95,
+  "labels_unchanged": {
+    "denied": 17,
+    "ordinary_sound": 9,
+    "present": 167,
+    "unrelated": 9,
+    "ambiguous": 7
+  },
+  "source_safety_review_ids": [
+    "MDD-ID-073",
+    "MDD-ID-076",
+    "MDD-ID-095",
+    "MDD-ID-096",
+    "MDD-ID-101",
+    "MDD-ID-154",
+    "MDD-ID-175",
+    "MDD-ID-178",
+    "MDD-ID-181",
+    "MDD-ID-182",
+    "MDD-ID-185"
+  ],
+  "temporal_counts": {
+    "current_or_unspecified": 200,
+    "mixed_or_unclear": 3,
+    "sleep_or_dream": 5,
+    "past_only": 1
+  },
+  "cross_branch_present_denied_profiles": [
+    "patient_1004",
+    "patient_1025",
+    "patient_19",
+    "patient_824",
+    "patient_961"
+  ],
+  "source_rows_exactly_matched_to_raw_dialogue": 209,
+  "editorial_scope": "All 209 selected source questions and responses reviewed for condensed adaptation. Full branches are attached for contextual review; no claim of independent clinical or Mandarin verification.",
+  "approved_for_sft_in_this_package": 0,
+  "protected_files_sha256": {
+    "data/processed/mdd5k-audit/v3/curated_209.csv": "26adfde0a04757c3f478cf879f1d5be194a8f75dcd5c52d846d306423441ed08",
+    "data/processed/mdd5k-audit/v3/sft_review_queue.csv": "81af51a0bc60fb7f88c761716e7d8915ee17a09b053ea4da31332bfb7f830461",
+    "data/processed/mdd5k-audit/v3/PsychNurse_MDD5K_SFT_Review_Queue.csv": "81af51a0bc60fb7f88c761716e7d8915ee17a09b053ea4da31332bfb7f830461"
+  },
+  "draft_file_sha256": "064182428c474d6475d71678f1cf8d95ece0c1d71e030ea84feb546f53b4fb97"
+}

@@ -1,0 +1,46 @@
+{
+  "revision": "b31c2e8adaf85dbab2fd147faf9dc9bf7aef500a",
+  "file_sha256": "b718798d5cc666bd9c7c622b85f30f00ceb4b84abd97b980f480f770d334a6c3",
+  "rows": 8000,
+  "language_counts": {
+    "min": 1000,
+    "jav": 1000,
+    "tag": 1000,
+    "tam": 1000,
+    "ind": 1000,
+    "mal": 1000,
+    "tha": 1000,
+    "vie": 1000
+  },
+  "ind_rows": 1000,
+  "generators": {
+    "generated_convo_gpt4omini": {
+      "blank": 0,
+      "duplicate_exact": 0,
+      "min_chars": 1609,
+      "median_chars": 2193.0,
+      "max_chars": 3086
+    },
+    "generated_convo_gemini15flash": {
+      "blank": 0,
+      "duplicate_exact": 0,
+      "min_chars": 1466,
+      "median_chars": 2208.0,
+      "max_chars": 3507
+    },
+    "generated_convo_aya": {
+      "blank": 0,
+      "duplicate_exact": 0,
+      "min_chars": 1380,
+      "median_chars": 2357.5,
+      "max_chars": 3826
+    },
+    "generated_convo_llama31": {
+      "blank": 0,
+      "duplicate_exact": 0,
+      "min_chars": 1419,
+      "median_chars": 2305.0,
+      "max_chars": 3650
+    }
+  }
+}

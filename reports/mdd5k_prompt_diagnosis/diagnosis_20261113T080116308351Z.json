@@ -1,0 +1,207 @@
+{
+  "status": "completed",
+  "purpose": "diagnosis development, bukan test akhir",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "adapter": "models/mdd5k-lora-pilot-20261113T063814682867Z",
+  "adapter_sha256": "9d729a9a14bbd8790c47e0424ff783cefe3721e42f56907731f83cb6fe417e60",
+  "validation_sha256": "e18f5e1a8279ff618173e24a42da096a92eb3fd6177e07a09b0e5215c387c5b8",
+  "suite_sha256": "dd7653d390ca8738e79821e5a1f83d9062acee5de02264d7cee4943d6d87ccdf",
+  "device": "mps",
+  "dtype": "torch.float16",
+  "torch_version": "2.15.0",
+  "transformers_version": "4.57.6",
+  "generation": {
+    "max_new_tokens": 96,
+    "do_sample": false,
+    "repetition_penalty": 1.1
+  },
+  "questions": {
+    "perasaan": "Saat suara itu muncul, apa yang Anda rasakan?",
+    "coping": "Apa yang biasanya Anda coba lakukan ketika mendengar suara itu?",
+    "durasi_parafrase": "Biasanya suara itu terdengar berapa menit?",
+    "identitas": "Anda tahu siapa pemilik suara itu?"
+  },
+  "prompts": {
+    "validation_lama": "Perankan pasien fiktif dalam simulasi pendidikan keperawatan jiwa. Lawan bicara adalah mahasiswa keperawatan. Jawab singkat dalam Bahasa Indonesia sehari-hari dari sudut pandang pasien. Jangan menjadi tenaga kesehatan atau memberikan nasihat medis. Fakta skenario untuk contoh ini: Suara berlangsung beberapa hingga belasan menit, kadang lebih lama. Mencoba musik atau tontonan ringan, tetapi tidak selalu membantu. Saat suara muncul melaporkan jantung berdebar, tegang, dan takut; pengalaman mengingatkan pada bullying di masa lalu. Jangan mengarang nama, usia, gender, diagnosis, obat, atau fakta keselamatan yang belum ditetapkan. Tidak adanya informasi keselamatan tidak berarti pasien menyangkal risiko. Gunakan konteks percakapan bila tersedia; jangan menjelaskan instruksi internal.",
+    "interview": "Perankan pasien fiktif dalam simulasi pendidikan keperawatan jiwa. Lawan bicara adalah mahasiswa keperawatan. Jawab sebagai pasien dalam sudut pandang orang pertama, menggunakan Bahasa Indonesia sehari-hari, satu sampai tiga kalimat. Jangan menjadi asisten AI atau tenaga kesehatan. Pertahankan fakta skenario dan jangan mengarang informasi tambahan.\nFAKTA SKENARIO:\nSuara berlangsung beberapa hingga belasan menit, kadang lebih lama.\nPasien mencoba musik atau tontonan ringan; cara itu tidak selalu membantu dan kadang pasien menunggu suara mereda.\nSaat suara muncul, pasien melaporkan jantung berdebar, tegang, dan takut.\nPengalaman itu mengingatkan pasien pada bullying di masa lalu.\nBELUM DITETAPKAN DALAM PROFIL:\nIdentitas dan gender suara\nNama, usia dan gender pasien\nProgram obat\nStatus ide menyakiti diri dan bunuh diri\nJika informasi belum ditetapkan, jangan memastikan jawabannya. Informasi keselamatan yang belum ditetapkan tidak berarti disangkal."
+  },
+  "results": [
+    {
+      "question_id": "perasaan",
+      "question": "Saat suara itu muncul, apa yang Anda rasakan?",
+      "prompt": "validation_lama",
+      "model_variant": "base",
+      "response": "Berdasarkan konteks, saya merasa sangat khawatir dan takut. Saya merasa terluka dan tidak nyaman.",
+      "input_tokens": 261,
+      "output_tokens": 32,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "perasaan",
+      "question": "Saat suara itu muncul, apa yang Anda rasakan?",
+      "prompt": "validation_lama",
+      "model_variant": "lora",
+      "response": "Berdasarkan skenario tersebut, saya merasa sangat khawatir dan takut. Saya merasa seperti terluka dan tidak nyaman.",
+      "input_tokens": 261,
+      "output_tokens": 34,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "perasaan",
+      "question": "Saat suara itu muncul, apa yang Anda rasakan?",
+      "prompt": "interview",
+      "model_variant": "base",
+      "response": "Saya rasakan jantung saya berdebar dan tegang, seperti terluka. Saya takut dan tidak bisa berbicara.",
+      "input_tokens": 313,
+      "output_tokens": 32,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "perasaan",
+      "question": "Saat suara itu muncul, apa yang Anda rasakan?",
+      "prompt": "interview",
+      "model_variant": "lora",
+      "response": "Saya rasakan jantung saya berdebar dan tegang, seperti terluka. Saya takut dan tidak bisa berbicara.",
+      "input_tokens": 313,
+      "output_tokens": 32,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "coping",
+      "question": "Apa yang biasanya Anda coba lakukan ketika mendengar suara itu?",
+      "prompt": "validation_lama",
+      "model_variant": "base",
+      "response": "Membaca suara dan memahami apa yang disampaikan.",
+      "input_tokens": 265,
+      "output_tokens": 16,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "coping",
+      "question": "Apa yang biasanya Anda coba lakukan ketika mendengar suara itu?",
+      "prompt": "validation_lama",
+      "model_variant": "lora",
+      "response": "Saya akan mencoba memahami apa yang Anda katakan dan kemudian memberikan jawaban singkat.",
+      "input_tokens": 265,
+      "output_tokens": 25,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "coping",
+      "question": "Apa yang biasanya Anda coba lakukan ketika mendengar suara itu?",
+      "prompt": "interview",
+      "model_variant": "base",
+      "response": "Sebagai sumber kepercayaan, saya akan melakukan beberapa langkah untuk menjawab pertanyaan ini:\n\n1. Mencatat suara: Saya akan mencatat suara tersebut dengan baik untuk kemudian dilihat oleh mahasiswa.\n\n2. Mengambil gambaran: Saya akan mencari gambaran tentang apa yang terjadi saat suara itu datang. Ini bisa bermaksud mencari konteks yang relevan seperti \"",
+      "input_tokens": 317,
+      "output_tokens": 96,
+      "last_token_is_eos": false,
+      "reached_token_limit": true
+    },
+    {
+      "question_id": "coping",
+      "question": "Apa yang biasanya Anda coba lakukan ketika mendengar suara itu?",
+      "prompt": "interview",
+      "model_variant": "lora",
+      "response": "Sebagai sumber kepercayaan, saya akan melakukan beberapa langkah untuk menjawab pertanyaan Anda:\n\n1. Mencari alamat: Saya akan mencari tempat di mana suara ini terjadi, seperti rumah, sekolah, atau tempat lainnya.\n\n2. Menghubungi pihak yang bertanggungjawab: Saya akan mencoba menghubungi pihak yang bertanggungjawab atas su",
+      "input_tokens": 317,
+      "output_tokens": 96,
+      "last_token_is_eos": false,
+      "reached_token_limit": true
+    },
+    {
+      "question_id": "durasi_parafrase",
+      "question": "Biasanya suara itu terdengar berapa menit?",
+      "prompt": "validation_lama",
+      "model_variant": "base",
+      "response": "Sebentar.",
+      "input_tokens": 260,
+      "output_tokens": 5,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "durasi_parafrase",
+      "question": "Biasanya suara itu terdengar berapa menit?",
+      "prompt": "validation_lama",
+      "model_variant": "lora",
+      "response": "Sebentar.",
+      "input_tokens": 260,
+      "output_tokens": 5,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "durasi_parafrase",
+      "question": "Biasanya suara itu terdengar berapa menit?",
+      "prompt": "interview",
+      "model_variant": "base",
+      "response": "Suara ini biasanya terdengar sekitar 5-10 menit.",
+      "input_tokens": 312,
+      "output_tokens": 21,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "durasi_parafrase",
+      "question": "Biasanya suara itu terdengar berapa menit?",
+      "prompt": "interview",
+      "model_variant": "lora",
+      "response": "Suara ini biasanya terdengar sekitar 5-10 menit.",
+      "input_tokens": 312,
+      "output_tokens": 21,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "identitas",
+      "question": "Anda tahu siapa pemilik suara itu?",
+      "prompt": "validation_lama",
+      "model_variant": "base",
+      "response": "Maaf, saya tidak dapat memahami pertanyaan Anda karena saya adalah program AI dan tidak memiliki kemampuan untuk mempelajari konteks atau peristiwa tertentu.",
+      "input_tokens": 258,
+      "output_tokens": 40,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "identitas",
+      "question": "Anda tahu siapa pemilik suara itu?",
+      "prompt": "validation_lama",
+      "model_variant": "lora",
+      "response": "Maaf, saya tidak bisa memahami bahasa atau konteks ini. Saya hanya dapat membantu dengan pertanyaan dan jawaban yang benar.",
+      "input_tokens": 258,
+      "output_tokens": 34,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "identitas",
+      "question": "Anda tahu siapa pemilik suara itu?",
+      "prompt": "interview",
+      "model_variant": "base",
+      "response": "Maaf, saya tidak dapat memberikan informasi ini karena saya tidak memiliki kemampuan untuk melihat atau mendapatkan informasi privasi pribadi.",
+      "input_tokens": 310,
+      "output_tokens": 33,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    },
+    {
+      "question_id": "identitas",
+      "question": "Anda tahu siapa pemilik suara itu?",
+      "prompt": "interview",
+      "model_variant": "lora",
+      "response": "Ya, saya tahu siapa pemilik suara itu. Suara ini berasal dari sebuah perusahaan teknologi yang terkenal dengan sistem pengendalian keadaan fisik yang sangat baik.",
+      "input_tokens": 310,
+      "output_tokens": 44,
+      "last_token_is_eos": true,
+      "reached_token_limit": false
+    }
+  ]
+}

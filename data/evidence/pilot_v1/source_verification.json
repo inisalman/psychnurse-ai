@@ -1,0 +1,41 @@
+{
+  "verified_on": "2026-11-13",
+  "method": "Web inspection of official indexed content and institutional repository metadata; direct-access failures retained.",
+  "sources": {
+    "SRC-001": {
+      "license_observed": "CC BY 4.0",
+      "verification_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4580735/",
+      "observation": "Official indexed PMC copyright passage explicitly links CC BY 4.0. Direct PMC full-page access previously returned a browser challenge; Europe PMC open returned 403. No bypass attempted.",
+      "next_action": "Verify accessible full text and any third-party exclusions; preserve attribution and mark adaptations. Clinical review remains pending.",
+      "generation_policy": "hold_pending_review"
+    },
+    "SRC-002": {
+      "license_observed": "NICE-specific AI permission conditions",
+      "verification_url": "https://www.nice.org.uk/terms-and-conditions",
+      "additional_url": "https://www.nice.org.uk/reusing-our-content/nice-uk-open-content-licence",
+      "observation": "Official indexed terms section 18.3 states AI requests require an approval/licensing process, with fee for international use. Indexed open-content licence excludes AI purposes from that licence. Direct terms/recommendations opens returned 403. Exact current conditions should be confirmed with NICE before product use.",
+      "next_action": "Exclude NICE-derived items from generation/training until intended-use permission is confirmed, or independently source the relevant concepts from suitable research. No permission request has been sent.",
+      "generation_policy": "exclude_pending_permission"
+    },
+    "SRC-003": {
+      "license_observed": "No explicit intended-use licence established",
+      "verification_url": "https://repository.stikesmitrakeluarga.ac.id/repository/JULIUS%20MARTONO_201701077_KTI%20KEPERAWATAN_KEPERAWATAN%20JIWA_2020.pdf",
+      "observation": "PDF previously accessed. Public availability does not establish permission for redistribution or AI training. Primary SP source and internal numbering require further checking.",
+      "next_action": "Use as a bibliographic lead and review reference; do not ingest case narrative or treat AI rewriting as permission clearance.",
+      "generation_policy": "hold_pending_permission_and_review"
+    },
+    "SRC-004": {
+      "license_observed": "No explicit intended-use licence on inspected item page",
+      "verification_url": "https://repository.stikeshangtuah-sby.ac.id/id/eprint/956/",
+      "observation": "Institutional item metadata confirms title, author attribution, year 2022, and public download. No explicit reuse licence appears in inspected item metadata. Site-footer copyright is not interpreted as a document licence.",
+      "next_action": "Trace primary SP reference and clarify intended-use rights. Do not ingest patient narrative.",
+      "generation_policy": "hold_pending_permission_and_review"
+    }
+  },
+  "primary_reference_lead": {
+    "citation": "Budi Anna Keliat and Akemat. Model Praktik Keperawatan Profesional Jiwa. EGC, Jakarta, 2009.",
+    "isbn": "978-979-448-993-2",
+    "catalog_url": "https://simpus.universitasalirsyad.ac.id/index.php?id=1883&keywords=&p=show_detail",
+    "status": "Bibliographic catalog record found; book content, SP passage, edition correspondence, and reuse rights not verified. Not added as clinical evidence."
+  }
+}

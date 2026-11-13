@@ -1,0 +1,88 @@
+{
+  "seed": 47,
+  "source_revision": "b31c2e8adaf85dbab2fd147faf9dc9bf7aef500a",
+  "source_sha256": "b718798d5cc666bd9c7c622b85f30f00ceb4b84abd97b980f480f770d334a6c3",
+  "selection": "12 exact-topic groups, exclude previous review groups, sorted then seeded shuffle",
+  "grouping": "normalized exact ordered topic pair; semantic similarity not checked",
+  "partitions": {
+    "train_candidate": 8,
+    "validation_candidate": 2,
+    "dev_probe_candidate": 2
+  },
+  "review_status": "pending_human_review",
+  "training_export": false,
+  "records": [
+    {
+      "source_row_index_0based": 4587,
+      "exact_topic_group_id": "4b6a80456159a9a7",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "train_candidate"
+    },
+    {
+      "source_row_index_0based": 4845,
+      "exact_topic_group_id": "8ff1254731238570",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "train_candidate"
+    },
+    {
+      "source_row_index_0based": 4803,
+      "exact_topic_group_id": "4d0ce15dd7ad5df4",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "train_candidate"
+    },
+    {
+      "source_row_index_0based": 4061,
+      "exact_topic_group_id": "76d2925e6828903f",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "train_candidate"
+    },
+    {
+      "source_row_index_0based": 4794,
+      "exact_topic_group_id": "ea704e1ef3118af3",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "train_candidate"
+    },
+    {
+      "source_row_index_0based": 4890,
+      "exact_topic_group_id": "ecea75da89a6e774",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "train_candidate"
+    },
+    {
+      "source_row_index_0based": 4438,
+      "exact_topic_group_id": "7b5a1156bdd84f66",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "train_candidate"
+    },
+    {
+      "source_row_index_0based": 4507,
+      "exact_topic_group_id": "e740c2293989cb5f",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "train_candidate"
+    },
+    {
+      "source_row_index_0based": 4154,
+      "exact_topic_group_id": "2fae7f014c627cd8",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "validation_candidate"
+    },
+    {
+      "source_row_index_0based": 4784,
+      "exact_topic_group_id": "a4f77193267e9dba",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "validation_candidate"
+    },
+    {
+      "source_row_index_0based": 4335,
+      "exact_topic_group_id": "56b94237f08e917b",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "dev_probe_candidate"
+    },
+    {
+      "source_row_index_0based": 4075,
+      "exact_topic_group_id": "af9b48f54a6baa0b",
+      "other_rows_in_exact_topic_group": [],
+      "proposed_partition": "dev_probe_candidate"
+    }
+  ]
+}

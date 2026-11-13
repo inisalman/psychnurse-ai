@@ -1,0 +1,87 @@
+[
+  {
+    "source_id": "SRC-001",
+    "citation": "Woods et al. (2015). Experiences of hearing voices: analysis of a novel phenomenological survey. Lancet Psychiatry, 2(4), 323–331.",
+    "doi": "10.1016/S2215-0366(15)00006-1",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26360085/",
+    "source_type": "primary_mixed_methods_survey",
+    "retrieved_on": "2026-11-13",
+    "access_observation": "PubMed abstract and PMC indexed results/Table 4 retrieved; direct PMC open met browser challenge, not bypassed.",
+    "rights_observation": "CC BY stated in indexed PubMed record; exact licence version, exclusions and intended reuse need verification.",
+    "limitations": "Self-selected voice-hearing sample, n=153; varied clinical histories; not an Indonesian nursing intervention trial.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false,
+    "verification_update": {
+      "license_observed": "CC BY 4.0",
+      "verification_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4580735/",
+      "observation": "Official indexed PMC copyright passage explicitly links CC BY 4.0. Direct PMC full-page access previously returned a browser challenge; Europe PMC open returned 403. No bypass attempted.",
+      "next_action": "Verify accessible full text and any third-party exclusions; preserve attribution and mark adaptations. Clinical review remains pending.",
+      "generation_policy": "hold_pending_review"
+    }
+  },
+  {
+    "source_id": "SRC-002",
+    "citation": "NICE (2011). Service user experience in adult mental health: improving the experience of care for people using adult NHS mental health services. CG136.",
+    "doi": null,
+    "url": "https://www.nice.org.uk/guidance/cg136/chapter/Recommendations",
+    "source_type": "official_guideline",
+    "retrieved_on": "2026-11-13",
+    "access_observation": "Official NICE indexed recommendation excerpts retrieved; direct open returned 403. Full-page verification pending.",
+    "rights_observation": "NICE rights and reuse conditions not verified; full text not ingested for training.",
+    "limitations": "UK adult mental health guidance; not evidence for fixed causal emotion transitions in a simulator.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false,
+    "verification_update": {
+      "license_observed": "NICE-specific AI permission conditions",
+      "verification_url": "https://www.nice.org.uk/terms-and-conditions",
+      "additional_url": "https://www.nice.org.uk/reusing-our-content/nice-uk-open-content-licence",
+      "observation": "Official indexed terms section 18.3 states AI requests require an approval/licensing process, with fee for international use. Indexed open-content licence excludes AI purposes from that licence. Direct terms/recommendations opens returned 403. Exact current conditions should be confirmed with NICE before product use.",
+      "next_action": "Exclude NICE-derived items from generation/training until intended-use permission is confirmed, or independently source the relevant concepts from suitable research. No permission request has been sent.",
+      "generation_policy": "exclude_pending_permission"
+    }
+  },
+  {
+    "source_id": "SRC-003",
+    "citation": "Martono, Julius (2020). Asuhan Keperawatan pada Tn. A dengan Gangguan Persepsi Sensori: Halusinasi Pendengaran di Ruang Belimbing RSKD Duren Sawit. KTI, STIKes Mitra Keluarga.",
+    "doi": null,
+    "url": "https://repository.stikesmitrakeluarga.ac.id/repository/JULIUS%20MARTONO_201701077_KTI%20KEPERAWATAN_KEPERAWATAN%20JIWA_2020.pdf",
+    "source_type": "institutional_case_report",
+    "retrieved_on": "2026-11-13",
+    "access_observation": "Institutional PDF opened; theory/discussion SP passages inspected.",
+    "rights_observation": "Public access observed; no explicit redistribution/training permission established. Case narrative not ingested.",
+    "limitations": "Single case and secondary presentation of nursing methods; not national standard or controlled effectiveness evidence; internal numbering inconsistencies also observed.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false,
+    "verification_update": {
+      "license_observed": "No explicit intended-use licence established",
+      "verification_url": "https://repository.stikesmitrakeluarga.ac.id/repository/JULIUS%20MARTONO_201701077_KTI%20KEPERAWATAN_KEPERAWATAN%20JIWA_2020.pdf",
+      "observation": "PDF previously accessed. Public availability does not establish permission for redistribution or AI training. Primary SP source and internal numbering require further checking.",
+      "next_action": "Use as a bibliographic lead and review reference; do not ingest case narrative or treat AI rewriting as permission clearance.",
+      "generation_policy": "hold_pending_permission_and_review"
+    }
+  },
+  {
+    "source_id": "SRC-004",
+    "citation": "Suwastini, Pande Kadek (2022). Asuhan Keperawatan Jiwa pada Ny. M dengan Gangguan Persepsi Sensori: Halusinasi Pendengaran, Diagnosa Medis Skizofrenia Tak Terinci di Ruang Flamboyan Rumah Sakit Jiwa Menur Provinsi Jawa Timur. KIA, STIKES Hang Tuah Surabaya.",
+    "doi": null,
+    "url": "https://repository.stikeshangtuah-sby.ac.id/id/eprint/956/1/KIA_HALUSINASI_PANDE_fix_FIX.pdf",
+    "source_type": "institutional_case_report",
+    "retrieved_on": "2026-11-13",
+    "access_observation": "Institutional PDF opened; theory and discussion SP passages inspected.",
+    "rights_observation": "Public access observed; no explicit redistribution/training permission established. Case narrative not ingested.",
+    "limitations": "Single case; SP discussion cites Keliat & Akemat (2009), original not retrieved. Describes local application rather than establishing general efficacy.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false,
+    "verification_update": {
+      "license_observed": "No explicit intended-use licence on inspected item page",
+      "verification_url": "https://repository.stikeshangtuah-sby.ac.id/id/eprint/956/",
+      "observation": "Institutional item metadata confirms title, author attribution, year 2022, and public download. No explicit reuse licence appears in inspected item metadata. Site-footer copyright is not interpreted as a document licence.",
+      "next_action": "Trace primary SP reference and clarify intended-use rights. Do not ingest patient narrative.",
+      "generation_policy": "hold_pending_permission_and_review"
+    }
+  }
+]

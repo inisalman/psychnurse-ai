@@ -1,0 +1,23 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter": "models/mdd5k-lora-pilot-20261113T063814682867Z",
+  "device": "mps",
+  "dtype": "torch.float16",
+  "torch_version": "2.15.0",
+  "split": "validation",
+  "dataset_sha256": "e18f5e1a8279ff618173e24a42da096a92eb3fd6177e07a09b0e5215c387c5b8",
+  "generation": {
+    "max_new_tokens": 96,
+    "do_sample": false,
+    "repetition_penalty": 1.1
+  },
+  "results": [
+    {
+      "record_index": 0,
+      "question": "Berapa lama suara itu berlangsung? Bagaimana pengaruhnya dan apa yang Anda lakukan?",
+      "base_response": "Suara itu berlangsung beberapa menit. Pengaruhnya bisa mempengaruhi sikap pasien dan membuat mereka merasa terluka. Saya akan mencoba membantu dengan jawaban singkat.",
+      "lora_response": "Suara itu berlangsung beberapa menit. Menggunakan suara ini bisa membuat saya merasa terluka, seperti ketika jantung berdebar. Saya memilih untuk menggunakan suara ini sebagai cara untuk menyampaikan perasaan saya kepada mahasiswa keperawatan.",
+      "reference_response": "Biasanya beberapa menit sampai belasan menit, kadang lebih lama. Saya coba musik atau tontonan ringan, tapi kadang cuma bisa menunggu reda. Saat muncul saya berdebar dan takut, seperti kembali ke masa dibully dulu."
+    }
+  ]
+}

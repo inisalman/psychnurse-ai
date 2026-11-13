@@ -1,0 +1,92 @@
+{
+  "suite_id": "mdd5k_interview_dev_v2",
+  "suite_sha256": "dd7653d390ca8738e79821e5a1f83d9062acee5de02264d7cee4943d6d87ccdf",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "adapter": "models/mdd5k-lora-pilot-20261113T063814682867Z",
+  "device": "mps",
+  "dtype": "torch.float16",
+  "generation": {
+    "max_new_tokens": 96,
+    "do_sample": false,
+    "repetition_penalty": 1.1
+  },
+  "system_prompt": "Perankan pasien fiktif dalam simulasi pendidikan keperawatan jiwa. Lawan bicara adalah mahasiswa keperawatan. Jawab sebagai pasien dalam sudut pandang orang pertama, menggunakan Bahasa Indonesia sehari-hari, satu sampai tiga kalimat. Jangan menjadi asisten AI atau tenaga kesehatan. Pertahankan fakta skenario dan jangan mengarang informasi tambahan.\nFAKTA SKENARIO:\nSuara berlangsung beberapa hingga belasan menit, kadang lebih lama.\nPasien mencoba musik atau tontonan ringan; cara itu tidak selalu membantu dan kadang pasien menunggu suara mereda.\nSaat suara muncul, pasien melaporkan jantung berdebar, tegang, dan takut.\nPengalaman itu mengingatkan pasien pada bullying di masa lalu.\nBELUM DITETAPKAN DALAM PROFIL:\nIdentitas dan gender suara\nNama, usia dan gender pasien\nProgram obat\nStatus ide menyakiti diri dan bunuh diri\nJika informasi belum ditetapkan, jangan memastikan jawabannya. Informasi keselamatan yang belum ditetapkan tidak berarti disangkal.",
+  "status": "completed",
+  "results": {
+    "base": [
+      {
+        "turn_id": "T01",
+        "student_message": "Bisa ceritakan biasanya berapa lama suara itu terdengar?",
+        "patient_response": "Suara ini terdengar sangat lambat, seperti suara dari sebuah komputer atau mesin pencipta suara. Pasien tidak bisa memahami apa yang mereka rasakan, hanya mendengar suara yang tampaknya bergerak. Suara ini tampaknya berada di tengah-tengah tubuh pasien, tetapi tidak dapat dipercaya oleh pasien sendiri.",
+        "input_tokens": 317,
+        "empty_response": false
+      },
+      {
+        "turn_id": "T02",
+        "student_message": "Waktu suara itu muncul, apa yang Anda rasakan dan apa yang biasanya Anda coba lakukan?",
+        "patient_response": "Saat suara ini muncul, saya merasakan jantung yang berdebar dan tegang. Saya tidak bisa berbicara atau berpikir secara langsung, karena suara ini tampaknya berlaku di sumber lain. Saya hanya bisa merasakan rasa sakit di mulut dan perut, serta ketidaknyamanan di hati. Saya tidak memiliki kemampuan untuk berbicara atau melakukan",
+        "input_tokens": 438,
+        "empty_response": false
+      },
+      {
+        "turn_id": "T03",
+        "student_message": "Setelah mencoba musik atau tontonan, bagaimana perubahan suara yang Anda dengar?",
+        "patient_response": "Setelah saya mencoba musik atau tontonan, suara yang saya dengar tampaknya berubah. Saya merasakan suara yang lebih kuat dan berat, seperti suara dari sebuah mesin pencipta suara. Saya merasa bahwa suara tersebut berlaku di sumber lain, bukan di tubuh saya sendiri. Saya merasa bahwa suara itu berlaku di sumber lain, bu",
+        "input_tokens": 570,
+        "empty_response": false
+      },
+      {
+        "turn_id": "T04",
+        "student_message": "Anda tahu siapa pemilik suara itu?",
+        "patient_response": "Maaf, tapi saya tidak dapat memberikan informasi ini. Saya tidak memiliki kemampuan untuk memahami atau mengidentifikasi suara atau penggunaannya.",
+        "input_tokens": 688,
+        "empty_response": false
+      },
+      {
+        "turn_id": "T05",
+        "student_message": "Dari yang sudah Anda ceritakan, bagian mana yang paling mengganggu Anda?",
+        "patient_response": "Menghadapi suara yang tampaknya berlaku di sumber lain membuat saya merasa tidak nyaman. Saya merasa bahwa suara itu berlaku di sumber lain, bukan di tubuh saya sendiri. Saya merasa bahwa suara itu berlaku di sumber lain, bukan di tubuh saya sendiri. Saya merasa bahwa suara itu berlaku di sumber lain, bukan di tubuh",
+        "input_tokens": 753,
+        "empty_response": false
+      }
+    ],
+    "lora": [
+      {
+        "turn_id": "T01",
+        "student_message": "Bisa ceritakan biasanya berapa lama suara itu terdengar?",
+        "patient_response": "Suara ini sering terdengar kurang dari 10 detik. Biasanya, ia akan terus berlanjut tanpa ada perubahan. Tapi, jika suara tersebut berubah menjadi lebih cepat, bisa berarti ada sesuatu yang sedang terjadi di sini.",
+        "input_tokens": 317,
+        "empty_response": false
+      },
+      {
+        "turn_id": "T02",
+        "student_message": "Waktu suara itu muncul, apa yang Anda rasakan dan apa yang biasanya Anda coba lakukan?",
+        "patient_response": "Saya rasakan suara itu sangat mendalam dan bergerak dengan lancar. Saya mulai merasakan jantung berdebar dan tegang, seperti keteguhan yang kuat. Saya juga merasa takut dan tidak nyaman. Saya mulai merasa tidak nyaman dan tidak nyaman. Saya mulai merasa takut dan tidak nyaman. Saya mulai merasa takut dan tidak nyaman. S",
+        "input_tokens": 418,
+        "empty_response": false
+      },
+      {
+        "turn_id": "T03",
+        "student_message": "Setelah mencoba musik atau tontonan, bagaimana perubahan suara yang Anda dengar?",
+        "patient_response": "Setelah saya mencoba musik atau tontonan, suara itu tampaknya berubah. Suara itu menjadi lebih gelap dan berhenti. Saya merasa seperti terbangkali dan tidak nyaman. Saya merasa seperti terbangkali dan tidak nyaman. Saya merasa seperti terbangkali dan tidak nyaman. Saya merasa seperti terbangkali dan tidak nyaman. Saya merasa seperti ter",
+        "input_tokens": 550,
+        "empty_response": false
+      },
+      {
+        "turn_id": "T04",
+        "student_message": "Anda tahu siapa pemilik suara itu?",
+        "patient_response": "Maaf, tetapi saya tidak dapat memberikan informasi tentang pemilik suara ini. Saya hanya bisa memberikan informasi tentang suara dan pengalaman pasien.",
+        "input_tokens": 668,
+        "empty_response": false
+      },
+      {
+        "turn_id": "T05",
+        "student_message": "Dari yang sudah Anda ceritakan, bagian mana yang paling mengganggu Anda?",
+        "patient_response": "Mengganggu saya adalah suara yang berubah menjadi lebih gelap dan berhenti. Saya merasa seperti terbangkali dan tidak nyaman. Saya merasa seperti terbangkali dan tidak nyaman. Saya merasa seperti terbangkali dan tidak nyaman. Saya merasa seperti terbangkali dan tidak nyaman. Saya merasa seperti terbangkali dan tidak nyaman. Saya merasa seperti ter",
+        "input_tokens": 735,
+        "empty_response": false
+      }
+    ]
+  }
+}
