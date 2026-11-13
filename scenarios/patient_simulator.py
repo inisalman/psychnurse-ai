@@ -281,3 +281,45 @@ def append_patient_response(history, response):
     })
 
     return updated_history
+
+
+def process_contextual_prototype(case, encounter, message, event, history=None):
+    """Run an explicit reviewer-supplied event with draft response templates."""
+    from copy import deepcopy
+    from scenarios.contextual_behavior import transition
+
+    if not isinstance(message, str) or not message.strip():
+        raise ValueError("Student message cannot be empty")
+    if encounter["lifecycle"] != "active":
+        raise ValueError("Start a new encounter before sending another message")
+    guard = check_clinical_fact(case, message)
+    if guard["status"] == "needs_scenario_review":
+        return {"status": "needs_scenario_review", "state": deepcopy(encounter),
+                "history": deepcopy(history or []), "response": None, "clinical_guard": guard}
+
+    candidate = transition(encounter, event)
+    intent = candidate["behavior_intent"]
+    templates = {
+        "end_session": "Sudah dulu, ya. Saya belum mau melanjutkan obrolan ini.",
+        "guarded": "Saya masih belum nyaman cerita banyak sekarang.",
+        "cautious": "Saya masih agak ragu cerita. Bisa pelan-pelan dulu?",
+        "open": "Iya, saya bersedia cerita. Mau tanya apa dulu?",
+    }
+    if guard["status"] == "answered_from_profile":
+        # Safety facts keep their established routing; template refusal must not replace them.
+        response = guard["response"]
+        if intent == "end_session":
+            response += " " + templates["end_session"]
+    elif guard["status"] == "pass_to_llm":
+        response = templates[intent]
+        if event == "apology" and intent != "end_session":
+            response = "Iya, terima kasih sudah minta maaf. " + response
+    else:
+        raise ValueError("Unknown guard status")
+    updated_history = deepcopy(history or [])
+    updated_history.extend([{"role": "user", "content": message},
+                            {"role": "assistant", "content": response}])
+    return {"status": "completed_prototype", "state": candidate["candidate_state"],
+            "history": updated_history, "response": response,
+            "behavior_intent": intent, "clinical_guard": guard,
+            "template_status": "draft_pending_review"}

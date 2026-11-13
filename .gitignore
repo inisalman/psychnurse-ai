@@ -19,3 +19,4 @@ models/
 data/external/
 
 .venv-lora/
+data/local_demo/

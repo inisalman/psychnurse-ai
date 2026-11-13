@@ -43,6 +43,8 @@ Di luar MVP: percakapan voice bebas yang mendukung saling menyela, analisis emos
 
 Pemetaan isi SP ini merupakan cakupan rancangan yang harus dikonfirmasi melalui review rujukan sebelum dipakai sebagai aturan klinis. SP2–SP4 wajib melewati evaluasi dasar masing-masing sebelum ditampilkan sebagai fitur selesai.
 
+Keputusan reviewer 13 November 2026: pemetaan kurikulum produk menggunakan SP1 pengkajian/menghardik, SP2 penggunaan obat, SP3 bercakap-cakap, dan SP4 aktivitas. Variasi urutan pada publikasi tetap dicatat. Alasan penempatan obat pada SP2 dicatat sebagai pertimbangan klinis reviewer; menyelesaikan percakapan SP2 tidak otomatis berarti obat telah diminum atau gejala berkurang. Efek obat, bila disimulasikan, membutuhkan peristiwa dan waktu skenario yang direview. Lihat [catatan keputusan](../data/evidence/pilot_v1/REVIEW_DECISIONS.md).
+
 ## 4. Pengalaman utama
 
 1. Mahasiswa memulai latihan dengan kondisi awal pasien yang ditentukan skenario.

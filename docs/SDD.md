@@ -76,6 +76,8 @@ Pertahankan struktur profil v1.1 melalui migrasi eksplisit ke versi baru. Tambah
 
 Setiap konfigurasi SP berisi `sp_id`, tujuan latihan, fakta yang diizinkan, batas respons, initial snapshot untuk demo langsung, evidence pendukung, dan status review. SP2 memerlukan program obat fiktif yang direview; jika belum ada, sesi tidak diaktifkan. SP4 memuat aktivitas yang sesuai profil dan membedakan planned dari reported_completed. Perubahan progres skenario harus berupa peristiwa yang ditetapkan, bukan kesimpulan bebas model.
 
+Pemetaan produk dikonfirmasi reviewer pada 13 November 2026: SP2 obat, SP3 bercakap-cakap, SP4 aktivitas. Identitas keterampilan disimpan terpisah dari nomor urutan agar variasi rujukan tidak mencampurkan isi sesi. Menyelesaikan edukasi obat tidak mengubah status menjadi obat diminum atau gejala membaik. Bila ada simulasi efek obat, pisahkan peristiwa pemberian, waktu simulasi, dan perubahan gejala yang direview dari perubahan trust/distress/openness. Tidak ada efek farmakologis otomatis atau syarat suara hilang sebelum SP berikutnya yang ditambahkan melalui keputusan pemetaan ini.
+
 ### Penyimpanan lokal
 
 Gunakan SQLite untuk demo satu perangkat, tanpa server database tambahan. Data runtime ditempatkan dalam direktori yang dikecualikan dari Git. Skema minimum:
