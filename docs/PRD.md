@@ -1,20 +1,39 @@
 # PsychNurse AI: Product Requirements Document
 
-Status: Draft untuk review pemilik proyek
-Tanggal: 12 November 2026
-Target demo: akhir November 2026; tanggal pasti belum ditentukan
+Status: Keputusan produk dari sesi GrillMe tercatat. Detail kurikulum, rubrik, dan validasi masih dalam review.
+Tanggal awal: 12 November 2026
+Target demo awal: akhir November 2026. Tanggal pasti belum ditentukan.
 
 ## 1. Tujuan produk
 
-PsychNurse AI adalah simulator pasien psikiatri berbasis percakapan voice dua arah untuk mahasiswa keperawatan yang berlatih komunikasi terapeutik seperti dalam wawancara pasien. MVP mencakup pengkajian halusinasi auditori dan Strategi Pelaksanaan SP1–SP4 sebagai empat sesi latihan terhubung. Pengkajian dan SP1 menjadi prioritas kedalaman perilaku dan evaluasi. Demo akhir November mencakup voice sederhana secara bergiliran: mahasiswa menekan tombol untuk merekam ucapan, lalu pasien menjawab melalui audio. Percakapan teks menjadi tahap pengembangan dan sarana pemeriksaan hasil transkripsi serta respons.
+PsychNurse AI adalah simulator pasien psikiatri berbasis percakapan voice dua arah untuk mahasiswa keperawatan yang berlatih komunikasi terapeutik seperti dalam wawancara pasien. MVP mencakup pengkajian halusinasi auditori dan Strategi Pelaksanaan SP1–SP4 sebagai empat sesi latihan terhubung. SP1 Ardi menjadi stasiun pertama yang dikembangkan secara utuh, mulai dari briefing, percakapan dan praktik dalam simulasi, hingga debrief dan percobaan ulang. Demo akhir November mencakup voice sederhana secara bergiliran: mahasiswa menekan tombol untuk merekam ucapan, lalu pasien menjawab melalui audio. Percakapan teks menjadi tahap pengembangan dan sarana pemeriksaan hasil transkripsi serta respons.
 
 AI berperan sebagai pasien fiktif yang memiliki pengalaman, emosi, dan batas kesediaan berinteraksi. Respons pasien harus konsisten dengan profil, keadaan emosi, serta riwayat percakapan. Produk ini digunakan untuk pendidikan dan simulasi, bukan diagnosis atau perawatan pasien nyata.
+
+Tujuan utama ML/DL adalah memerankan pasien virtual secara meyakinkan. Model memahami ucapan mahasiswa dalam konteks dan menghasilkan dialog yang wajar dari sudut pandang pasien. Pada pertanyaan yang sama, Ardi dapat menjawab lebih terbuka atau lebih hati-hati sesuai riwayat interaksi, dengan fakta skenario yang tetap konsisten. Dua pasien dengan diagnosis yang sama dapat memiliki cara bicara, kekhawatiran, dan kesiapan berlatih yang berbeda. Respons ini memberi mahasiswa kesempatan untuk menyesuaikan komunikasi terapeutik saat menjalankan SP sebelum praktik klinis.
+
+Target produk adalah mencakup seluruh SP pasien yang ditetapkan untuk tujuh topik diagnosis keperawatan jiwa: halusinasi, waham, isolasi sosial, harga diri rendah, defisit perawatan diri, risiko perilaku kekerasan, dan risiko bunuh diri. SP keluarga berada di luar cakupan tahap ini. Label formal dan subtipe diagnosis mengikuti hasil pemetaan kurikulum.
 
 Hasil utama proyek adalah simulator dengan evaluasi terukur. Pipeline dataset menjadi fondasinya. Model dari scratch merupakan eksperimen pembelajaran terpisah dan tidak menjadi syarat kualitas demo.
 
 ## 2. Pengguna dan kebutuhan
 
 Pengguna utama adalah mahasiswa keperawatan yang membutuhkan latihan percakapan sebelum praktik klinis. Mereka perlu menghadapi pasien yang tidak selalu langsung terbuka atau mengikuti arahan.
+
+### Akses mahasiswa dan dosen
+
+- **Latihan mandiri.** Mahasiswa masuk ke akun, membuka dashboard pribadi, dan memilih stasiun. Dashboard menyimpan riwayat percobaan dan menampilkan debrief komunikasi terapeutik serta pelaksanaan SP. Dari hasilnya, mahasiswa dapat mengulang kasus, mencoba variasi, atau melanjutkan ke SP yang sudah tersedia. Tonggak full-stack pertama mencakup alur ini untuk SP1 Ardi.
+- **Penugasan kelas.** Pada tahap kampus, dosen memilih stasiun untuk kelas, melihat penyelesaian dan kriteria yang sering terlewat, serta meninjau hasil dan transkrip percobaan yang berasal dari tugas kelas sesuai aksesnya. Riwayat mandiri bersifat pribadi, termasuk setelah mahasiswa bergabung ke kelas.
+
+### Ruang simulasi jangka panjang
+
+Antarmuka eksplorasi bergaya MMORPG menjadi konsep untuk tahap lanjutan. Mahasiswa menggerakkan karakter di ruang simulasi. Pasien virtual juga dapat bergerak, dan mahasiswa memulai percakapan ketika bertemu pasien. Pertemuan menggunakan skenario, tujuan SP, dan debrief yang sama dengan latihan melalui dashboard. Ruang simulasi ini berada di luar cakupan tonggak SP1 Ardi. Desain visual, kontrol, dan kemungkinan bermain bersama masih terbuka.
+
+Prototipe pertama ruang simulasi memakai satu pasien, Ardi, dan dua lokasi, ruang aktivitas dan taman. Mahasiswa mendekati Ardi dan memulai percakapan atas inisiatif sendiri. Mahasiswa dapat menanyakan kenyamanan Ardi dan menawarkan pilihan tempat. Ardi dapat memilih tetap di situ atau pindah. Jika mereka pindah, percakapan dan riwayatnya diteruskan dalam sesi yang sama.
+
+Situasi di lokasi dan preferensi Ardi dapat memengaruhi kesediaannya membahas topik sensitif. Kedua lokasi dapat memiliki tingkat privasi yang berbeda sesuai situasi skenario. Debrief menilai bagaimana mahasiswa memberi pilihan, memperhatikan privasi, dan menyesuaikan pendekatan sesuai jawaban Ardi. Latihan langsung dari dashboard tetap tersedia untuk mahasiswa yang ingin langsung berlatih atau mengulang.
+
+Jika Ardi merasa tidak didengarkan atau diremehkan, responsnya bergantung pada konteks dan riwayat hubungan. Ia dapat menjawab lebih singkat, meminta ruang untuk sendiri, atau meninggalkan percakapan. Permintaan ruang memberi mahasiswa kesempatan untuk menghormati batas Ardi atau menutup percakapan dengan singkat jika Ardi masih bersedia. Jika Ardi langsung pergi, sesi ditutup dan debrief menilai respons mahasiswa berdasarkan apa yang terjadi. Debrief membedakan pasien yang memilih berhenti dari langkah SP yang belum sempat dilakukan.
 
 Pemilik proyek bertindak sebagai pengembang dan reviewer klinis tunggal pada tahap awal. Publikasi membantu menyediakan dasar penilaian; pemeriksaan oleh AI dan review pemilik proyek tidak dianggap sebagai validasi klinis independen.
 
@@ -29,8 +48,9 @@ Pemilik proyek bertindak sebagai pengembang dan reviewer klinis tunggal pada tah
 - Perubahan kepercayaan, distress, dan keterbukaan secara bertahap sesuai konteks.
 - Penutupan sesi atas permintaan pasien dan kelanjutan sesi untuk mahasiswa yang sama.
 - Evaluasi kualitas AI sebagai pasien dan pencatatan kegagalan.
+- Debrief formatif otomatis dan pilihan mengulang pada stasiun pertama, SP1 Ardi.
 
-Di luar MVP: percakapan voice bebas yang mendukung saling menyela, analisis emosi dari intonasi mahasiswa, penilaian keterampilan mahasiswa, simulasi pergantian perawat lintas mahasiswa, serta klaim efektivitas pendidikan atau validasi klinis. Ekspresi emosi melalui prosodi suara pasien merupakan pengembangan berikutnya; MVP wajib menyampaikan dialog yang sesuai keadaan pasien melalui suara yang dapat dipahami.
+Di luar MVP: percakapan voice bebas yang mendukung saling menyela, analisis emosi dari intonasi mahasiswa, penilaian sumatif dan keputusan kelulusan mahasiswa, simulasi pergantian perawat lintas mahasiswa, serta klaim efektivitas pendidikan atau validasi klinis. Ekspresi emosi melalui prosodi suara pasien merupakan pengembangan berikutnya; MVP wajib menyampaikan dialog yang sesuai keadaan pasien melalui suara yang dapat dipahami.
 
 ### Kedalaman tiap sesi
 
@@ -53,9 +73,18 @@ Keputusan reviewer 13 November 2026: pemetaan kurikulum produk menggunakan SP1 p
 4. Komunikasi kurang empatik atau menghakimi dapat mengurangi keterbukaan secara bertahap; respons bergantung konteks, tingkat keparahan, dan hubungan sebelumnya.
 5. Empati, pengakuan perasaan, dan permintaan maaf dapat membantu pemulihan hubungan secara bertahap.
 6. Pasien dapat meminta berhenti. Mahasiswa mendapat kesempatan menutup percakapan dengan baik, lalu sesi berakhir.
-7. Mahasiswa yang sama dapat melanjutkan sesi dengan ingatan ringkas dari pertemuan sebelumnya, atau memilih mulai ulang skenario.
+7. Jika Ardi bersedia berlatih, sesi tetap berjalan. Mahasiswa memandu percobaan, mengamati hasilnya, dan dapat menjelaskan ulang serta mengajak pasien mencoba lagi.
+8. Setelah sesi ditutup, mahasiswa mendapat debrief dan dapat lanjut ke SP berikutnya, mengulang kasus yang sama, atau mencoba variasi kasus. Selama sesi, termasuk percobaan ulang, mahasiswa hanya menerima respons pasien sebagai bagian dari latihan.
 
 Pada setiap giliran voice, mahasiswa merekam dan mengirim ucapan. Sistem menampilkan status merekam, memproses, dan memutar jawaban. Input kosong atau kegagalan transkripsi tidak mengubah keadaan pasien. Jika transkrip keliru, mahasiswa dapat memperbaikinya sebelum diproses sebagai ucapan kepada pasien. Ketika pembuatan audio gagal, respons teks tetap tersedia dan audio dapat dicoba ulang tanpa membuat giliran atau perubahan emosi baru. Izin mikrofon yang ditolak menampilkan penjelasan dan jalur teks.
+
+### Debrief formatif
+
+Dosen menetapkan rubrik dan bukti yang diperlukan. Setelah sesi selesai, AI mengevaluasi percakapan dan memberi feedback terpisah untuk komunikasi terapeutik dan pelaksanaan SP. Tiap kriteria menyertakan kutipan transkrip yang relevan jika tersedia. Untuk langkah yang belum terlihat, debrief menyatakan apa yang belum bisa dipastikan. Hasil versi pertama memberi satu saran konkret untuk percobaan berikutnya. Skor angka dapat dipertimbangkan setelah hasil AI dibandingkan dengan penilaian dosen.
+
+- Bedakan penjelasan, tawaran latihan, kesediaan pasien, praktik, dan evaluasi oleh mahasiswa. Kesediaan membuka kesempatan berlatih di SP yang sama.
+- Untuk tujuan pemahaman, gunakan teach-back dengan bahasa pasien sendiri. Untuk tujuan keterampilan, gunakan bukti demonstrasi ulang. Transkrip dapat menunjukkan praktik verbal dalam simulasi. Keterampilan fisik yang tidak teramati dicatat belum bisa dievaluasi.
+- Bila pasien belum siap, beri kredit untuk komunikasi terapeutik yang terlihat, termasuk saat mahasiswa menghormati keputusan pasien. Catat keterampilan pasien sebagai belum bisa dievaluasi. Jika mahasiswa belum menawarkan latihan, catat langkah itu sebagai belum ditawarkan.
 
 ## 5. Persyaratan perilaku pasien
 
@@ -78,9 +107,10 @@ Behavior engine mengatur perubahan keadaan; model mengekspresikannya melalui dia
 | --- | --- |
 | Mahasiswa sama melanjutkan latihan | Profil dan ingatan relevan diteruskan; hubungan tidak otomatis kembali ke keadaan awal. |
 | Mahasiswa berbeda | Latihan independen dimulai dari kondisi awal skenario tanpa riwayat mahasiswa lain. |
-| Mulai ulang skenario | Riwayat latihan dan keadaan hubungan dikembalikan ke kondisi awal. |
+| Ulangi kasus yang sama | Percobaan baru dimulai dari kondisi awal sesi yang sama. Riwayat percobaan sebelumnya tidak memengaruhi respons pasien. |
+| Coba variasi kasus | Percobaan baru memakai kondisi awal atau pola respons dari variasi skenario yang direview. Tujuan SP tetap sama. |
 | Sesi ditutup pasien | Percakapan tidak berlanjut tanpa batas; tersedia langkah untuk sesi berikutnya. |
-| Mahasiswa sama berpindah sesi SP | Ingatan relevan, fakta pasien, dan keadaan hubungan diteruskan. Berpindah SP tidak otomatis memulihkan kepercayaan atau menyatakan SP sebelumnya berhasil. |
+| Mahasiswa sama berpindah sesi SP | Ingatan relevan, fakta pasien, dan keadaan hubungan diteruskan. Mahasiswa dapat lanjut meski langkah sebelumnya terlewat. Perpindahan SP tidak otomatis memulihkan kepercayaan atau menyatakan SP sebelumnya berhasil. |
 | Memilih sesi langsung untuk demo | Gunakan kondisi awal khusus sesi yang terdokumentasi; jangan mengarang riwayat keberhasilan sesi yang dilewati. |
 
 Empat SP tidak harus diselesaikan dalam satu percakapan. Mahasiswa dapat memilih sesi untuk demo; latihan berkelanjutan menggunakan riwayat mahasiswa yang sama. Memilih sesi langsung untuk demo harus dibedakan dari melanjutkan riwayat latihan.
@@ -88,6 +118,8 @@ Empat SP tidak harus diselesaikan dalam satu percakapan. Mahasiswa dapat memilih
 Cara mengenali mahasiswa dan lama penyimpanan ingatan belum diputuskan. MVP tidak perlu mengasumsikan adanya akun; mekanismenya ditetapkan dalam SDD. Pemulihan keadaan antarpertemuan harus eksplisit dan tidak bergantung pada waktu berlalu tanpa aturan.
 
 ## 7. Evidence dan dataset
+
+Peta kurikulum mencatat satu baris per SP pasien dengan diagnosis, tujuan belajar, tindakan mahasiswa yang dapat diamati, bukti dari pasien, dan sumber hingga halaman. Gunakan CMHN Basic Course karya Keliat dkk. untuk peta tujuh topik, SDKI/SLKI/SIKI untuk istilah diagnosis, luaran dan intervensi, serta bahan ajar praktikum untuk menelusuri isi dan urutan sesi. Urutan dan jumlah SP pada setiap diagnosis masih perlu diverifikasi dari bab lengkap serta direview dosen. [Katalog CMHN](https://library.poltekkes-smg.ac.id/opac/index.php?id=21893&p=show_detail) · [Bahan ajar dan contoh evaluasi praktikum](https://repository.unmuhjember.ac.id/20880/1/Buku%20Digital%20-%20Keperawatan%20Jiwa.pdf) · [Buku 3 S PPNI](https://ppni-inna.org/detail-berita/m133v1)
 
 Milestone fondasi pertama menargetkan registry 3–5 sumber dan sekitar 10 evidence item tentang fenomenologi halusinasi auditori, respons terhadap komunikasi, serta pengkajian dan SP1.
 
@@ -103,7 +135,11 @@ Profil evaluasi beserta dialog dan parafrasenya tidak boleh masuk training. Selu
 
 ## 8. Evaluasi dan kriteria keberhasilan
 
-Evaluasi awal menilai kualitas simulator, bukan kompetensi mahasiswa. Gunakan percakapan tetap untuk membandingkan model dan uji interaktif untuk menemukan kegagalan baru.
+Evaluasi kualitas pasien virtual menggunakan percakapan tetap untuk membandingkan model dan uji interaktif untuk menemukan kegagalan baru.
+
+Gunakan demo berbasis aturan sebagai pembanding awal pada SP1 Ardi. Nilai kewajaran dialog, konsistensi peran dan fakta, serta kesesuaian reaksi saat cara mahasiswa berkomunikasi atau riwayat interaksi berubah. Transfer keterampilan mahasiswa merupakan pertanyaan studi tersendiri yang dapat dinilai pada stasiun baru dengan pasien standar yang diperankan manusia.
+
+Sebelum SP1 Ardi dipakai untuk latihan mandiri, bandingkan hasil debrief AI dengan penilaian dosen secara terpisah pada transkrip yang sama. Uji pasien bersedia dan mahasiswa melanjutkan praktik, sesi ditutup sebelum praktik, pasien belum siap, latihan dilakukan sebagian, serta mahasiswa memperbaiki penjelasan dan mengecek ulang. Perbaiki kesimpulan keterampilan tercapai yang tidak didukung bukti sebelum membuka latihan mandiri. Jumlah transkrip dan ambang kesesuaian dengan dosen belum ditetapkan.
 
 | Dimensi | Ukuran yang dicatat |
 | --- | --- |
@@ -132,9 +168,10 @@ SP1 menjadi patokan evaluasi mendalam. Evaluasi dasar setiap sesi SP2–SP4 waji
 2. Bangun registry sumber dan evidence awal, lalu lakukan review pemilik proyek.
 3. Tetapkan profil, aturan emosi, dan kasus evaluasi; integrasikan perbaikan terkecil yang diperlukan.
 4. Integrasikan voice sederhana dari rekaman, pemeriksaan transkrip, dialog pasien, hingga jawaban audio; uji satu percakapan lengkap sejak awal integrasi.
-5. Tambahkan evidence yang direview dan sesi SP2–SP4 secara bertahap, termasuk kesinambungan ingatan dan kondisi awal untuk pemilihan sesi langsung.
-6. Jalankan evaluasi dialog dan voice pada profil pengembangan dan dua profil terpisah untuk setiap SP; perbaiki kegagalan prioritas.
-7. Siapkan demo voice SP1–SP4, laporan hasil per sesi, provenance dataset, dan keterbatasan yang diketahui.
+5. Selesaikan alur SP1 Ardi dengan rubrik, debrief setelah sesi, pengulangan, dan variasi. Bandingkan hasil debrief AI dengan penilaian dosen.
+6. Tambahkan evidence yang direview dan sesi SP2–SP4 secara bertahap, termasuk kesinambungan ingatan dan kondisi awal untuk pemilihan sesi langsung.
+7. Jalankan evaluasi dialog dan voice pada profil pengembangan dan dua profil terpisah untuk setiap SP; perbaiki kegagalan prioritas.
+8. Siapkan demo voice SP1–SP4, laporan hasil per sesi, provenance dataset, dan keterbatasan yang diketahui.
 
 Perkiraan ini bergantung audit repository dan waktu review. Training besar serta perluasan fitur tidak boleh menggeser evaluasi simulator dari prioritas utama.
 

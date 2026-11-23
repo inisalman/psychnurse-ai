@@ -1,6 +1,6 @@
 # PsychNurse AI: Software Design Document
 
-Status: Draft teknis untuk review; belum diimplementasikan
+Status: Draft teknis untuk review. Bagian kondisi implementasi mendokumentasikan kode yang diperiksa.
 Tanggal: 12 November 2026
 Dasar kebutuhan: [PRD](PRD.md), disetujui pemilik proyek
 Target: demo voice bergiliran, pengkajian dan SP1–SP4, akhir November 2026
@@ -11,7 +11,7 @@ Memperluas simulator yang tersedia menjadi latihan voice dengan pasien fiktif ya
 
 Dokumen ini membedakan hasil inspeksi kode dari rancangan. Tidak ada training, pemasangan dependency, pemanggilan layanan voice, atau pengujian model langsung yang dilakukan dalam penyusunan dokumen ini. Nama modul baru di bawah merupakan usulan.
 
-## 2. Kondisi implementasi saat ini
+## 2. Audit awal implementasi
 
 | Komponen yang diperiksa | Perilaku aktual | Kesenjangan terhadap PRD |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Dokumen ini membedakan hasil inspeksi kode dari rancangan. Tidak ada training, p
 | `scripts/evaluate_base_vs_lora.py` | Enam probe satu turn, output JSON/CSV dan kolom skor manual. | Belum benchmark multi-turn, lintas SP, atau voice. |
 | `pyproject.toml` | Python 3.13, Gradio, dataset dan pustaka analisis. | Torch/Transformers/PEFT tidak tercantum pada dependency proyek utama; lingkungan LoRA terpisah perlu diaudit sebelum perubahan dependency. |
 
-Ini merupakan audit statis pada file tersebut, bukan klaim semua aplikasi atau tes repository sudah diverifikasi. Eksperimen, laporan, dan checkpoint lama dipertahankan.
+Ini merupakan audit statis pada file tersebut, bukan klaim semua aplikasi atau tes repository sudah diverifikasi. Untuk perkembangan implementasi setelah audit awal, lihat [panduan demo lokal](DEMO_GUIDE.md).
 
 ## 3. Arsitektur target
 
@@ -50,6 +50,8 @@ flowchart TD
 ```
 
 Registry sumber dan evidence menghasilkan aturan skenario yang direview secara offline. Produk tidak mengambil keputusan klinis dari pencarian internet langsung saat percakapan. Model mengekspresikan state; model tidak diberi kewenangan mengubah state, status review, fakta tetap, atau identitas sesi.
+
+Untuk memerankan pasien, classifier menafsirkan ucapan mahasiswa dengan konteks percakapan dan meneruskan hasilnya ke behavior engine. Model dialog menghasilkan ucapan dari sudut pandang pasien berdasarkan profil, keadaan hubungan, dan SP yang sedang dijalankan. Skenario menetapkan fakta, tujuan SP, serta batas perilaku pasien. Variasi dialog dapat muncul pada pilihan kata, kesediaan bercerita, atau cara pasien menyampaikan keraguan. Evaluasi formatif berjalan setelah sesi ditutup.
 
 ## 4. Pembagian komponen
 
@@ -97,10 +99,19 @@ Lifecycle percakapan: `active` → `closing` → `closed`.
 - Engine dapat mengusulkan penutupan berdasarkan konteks dan state. Nilai ambang merupakan parameter skenario yang direview, bukan skala klinis.
 - Saat pasien menyatakan ingin berhenti, status menjadi closing. Satu giliran penutup mahasiswa diperbolehkan; balasan pasien kemudian menutup sesi. Kontrol akhiri sesi juga tersedia jika mahasiswa tidak mengirim penutup.
 - Sesi closed tidak menerima turn dialog biasa. Resume membuat pertemuan berikutnya dengan riwayat yang sama dan mencatat event; kepercayaan tidak otomatis pulih.
-- Mulai ulang membuat sesi baru dari snapshot awal, tanpa membawa hubungan lama. Riwayat lama tidak ikut konteks sesi baru; penghapusan data dilakukan lewat tindakan terpisah.
-- Perpindahan SP dalam latihan berkelanjutan meneruskan state, ingatan, dan fakta. Perpindahan tidak membuktikan SP sebelumnya berhasil.
+- Ulangi kasus yang sama membuat percobaan baru dari snapshot awal sesi yang diulang. Riwayat percobaan lama tetap tersedia untuk debrief dan tidak ikut menentukan respons pasien pada percobaan baru.
+- Coba variasi kasus membuat percobaan baru dengan variasi skenario yang direview, menggunakan tujuan SP yang sama.
+- Perpindahan SP dalam latihan berkelanjutan meneruskan state, ingatan, dan fakta. Mahasiswa dapat lanjut tanpa menunggu seluruh kriteria pada SP sebelumnya terpenuhi.
 - Pilih SP langsung untuk demo membuat sesi baru dari snapshot SP tersebut, diberi label demo langsung. Tidak menciptakan riwayat fiktif keberhasilan SP sebelumnya.
 - Mahasiswa lain selalu mendapat sesi independen. Shared patient antar mahasiswa tidak termasuk MVP.
+
+### Evaluasi formatif setelah sesi
+
+Peran pasien dan evaluasi debrief memiliki tanggung jawab berbeda. Saat sesi aktif, pasien menjawab dan mencoba sesuai konteks serta skenario. Hasil evaluasi baru dibuat dari giliran yang tersimpan setelah sesi ditutup. Debrief tidak mengubah riwayat, fakta, atau kondisi pasien.
+
+Evaluator memakai versi skenario dan rubrik yang berlaku pada percobaan tersebut. Hasil tiap kriteria memuat kesimpulan, rujukan ke giliran dan kutipan bila ada, serta status bukti yang belum cukup. Pemeriksaan sebelum menampilkan hasil memastikan kutipan cocok dengan transkrip dan kesediaan pasien tidak dicatat sebagai praktik. Debrief menampilkan hasil komunikasi terapeutik, pelaksanaan SP, dan satu sasaran percobaan berikutnya.
+
+Status percakapan mencatat kesiapan pasien dan kesempatan berlatih secara terpisah dari hasil evaluasi. Saat pasien bersedia, sesi tetap aktif untuk arahan mahasiswa dan respons pasien. Percobaan verbal dan evaluasi oleh mahasiswa ditelusuri ke giliran yang mendukungnya. Untuk tindakan fisik di luar kemampuan observasi simulasi, debrief membatasi kesimpulan pada bukti yang tersedia.
 
 ## 7. Transaksi satu giliran
 
@@ -143,6 +154,8 @@ Dataset mencatat source_ids, profile_id, scenario_id, status sintetis, generator
 
 Bandingkan base, LoRA pilot dan varian baru pada input serta aturan simulator yang sama. Pisahkan evaluasi model murni dari pipeline lengkap agar jawaban fact guard tidak menutupi kegagalan model. Catat sumber respons direct/generated, tingkat blokir, retry dan kegagalan; tidak membuang kegagalan dari denominator.
 
+Pada SP1 Ardi, gunakan demo berbasis aturan sebagai pembanding untuk menguji kontribusi model. Saat menguji penafsiran ucapan, gunakan skenario dan aturan perubahan keadaan yang sama. Saat menguji pembangkitan dialog, berikan profil, keadaan hubungan, dan konteks yang sama pada tiap pendekatan agar penilai dapat membandingkan kewajaran ucapan, konsistensi fakta, serta kecocokan respons dengan keadaan pasien.
+
 Pembelajaran parameter terjadi pada training model, bukan pada perubahan angka state atau penyimpanan ingatan sesi. Training baru memerlukan estimasi data, parameter, memori dan compute terlebih dahulu. Eksperimen scratch terpisah; checkpoint dan hasil lama tidak ditimpa.
 
 ## 11. Rencana verifikasi
@@ -154,6 +167,8 @@ Pembelajaran parameter terjadi pada training model, bukan pada perubahan angka s
 | Giliran atomik | Input kosong, inference gagal, validator gagal, scenario review, duplikasi request, revision conflict dan retry setelah crash. |
 | Sesi | Closing hanya menerima penutup, closed menolak dialog biasa, resume mempertahankan hubungan, reset mengisolasi konteks, mahasiswa lain tidak mewarisi riwayat. |
 | SP | Pemilihan langsung vs kelanjutan, fakta obat sesuai profil, percakapan SP3 dan jadwal SP4 tanpa klaim pelaksanaan. |
+| Debrief formatif | Hanya tersedia setelah penutupan, kutipan cocok dengan transkrip, kesediaan dibedakan dari praktik, penolakan dibedakan dari latihan belum ditawarkan, hasil komunikasi dan SP bisa berbeda, evaluasi tidak mengubah state. |
+| Pengulangan | Kasus sama memulai ulang kondisi awal. Variasi memakai skenario yang direview dengan tujuan SP yang sama. Kelanjutan membawa riwayat relevan meski kriteria sebelumnya belum terpenuhi. |
 | Voice | Izin mikrofon ditolak, audio kosong, kesalahan negasi, koreksi transkrip, gagal STT/TTS, retry audio tanpa turn baru. |
 | Evaluasi generatif | Multi-turn pada satu profil pengembangan dan dua profil evaluasi; hasil per SP dan varian model. |
 
@@ -167,8 +182,9 @@ Voice mencatat error transkripsi terhadap transkrip acuan, kesalahan makna penti
 2. Audit runtime dan jalankan regresi yang relevan; tetapkan kontrak skenario/sesi dan lingkungan dependency yang dapat direproduksi.
 3. Implementasikan transaksi giliran, integrasi validator, serta lifecycle sesi pada jalur teks. Gunakan pengkajian/SP1 untuk pilot emosi.
 4. Lakukan spike voice sejak awal, pilih STT/TTS berdasarkan hasil, lalu integrasikan satu percakapan voice lengkap.
-5. Tambahkan penyimpanan lintas pertemuan dan evidence/skenario SP2–SP4 secara bertahap, termasuk pilihan demo langsung.
-6. Bekukan konfigurasi evaluasi, jalankan benchmark dialog/voice per SP, lalu siapkan demo dan laporan keterbatasan.
+5. Lengkapi jalur SP1 Ardi dari percakapan sampai debrief, pengulangan, dan variasi. Bandingkan penilaian AI dengan dosen pada transkrip yang sama.
+6. Tambahkan penyimpanan lintas pertemuan dan evidence/skenario SP2–SP4 secara bertahap, termasuk pilihan demo langsung.
+7. Bekukan konfigurasi evaluasi, jalankan benchmark dialog/voice per SP, lalu siapkan demo dan laporan keterbatasan.
 
 Setiap milestone menghasilkan perubahan kecil, penjelasan input/output, hasil tes aktual dan review sebelum pindah ke milestone besar berikutnya. Jika kapasitas tidak cukup, laporkan status tiap SP secara terbuka dan sepakati penyesuaian cakupan; jangan menurunkan kriteria diam-diam.
 
