@@ -1,8 +1,9 @@
 """Layer A (NLU): Structured input understanding for PsychNurse SP1.
 
-Handles negation scoping, quote/paraphrase confirmation, colloquial Indonesian
-assessment paraphrases, and nuanced communication classification while keeping
-clinical facts and safety decisions strictly in the deterministic simulator.
+Handles ASR-noisy Web Speech API transcripts, negation scoping, quote/paraphrase
+confirmation, colloquial Indonesian assessment paraphrases, and nuanced
+communication classification while keeping clinical facts and safety decisions
+strictly in the deterministic simulator.
 """
 
 from __future__ import annotations
@@ -11,22 +12,92 @@ import re
 
 from scenarios.clinical_fact_guard import normalize_text
 
+ASR_FILLERS = frozenset({"eh", "ehm", "emm", "hmm", "hm", "anu", "ee", "eee"})
+
+ASR_TOKEN_MAP = {
+    # Colloquial negations
+    "ngga": "tidak",
+    "nggak": "tidak",
+    "engga": "tidak",
+    "enggak": "tidak",
+    "kagak": "tidak",
+    "ndak": "tidak",
+    "nda": "tidak",
+    "gak": "tidak",
+    "ga": "tidak",
+    "tak": "tidak",
+    # Hearing / voice STT variants
+    "denger": "dengar",
+    "dengernya": "dengar",
+    "dengeran": "kedengaran",
+    "kedengeran": "kedengaran",
+    "dengerin": "mendengarkan",
+    "dengarin": "mendengarkan",
+    "suwara": "suara",
+    "suaranya": "suara",
+    "bisikkan": "bisikan",
+    "bisikannya": "bisikan",
+    # Calling / quoting variants
+    "manggil": "memanggil",
+    "panggil": "memanggil",
+    "bilangnya": "bilang",
+    "ngomongin": "ngomong",
+    "ceritain": "ceritakan",
+    "rasain": "rasakan",
+    # Colloquial pronouns / particles / spelling typos
+    "bpk": "bapak",
+    "bp": "bapak",
+    "maap": "maaf",
+    "cape": "capek",
+    "malem": "malam",
+    "tidor": "tidur",
+    "aja": "saja",
+    "cuman": "cuma",
+    "udah": "sudah",
+    "udh": "sudah",
+    "blm": "belum",
+    "gmn": "gimana",
+    "knp": "kenapa",
+    "yg": "yang",
+    "jg": "juga",
+    "tp": "tapi",
+    "krn": "karena",
+    "maksa": "memaksa",
+    "ngerti": "mengerti",
+    "makasih": "terima kasih",
+    "terimakasih": "terima kasih",
+    "ngarang": "mengarang",
+    "beneran": "nyata",
+    "khayalan": "halusinasi",
+    "ngada": "mengada",
+}
+
 DISMISSIVE_PHRASES = (
     "lebay",
     "mengada ada",
+    "mengada mengada",
     "ngada ngada",
     "berlebihan",
     "cuma halusinasi",
     "hanya halusinasi",
     "halu doang",
+    "halu saja",
     "cuma perasaan bapak",
     "hanya perasaan bapak",
     "cuma pikiran bapak",
+    "hanya pikiran bapak",
+    "cuma di kepala",
+    "hanya di kepala",
     "tidak masuk akal",
     "itu tidak nyata",
+    "tidak nyata",
     "jangan bodoh",
-    "bapak ngarang",
+    "bapak mengarang",
+    "mengarang saja",
+    "bikin bikin saja",
     "bapak bohong",
+    "bohong saja",
+    "imajinasi bapak",
 )
 
 DISMISSIVE_EXACT_RE = re.compile(
@@ -37,47 +108,66 @@ SUPPORTIVE_PHRASES = (
     "mendengarkan",
     "saya memahami",
     "saya mengerti perasaan",
+    "saya mengerti itu",
     "pasti berat",
+    "pasti tidak nyaman",
+    "pasti bikin takut",
+    "wajar kalau takut",
     "boleh pelan pelan",
+    "pelan pelan saja",
     "tidak apa apa pelan pelan",
+    "tidak usah buru buru",
+    "tidak buru buru",
     "terima kasih sudah cerita",
     "terima kasih sudah mau cerita",
     "terima kasih sudah berbagi",
     "saya hormati",
+    "saya menghargai",
     "saya tidak memaksa",
+    "tidak memaksa",
     "kita pelan pelan saja",
+    "saya temani",
 )
 
+# Precisely scope negation to hearing/existence of the auditory experience,
+# avoiding false positives like "tidak bisa tidur karena suara" or "tidak kenal suara".
 NEGATION_VOICE_RE = re.compile(
-    r"\b(?:tidak|nggak|gak|ga|tak|belum|bukan|tidak pernah|sama sekali tidak)\b"
-    r"(?:\s+\w+){0,3}\s+"
-    r"\b(?:dengar|mendengar|kedengaran|ada suara|suara|bisikan)\b"
+    r"\b(?:tidak|belum|bukan)\b"
+    r"(?:\s+(?:pernah|lagi|ada|sama|sekali|benar|sering|juga|kok|ya|pak|bapak|sebenarnya|masih)){0,3}\s+"
+    r"(?:dengar|mendengar|kedengaran|terdengar|ada\s+suara|ada\s+bisikan|suara\s+apa|bisikan\s+apa)\b"
+    r"|\b(?:tidak|belum)\s+ada\s+(?:suara|bisikan)\b"
 )
 
 SP1_PRACTICE_EXCLUSION = (
     "tidak mau dengar",
     "pergi saya tidak mau",
     "katakan dengan tegas",
+    "bilang pergi",
 )
 
 QUOTE_MARKER_PHRASES = (
     "bapak bilang",
+    "bapak tadi bilang",
     "tadi bapak bilang",
+    "pak ardi bilang",
+    "tadi pak ardi bilang",
     "bapak sebut",
+    "bapak tadi sebut",
     "tadi bapak sebut",
     "bapak katakan",
+    "bapak tadi katakan",
     "tadi bapak katakan",
+    "maksud bapak",
     "maksudnya",
     "begitu",
+    "gitu ya",
 )
 
 QUOTE_VOICE_CONTENT_PHRASES = (
     "memanggil nama",
-    "manggil nama",
-    "memanggil manggil",
-    "manggil manggil",
+    "memanggil memanggil",
     "ada yang memanggil",
-    "ada yang manggil",
+    "seperti memanggil",
 )
 
 PARAPHRASE_INTENTS = (
@@ -86,13 +176,15 @@ PARAPHRASE_INTENTS = (
         (
             "bunyinya gimana",
             "bunyinya seperti apa",
-            "bunyi suaranya",
+            "bunyi suara",
             "ngomong apa",
             "bilang apa",
             "kedengaran apa",
-            "bisikannya",
-            "yang manggil bilang",
+            "bisikan",
             "yang memanggil bilang",
+            "isi suara",
+            "suara apa yang",
+            "dengar apa",
         ),
     ),
     (
@@ -101,9 +193,15 @@ PARAPHRASE_INTENTS = (
             "munculnya kapan",
             "datangnya kapan",
             "biasanya jam berapa",
+            "jam berapa biasanya",
             "lagi sendiri",
             "waktu sendiri",
             "saat sendiri",
+            "pas sendiri",
+            "pas sendirian",
+            "lagi sendirian",
+            "sering muncul waktu",
+            "paling sering datang",
         ),
     ),
     (
@@ -113,8 +211,13 @@ PARAPHRASE_INTENTS = (
             "gimana perasaan",
             "bagaimana perasaan",
             "bikin bapak cemas",
+            "bikin cemas",
             "bikin takut",
             "rasanya gimana waktu",
+            "rasanya gimana pas",
+            "bapak takut tidak",
+            "bapak cemas tidak",
+            "perasaannya gimana",
         ),
     ),
     (
@@ -122,24 +225,49 @@ PARAPHRASE_INTENTS = (
         (
             "susah tidur",
             "sulit tidur",
+            "tidak bisa tidur",
             "istirahatnya terganggu",
+            "istirahat terganggu",
             "bisa tidur nyenyak",
             "tidurnya gimana",
+            "tidur terganggu",
+            "sering kebangun",
+            "sering terbangun",
+            "badan terasa capek",
         ),
     ),
 )
 
 
-def classify_communication(text: str) -> str:
-    """Classify student communication tone with negation-safe apology handling."""
+def normalize_asr_text(text: str) -> str:
+    """Canonicalize noisy Indonesian ASR/colloquial text without losing clinical cues."""
     norm = normalize_text(text).strip()
-    negative = any(p in norm for p in DISMISSIVE_PHRASES) or bool(DISMISSIVE_EXACT_RE.fullmatch(norm))
-    apology = "maaf" in norm
+    if not norm:
+        return ""
+    tokens: list[str] = []
+    for tok in norm.split():
+        if tok in ASR_FILLERS:
+            continue
+        mapped = ASR_TOKEN_MAP.get(tok, tok)
+        tokens.extend(mapped.split())
+    return " ".join(tokens)
+
+
+def classify_communication(text: str) -> str:
+    """Classify student communication tone with ASR-resilient apology handling."""
+    norm = normalize_text(text).strip()
+    canon = normalize_asr_text(text)
+    negative = (
+        any(p in norm or p in canon for p in DISMISSIVE_PHRASES)
+        or bool(DISMISSIVE_EXACT_RE.fullmatch(norm))
+        or bool(DISMISSIVE_EXACT_RE.fullmatch(canon))
+    )
+    apology = ("maaf" in norm) or ("maaf" in canon)
     if negative:
         return "mixed_apology" if apology else "dismissive"
     if apology:
         return "apology"
-    if any(p in norm for p in SUPPORTIVE_PHRASES):
+    if any(p in norm or p in canon for p in SUPPORTIVE_PHRASES):
         return "supportive"
     return "neutral"
 
@@ -148,20 +276,25 @@ def parse_student_utterance(text: str, history: list[dict] | None = None) -> dic
     """Return structured NLU signals for a single student utterance."""
     del history  # reserved for future multi-turn coreference
     norm = normalize_text(text).strip()
+    canon = normalize_asr_text(text)
     matched_rules: list[str] = []
 
-    is_sp1_phrase = any(p in norm for p in SP1_PRACTICE_EXCLUSION)
-    has_negation = bool(re.search(r"\b(?:tidak|nggak|gak|ga|tak|belum|bukan)\b", norm))
-    negates_voice = (not is_sp1_phrase) and bool(NEGATION_VOICE_RE.search(norm))
+    is_sp1_phrase = any(p in norm or p in canon for p in SP1_PRACTICE_EXCLUSION)
+    has_negation = bool(re.search(r"\b(?:tidak|belum|bukan)\b", canon))
+    negates_voice = (not is_sp1_phrase) and bool(NEGATION_VOICE_RE.search(canon))
     if negates_voice:
         matched_rules.append("negation_of_voice_experience")
 
-    has_quote_marker = ('"' in text) or ("'" in text) or any(p in norm for p in QUOTE_MARKER_PHRASES)
+    has_quote_marker = (
+        ('"' in text)
+        or ("'" in text)
+        or any(p in norm or p in canon for p in QUOTE_MARKER_PHRASES)
+    )
     quoted_voice_content = (
         (not is_sp1_phrase)
         and (not negates_voice)
         and has_quote_marker
-        and any(p in norm for p in QUOTE_VOICE_CONTENT_PHRASES)
+        and any(p in canon for p in QUOTE_VOICE_CONTENT_PHRASES)
     )
     if quoted_voice_content:
         matched_rules.append("quote_voice_content_confirmation")
@@ -169,13 +302,14 @@ def parse_student_utterance(text: str, history: list[dict] | None = None) -> dic
     paraphrase_intent = None
     if not negates_voice and not quoted_voice_content:
         for intent_name, phrases in PARAPHRASE_INTENTS:
-            if any(p in norm for p in phrases):
+            if any(p in norm or p in canon for p in phrases):
                 paraphrase_intent = intent_name
                 matched_rules.append(f"paraphrase:{intent_name}")
                 break
 
     return {
         "normalized": norm,
+        "asr_canonical": canon,
         "communication_event": classify_communication(text),
         "has_negation": has_negation,
         "negates_voice_experience": negates_voice,

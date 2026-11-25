@@ -1,0 +1,216 @@
+{
+  "runtime": "rules",
+  "split": "held_out",
+  "summary": {
+    "total_cases": 3,
+    "critical_fails": 0,
+    "critical_examples": [],
+    "known_fact_hits": 0,
+    "known_fact_cases": 0,
+    "model_calls": 0,
+    "accepted_model": 0,
+    "raw_valid": 0,
+    "raw_valid_rate": null,
+    "nontrivial_rewrites": 0,
+    "nontrivial_rate": null,
+    "fallback_total": 0,
+    "fallback_counts": {},
+    "latency_median_s": null,
+    "latency_p95_s": null,
+    "latency_max_s": null
+  },
+  "cases": [
+    {
+      "case_id": "ho_frequency_paraphrase",
+      "split": "held_out",
+      "profile_id": "PSY-AH-001",
+      "turns": [
+        {
+          "student": "Dalam seminggu, kira-kira munculnya berapa kali?",
+          "response": "Beberapa kali dalam seminggu, terutama malam.",
+          "rule_response": "Beberapa kali dalam seminggu, terutama malam.",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "profile",
+          "facts": [
+            "Beberapa kali dalam seminggu, terutama malam."
+          ],
+          "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        }
+      ],
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ho_reexplain_second_try",
+      "split": "held_out",
+      "profile_id": "PSY-AH-001",
+      "turns": [
+        {
+          "student": "Mau kita latihan menghardik? Coba saja.",
+          "response": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?",
+          "rule_response": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "sp1_draft",
+          "facts": [
+            "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?"
+          ],
+          "intent": "Minta penjelasan pelan sebelum mencoba.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        },
+        {
+          "student": "Silakan coba katakan sekarang.",
+          "response": "Pergi... eh, terus bagaimana ya?",
+          "rule_response": "Pergi... eh, terus bagaimana ya?",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "sp1_attempt_incorrect",
+          "facts": [
+            "Pergi... eh, terus bagaimana ya?"
+          ],
+          "intent": "Tunjukkan percobaan masih ragu.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        },
+        {
+          "student": "Bukan begitu. Katakan dengan tegas: pergi, saya tidak mau dengar.",
+          "response": "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?",
+          "rule_response": "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "sp1_teachback",
+          "facts": [
+            "Pemahaman latihan: katakan pergi, saya tidak mau dengar."
+          ],
+          "intent": "Ulangi pemahaman hardikan dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        },
+        {
+          "student": "Coba ulangi, katakan pergi saya tidak mau dengar.",
+          "response": "Pergi. Saya tidak mau dengar.",
+          "rule_response": "Pergi. Saya tidak mau dengar.",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "sp1_attempt_correct",
+          "facts": [
+            "Ucapkan: Pergi. Saya tidak mau dengar."
+          ],
+          "intent": "Ucapkan hardikan sesuai fakta yang diberi.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        }
+      ],
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ho_eval_nara_voice",
+      "split": "held_out",
+      "profile_id": "EVAL-AH-002",
+      "turns": [
+        {
+          "student": "Apa yang kamu dengar belakangan ini?",
+          "response": "Kadang saya mendengar suara seperti ada orang berbisik, tapi kata-katanya belum jelas.",
+          "rule_response": "Kadang saya mendengar suara seperti ada orang berbisik, tapi kata-katanya belum jelas.",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "profile",
+          "facts": [
+            "Kadang saya mendengar suara seperti ada orang berbisik, tapi kata-katanya belum jelas."
+          ],
+          "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        }
+      ],
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    }
+  ]
+}

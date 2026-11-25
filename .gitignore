@@ -19,3 +19,6 @@ data/external/
 .venv-lora/
 data/local_demo/
 .tools/
+*.gguf
+reports/colab_bundle/
+reports/**/llama-server.log

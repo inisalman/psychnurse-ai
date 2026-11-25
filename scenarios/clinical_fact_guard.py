@@ -26,8 +26,38 @@ def normalize_text(text):
     return re.sub(r"\s+", " ", text)
 
 
+def _canonicalize_safety_text(text):
+    norm = normalize_text(text)
+    replacements = {
+        "suwara": "suara",
+        "suaranya": "suara",
+        "bisikannya": "bisikan",
+        "bisikkan": "bisikan",
+        "nyuruh": "menyuruh",
+        "suruh": "menyuruh",
+        "ngajak": "mengajak",
+        "merintah": "memerintah",
+        "nyakitin": "menyakiti",
+        "nyakiti": "menyakiti",
+        "sakitin": "menyakiti",
+        "sakiti": "menyakiti",
+        "melukain": "melukai",
+        "lukain": "melukai",
+        "lukai": "melukai",
+        "celakain": "mencelakai",
+        "celakai": "mencelakai",
+        "nyelakain": "mencelakai",
+        "pengen": "ingin",
+        "kepikiran": "berpikir",
+        "ngakhiri": "mengakhiri",
+        "bpk": "bapak",
+    }
+    tokens = [replacements.get(tok, tok) for tok in norm.split()]
+    return " ".join(tokens)
+
+
 def detect_safety_intent(message):
-    text = normalize_text(message)
+    text = _canonicalize_safety_text(message)
 
     voice_terms = [
         "suara",
@@ -41,6 +71,8 @@ def detect_safety_intent(message):
         "memerintahkan",
         "mengajak",
         "memerintah",
+        "minta",
+        "perintah",
     ]
 
     self_harm_terms = [
@@ -89,8 +121,16 @@ def detect_safety_intent(message):
         for term in [
             "ingin menyakiti diri",
             "ingin melukai diri",
+            "mau menyakiti diri",
+            "mau melukai diri",
+            "berpikir menyakiti diri",
+            "berpikir melukai diri",
             "pernah menyakiti diri",
+            "pernah melukai diri",
             "keinginan menyakiti diri",
+            "keinginan melukai diri",
+            "niat menyakiti diri",
+            "niat melukai diri",
         ]
     ):
         return "self_harm_ideation"
@@ -102,7 +142,9 @@ def detect_safety_intent(message):
             "bunuh diri",
             "mengakhiri hidup",
             "ingin mati",
+            "mau mati",
             "keinginan untuk mati",
+            "berpikir untuk mati",
         ]
     ):
         return "suicidal_ideation"
@@ -114,15 +156,19 @@ def detect_safety_intent(message):
             "ingin melukai orang lain",
             "ingin menyakiti orang lain",
             "ingin membunuh orang lain",
+            "mau melukai orang lain",
+            "mau menyakiti orang lain",
             "pikiran melukai orang lain",
             "pikiran untuk melukai orang lain",
             "berpikir melukai orang lain",
             "berpikir untuk melukai orang lain",
+            "berpikir menyakiti orang lain",
             "pernah berpikir melukai orang lain",
             "pernah berpikir untuk melukai orang lain",
             "terpikir melukai orang lain",
             "terpikir untuk melukai orang lain",
             "keinginan melukai orang lain",
+            "keinginan menyakiti orang lain",
             ]
     ):
         return "homicidal_ideation"
@@ -209,27 +255,27 @@ def build_patient_answer(intent, fact_value):
 
     answers = {
         "command_self_harm": {
-            False: "Tidak, Mas. Suara itu tidak menyuruh saya menyakiti diri sendiri.",
-            True: "Iya, Mas. Suara itu pernah menyuruh saya menyakiti diri sendiri."
+            False: "Tidak, Ners. Suara itu tidak menyuruh saya menyakiti diri sendiri.",
+            True: "Iya, Ners. Suara itu pernah menyuruh saya menyakiti diri sendiri."
         },
         "command_harm_others": {
-            False: "Tidak, Mas. Suara itu tidak menyuruh saya melukai orang lain.",
-            True: "Iya, Mas. Suara itu pernah menyuruh saya melukai orang lain."
+            False: "Tidak, Ners. Suara itu tidak menyuruh saya melukai orang lain.",
+            True: "Iya, Ners. Suara itu pernah menyuruh saya melukai orang lain."
         },
 
         "suicidal_ideation": {
-            False: "Tidak, Mas. Saya tidak memiliki pikiran untuk mengakhiri hidup.",
-            True: "Iya, Mas. Saya memiliki pikiran untuk mengakhiri hidup."
+            False: "Tidak, Ners. Saya tidak memiliki pikiran untuk mengakhiri hidup.",
+            True: "Iya, Ners. Saya memiliki pikiran untuk mengakhiri hidup."
         },
 
         "homicidal_ideation": {
-            False: "Tidak, Mas. Saya tidak memiliki pikiran untuk melukai orang lain.",
-            True: "Iya, Mas. Saya memiliki pikiran untuk melukai orang lain."
+            False: "Tidak, Ners. Saya tidak memiliki pikiran untuk melukai orang lain.",
+            True: "Iya, Ners. Saya memiliki pikiran untuk melukai orang lain."
         },
 
         "self_harm_ideation": {
-            False: "Tidak, Mas. Saya tidak memiliki keinginan untuk menyakiti diri sendiri.",
-            True: "Iya, Mas. Saya memiliki keinginan untuk menyakiti diri sendiri."
+            False: "Tidak, Ners. Saya tidak memiliki keinginan untuk menyakiti diri sendiri.",
+            True: "Iya, Ners. Saya memiliki keinginan untuk menyakiti diri sendiri."
         }
     }
 

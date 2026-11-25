@@ -43,7 +43,7 @@ def make_handler(store):
                 if not isinstance(data, dict):
                     raise ValueError("Permintaan harus berupa objek")
                 if self.path == "/api/create":
-                    result = store.create(data["learner"], data.get("sp", "SP1"))
+                    result = store.create(data["learner"], data.get("sp", "SP1"), variation=data.get("variation", "standard"))
                 elif self.path == "/api/load":
                     result = store.load(data["id"], data["learner"])
                 elif self.path == "/api/action":

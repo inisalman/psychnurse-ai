@@ -78,8 +78,8 @@ class LiveRewriteAdapter:
         self.max_retries = max(0, min(1, int(max_retries)))
         self._generate_fn = generate_fn
 
-    def create(self, learner, sp="SP1", profile_id="PSY-AH-001"):
-        return self.store.create(learner, sp=sp, profile_id=profile_id)
+    def create(self, learner, sp="SP1", profile_id="PSY-AH-001", variation="standard"):
+        return self.store.create(learner, sp=sp, profile_id=profile_id, variation=variation)
 
     def load(self, sid, learner):
         return self.store.load(sid, learner)

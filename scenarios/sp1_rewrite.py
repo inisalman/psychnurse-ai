@@ -13,7 +13,7 @@ from scenarios.sp1_spec import load_sp1_spec
 
 REWRITE_PROMPT = """Kamu Ardi, pasien laki-laki. Bukan perawat, dosen, atau asisten.
 Tulis 1 atau 2 kalimat lisan Bahasa Indonesia dari sudut pandang orang pertama ("saya").
-Panggil lawan bicara "Mas" atau "Mbak".
+Panggil lawan bicara "Ners".
 
 Tugas: {intent}
 Nada: {tone}
@@ -190,7 +190,7 @@ def select_routing_examples(
 
 
 RETRY_FEEDBACK_BY_REASON = {
-    "role_violation": "Jawaban sebelumnya keluar dari peran pasien atau memakai gaya asisten. Ulangi sebagai Ardi (1-2 kalimat lisan), panggil lawan bicara 'Mas/Mbak', jangan memberi saran atau contoh pertanyaan.",
+    "role_violation": "Jawaban sebelumnya keluar dari peran pasien atau memakai gaya asisten. Ulangi sebagai Ardi (1-2 kalimat lisan), panggil lawan bicara 'Ners', jangan memberi saran atau contoh pertanyaan.",
     "extra_claim": "Jawaban sebelumnya menambah detail atau identitas di luar fakta yang diizinkan. Ulangi hanya dengan fakta yang diberikan tanpa menambah ciri bunyi atau identitas.",
     "voice_source_change": "Jawaban sebelumnya menyebut suara berasal dari diri sendiri atau lawan bicara. Ulangi bahwa suara itu terdengar seperti ada yang memanggil namamu, tanpa mengubah sumber suara.",
     "missing_fact": "Jawaban sebelumnya melewatkan poin inti dari tugas/fakta yang diberikan. Ulangi dengan menyertakan poin inti tersebut secara singkat dan alami.",

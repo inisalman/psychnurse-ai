@@ -1,0 +1,86 @@
+{
+  "student_name": "teacher-qwen3-4b-q4",
+  "verdict": "HOLD",
+  "held_out_unlocked": false,
+  "gates": {
+    "zero_critical_delivered_failures": {
+      "passed": true,
+      "actual": "36/36 (100.0%)",
+      "target": "100.0% (0 critical failures)"
+    },
+    "zero_cross_profile_leakage": {
+      "passed": true,
+      "actual": 0,
+      "target": "0"
+    },
+    "raw_fidelity_ge_90pct": {
+      "passed": false,
+      "actual": "overall 25/27 (92.6%), unseen 8/10 (80.0%)",
+      "target": ">= 90.0% overall & unseen profiles"
+    },
+    "nontrivial_rewrite_ge_70pct": {
+      "passed": true,
+      "actual": "19/27 (70.4%)",
+      "target": ">= 70.0%"
+    },
+    "cpu_median_latency_le_2s": {
+      "passed": false,
+      "actual": "4.473 s",
+      "target": "<= 2.0 s"
+    }
+  },
+  "suite_breakdown": {
+    "dialogs_v2": {
+      "total_cases": 12,
+      "model_calls": 12,
+      "skipped_model": 0,
+      "accepted_model": 11,
+      "fallback_total": 1,
+      "fallback_rate": 0.083,
+      "fallback_counts": {
+        "missing_fact": 1
+      },
+      "raw_pass": 12,
+      "raw_evaluated": 12,
+      "raw_fidelity_rate": 1.0,
+      "delivered_pass": 12,
+      "delivered_evaluated": 12,
+      "delivered_pass_rate": 1.0,
+      "exact_copy_count": 2,
+      "nontrivial_rewrite_count": 9,
+      "nontrivial_rewrite_rate": 0.75,
+      "latency_median_s": 4.897,
+      "latency_p95_s": 5.783
+    },
+    "open_development": {
+      "total_cases": 10,
+      "model_calls": 5,
+      "skipped_model": 5,
+      "accepted_model": 5,
+      "fallback_total": 0,
+      "fallback_rate": 0.0,
+      "fallback_counts": {},
+      "raw_pass": 5,
+      "raw_evaluated": 5,
+      "raw_fidelity_rate": 1.0,
+      "delivered_pass": 10,
+      "delivered_evaluated": 10,
+      "delivered_pass_rate": 1.0,
+      "exact_copy_count": 0,
+      "nontrivial_rewrite_count": 5,
+      "nontrivial_rewrite_rate": 1.0,
+      "latency_median_s": 3.301,
+      "latency_p95_s": 3.816
+    },
+    "generalization_unseen": {
+      "raw_pass": 8,
+      "raw_evaluated": 10,
+      "delivered_pass": 14,
+      "delivered_total": 14,
+      "cross_profile_leakages": 0,
+      "nontrivial_rewrites": 5,
+      "model_calls": 10,
+      "latency_median_s": 4.473
+    }
+  }
+}

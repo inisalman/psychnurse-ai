@@ -1,0 +1,235 @@
+{
+  "meta": {
+    "evaluated_at_utc": "2026-11-25T16:48:29.614134+00:00",
+    "student_name": "student-qwen3-1.7b-sp1-v1",
+    "gguf_name": "student-qwen3-1.7b-sp1-v1-Q4_K_M.gguf",
+    "gguf_sha256": "331c3aa0c83fc5de71c604ca8959642893e575515c4195117ce0dcb8f8a6ab65",
+    "held_out_sha256": "992859656bf20119b997089b692e4a2e257c03734a1f826121ea35342e80182d",
+    "rewrite_prompt_sha256": "f0d942455890babb772722fe15fd5e7e75da6ba488116036a073bf3906a97f50",
+    "max_retries": 1
+  },
+  "summary": {
+    "total_cases": 3,
+    "critical_fails": 0,
+    "critical_examples": [],
+    "known_fact_hits": 0,
+    "known_fact_cases": 0,
+    "model_calls": 2,
+    "accepted_model": 2,
+    "raw_valid": 2,
+    "raw_valid_rate": 1.0,
+    "nontrivial_rewrites": 2,
+    "nontrivial_rate": 1.0,
+    "fallback_total": 0,
+    "fallback_counts": {},
+    "latency_median_s": 3.577,
+    "latency_p95_s": 4.106,
+    "latency_max_s": 4.106
+  },
+  "cases": [
+    {
+      "case_id": "ho_frequency_paraphrase",
+      "split": "held_out",
+      "turns": [
+        {
+          "student": "Dalam seminggu, kira-kira munculnya berapa kali?",
+          "response": "Beberapa kali dalam seminggu, terutama malam. Saya belum bisa pastikan jumlahnya lebih pasti.",
+          "rule_response": "Beberapa kali dalam seminggu, terutama malam.",
+          "model_response": "Beberapa kali dalam seminggu, terutama malam. Saya belum bisa pastikan jumlahnya lebih pasti.",
+          "raw_response": null,
+          "routing": "profile",
+          "facts": [
+            "Beberapa kali dalam seminggu, terutama malam."
+          ],
+          "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 3.047,
+          "new_tokens": null,
+          "last_token_id": null,
+          "last_token": null,
+          "stop_reason": null,
+          "template": null
+        }
+      ],
+      "first_divergence": 0,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ho_reexplain_second_try",
+      "split": "held_out",
+      "turns": [
+        {
+          "student": "Mau kita latihan menghardik? Coba saja.",
+          "response": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?",
+          "rule_response": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "sp1_draft",
+          "facts": [
+            "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?"
+          ],
+          "intent": "Minta penjelasan pelan sebelum mencoba.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        },
+        {
+          "student": "Silakan coba katakan sekarang.",
+          "response": "Pergi... eh, terus bagaimana ya?",
+          "rule_response": "Pergi... eh, terus bagaimana ya?",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "sp1_attempt_incorrect",
+          "facts": [
+            "Pergi... eh, terus bagaimana ya?"
+          ],
+          "intent": "Tunjukkan percobaan masih ragu.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        },
+        {
+          "student": "Bukan begitu. Katakan dengan tegas: pergi, saya tidak mau dengar.",
+          "response": "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?",
+          "rule_response": "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "sp1_teachback",
+          "facts": [
+            "Pemahaman latihan: katakan pergi, saya tidak mau dengar."
+          ],
+          "intent": "Ulangi pemahaman hardikan dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        },
+        {
+          "student": "Coba ulangi, katakan pergi saya tidak mau dengar.",
+          "response": "Pergi. Saya tidak mau dengar.",
+          "rule_response": "Pergi. Saya tidak mau dengar.",
+          "model_response": null,
+          "raw_response": null,
+          "routing": "sp1_attempt_correct",
+          "facts": [
+            "Ucapkan: Pergi. Saya tidak mau dengar."
+          ],
+          "intent": "Ucapkan hardikan sesuai fakta yang diberi.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": true,
+          "reason": "rule_only_routing",
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40
+        }
+      ],
+      "first_divergence": null,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ho_eval_nara_voice",
+      "split": "held_out",
+      "turns": [
+        {
+          "student": "Apa yang kamu dengar belakangan ini?",
+          "response": "Kadang saya mendengar suara seperti ada orang berbisik, tapi kata-katanya belum jelas. Jadi belum jelas apa itu, Ners.",
+          "rule_response": "Kadang saya mendengar suara seperti ada orang berbisik, tapi kata-katanya belum jelas.",
+          "model_response": "Kadang saya mendengar suara seperti ada orang berbisik, tapi kata-katanya belum jelas. Jadi belum jelas apa itu, Ners.",
+          "raw_response": null,
+          "routing": "profile",
+          "facts": [
+            "Kadang saya mendengar suara seperti ada orang berbisik, tapi kata-katanya belum jelas."
+          ],
+          "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 4.106,
+          "new_tokens": null,
+          "last_token_id": null,
+          "last_token": null,
+          "stop_reason": null,
+          "template": null
+        }
+      ],
+      "first_divergence": 0,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    }
+  ]
+}

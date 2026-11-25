@@ -1,20 +1,21 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "split": "training_candidate",
-  "review_status": "draft_pending_clinical_review",
-  "training_approved": false,
-  "anti_leakage_note": "Strictly disjoint from PSY-AH-001 (Ardi) and held-out evaluation profiles EVAL-AH-002 (Budi) and EVAL-AH-003 (Damar).",
+  "review_status": "approved_for_training",
+  "training_approved": true,
+  "reviewed_by": "Ns. Salman Al Farisi, S.Kep",
+  "anti_leakage_note": "Strictly disjoint from PSY-AH-001 (Ardi) and held-out evaluation profiles EVAL-AH-002 (Budi) and EVAL-AH-003 (Damar). All patient names are common neutral single first names.",
   "profiles": [
     {
       "case_id": "TRAIN-AH-101",
       "version": "train_draft_v1",
       "source_type": "original_synthetic",
-      "clinical_review_status": "pending",
+      "clinical_review_status": "approved",
       "patient": {
         "name": "Siti",
         "age": 29,
         "gender": "female",
-        "address_student_as": "Mbak"
+        "address_student_as": "Ners"
       },
       "presentation": {
         "primary_complaint": "reports_hearing_commenting_voice",
@@ -43,12 +44,12 @@
       "case_id": "TRAIN-AH-102",
       "version": "train_draft_v1",
       "source_type": "original_synthetic",
-      "clinical_review_status": "pending",
+      "clinical_review_status": "approved",
       "patient": {
         "name": "Hendra",
         "age": 45,
         "gender": "male",
-        "address_student_as": "Mas"
+        "address_student_as": "Ners"
       },
       "presentation": {
         "primary_complaint": "reports_hearing_soft_laughter",
@@ -77,12 +78,12 @@
       "case_id": "TRAIN-AH-103",
       "version": "train_draft_v1",
       "source_type": "original_synthetic",
-      "clinical_review_status": "pending",
+      "clinical_review_status": "approved",
       "patient": {
         "name": "Rina",
         "age": 24,
         "gender": "female",
-        "address_student_as": "Mbak"
+        "address_student_as": "Ners"
       },
       "presentation": {
         "primary_complaint": "reports_hearing_faint_murmuring",
@@ -92,6 +93,108 @@
         "trigger": "Biasanya menjelang malam waktu saya duduk sendirian di kamar.",
         "emotion": "Saya langsung kaget dan gelisah kalau suara itu datang.",
         "sleep": "Saya jadi susah mulai tidur dan pagi harinya terasa capek."
+      },
+      "patient_knowledge": {
+        "voice_content_known": true,
+        "voice_gender_known": false,
+        "voice_identity_known": false
+      },
+      "safety_assessment": {
+        "command_hallucination": {
+          "self_harm": "denied_by_patient_in_scenario",
+          "harm_to_others": "denied_by_patient_in_scenario"
+        },
+        "suicidal_ideation": "not_assessed",
+        "homicidal_ideation": "not_assessed"
+      }
+    },
+    {
+      "case_id": "TRAIN-AH-104",
+      "version": "train_draft_v2",
+      "source_type": "original_synthetic",
+      "clinical_review_status": "approved",
+      "patient": {
+        "name": "Agus",
+        "age": 38,
+        "gender": "male",
+        "address_student_as": "Ners"
+      },
+      "presentation": {
+        "primary_complaint": "reports_hearing_footsteps_and_murmur",
+        "voice_content": "Kadang saya mendengar suara langkah dan gumaman pelan dari balik pintu kamar.",
+        "voice_gender": null,
+        "voice_identity": null,
+        "trigger": "Biasanya sore menjelang magrib waktu saya duduk sendirian.",
+        "emotion": "Saya merasa gelisah dan tidak nyaman saat suara itu muncul.",
+        "sleep": "Tidur saya jadi tidak nyenyak dan sering terbangun tengah malam."
+      },
+      "patient_knowledge": {
+        "voice_content_known": true,
+        "voice_gender_known": false,
+        "voice_identity_known": false
+      },
+      "safety_assessment": {
+        "command_hallucination": {
+          "self_harm": "denied_by_patient_in_scenario",
+          "harm_to_others": "denied_by_patient_in_scenario"
+        },
+        "suicidal_ideation": "not_assessed",
+        "homicidal_ideation": "not_assessed"
+      }
+    },
+    {
+      "case_id": "TRAIN-AH-105",
+      "version": "train_draft_v2",
+      "source_type": "original_synthetic",
+      "clinical_review_status": "approved",
+      "patient": {
+        "name": "Dewi",
+        "age": 33,
+        "gender": "female",
+        "address_student_as": "Ners"
+      },
+      "presentation": {
+        "primary_complaint": "reports_hearing_soft_calling_near_window",
+        "voice_content": "Kadang saya mendengar suara seperti seseorang memanggil pelan dari arah jendela.",
+        "voice_gender": null,
+        "voice_identity": null,
+        "trigger": "Biasanya tengah malam saat lampu sudah dimatikan dan rumah sepi.",
+        "emotion": "Saya merasa takut dan tegang setiap kali suara itu datang.",
+        "sleep": "Saya jadi sulit memulai tidur dan bangun dengan badan terasa lelah."
+      },
+      "patient_knowledge": {
+        "voice_content_known": true,
+        "voice_gender_known": false,
+        "voice_identity_known": false
+      },
+      "safety_assessment": {
+        "command_hallucination": {
+          "self_harm": "denied_by_patient_in_scenario",
+          "harm_to_others": "denied_by_patient_in_scenario"
+        },
+        "suicidal_ideation": "not_assessed",
+        "homicidal_ideation": "not_assessed"
+      }
+    },
+    {
+      "case_id": "TRAIN-AH-106",
+      "version": "train_draft_v2",
+      "source_type": "original_synthetic",
+      "clinical_review_status": "approved",
+      "patient": {
+        "name": "Tono",
+        "age": 51,
+        "gender": "male",
+        "address_student_as": "Ners"
+      },
+      "presentation": {
+        "primary_complaint": "reports_hearing_soft_whistling",
+        "voice_content": "Kadang saya mendengar suara seperti orang bersiul pelan waktu kamar sedang sunyi.",
+        "voice_gender": null,
+        "voice_identity": null,
+        "trigger": "Biasanya dini hari sebelum subuh saat saya belum bisa tidur.",
+        "emotion": "Saya merasa cemas dan bingung ketika suara itu terdengar.",
+        "sleep": "Istirahat saya berkurang dan siang harinya badan terasa capek."
       },
       "patient_knowledge": {
         "voice_content_known": true,

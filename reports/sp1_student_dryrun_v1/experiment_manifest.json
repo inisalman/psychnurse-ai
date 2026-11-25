@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "created_at_utc": "2026-11-25T14:30:45.880574+00:00",
+  "git_commit": "83fd5f0",
+  "dry_run": true,
+  "base_model": "Qwen/Qwen3-1.7B",
+  "preference_method": "dpo",
+  "seed": 42,
+  "output_dir": "C:\\Users\\Salman\\psychnurse-ai\\reports\\sp1_student_dryrun_v1",
+  "hyperparameters": {
+    "qlora_4bit_nf4": true,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "sft_epochs": 3.0,
+    "sft_lr": 0.0002,
+    "sft_batch_size": 2,
+    "grad_accum": 8,
+    "max_seq_len": 768,
+    "assistant_only_loss_masking": true,
+    "pref_epochs": 1.5,
+    "pref_lr": 5e-05,
+    "pref_beta": 0.1
+  },
+  "dataset": {
+    "sft_path": "C:\\Users\\Salman\\psychnurse-ai\\data\\candidates\\sp1_custom_model_v1\\sft_train_candidates.jsonl",
+    "dpo_path": "C:\\Users\\Salman\\psychnurse-ai\\data\\candidates\\sp1_custom_model_v1\\dpo_pairs_candidates.jsonl",
+    "sft_sha256": "6c163a6f833e38745bd9219fc5dbe383dd0a2fff8edeb96a0962dc4dd3590821",
+    "dpo_sha256": "089b9d281601bb21e5b442f1bb8083eafe0d3ce8f104484e507989bf04979344",
+    "sft_total_rows": 341,
+    "sft_selected_rows": 341,
+    "dpo_total_rows": 174,
+    "dpo_selected_rows": 174,
+    "sft_profiles": {
+      "PSY-AH-001": 47,
+      "TRAIN-AH-101": 49,
+      "TRAIN-AH-102": 49,
+      "TRAIN-AH-103": 49,
+      "TRAIN-AH-104": 49,
+      "TRAIN-AH-105": 49,
+      "TRAIN-AH-106": 49
+    },
+    "dpo_categories": {
+      "address_inversion": 12,
+      "assistant_coaching": 6,
+      "extra_claim": 25,
+      "forbidden_medication": 6,
+      "guarded_leak": 12,
+      "missing_fact": 23,
+      "negation_agreement": 12,
+      "non_latin_script": 4,
+      "prompt_leak": 4,
+      "role_diversion": 28,
+      "role_violation": 30,
+      "voice_source_change": 12
+    },
+    "allow_unapproved_override": false,
+    "anti_leakage_verified": true,
+    "held_out_sealed": true
+  },
+  "gguf_export_plan": {
+    "merged_fp16_dir": "C:\\Users\\Salman\\psychnurse-ai\\reports\\sp1_student_dryrun_v1\\merged_fp16",
+    "gguf_f16_path": "C:\\Users\\Salman\\psychnurse-ai\\reports\\sp1_student_dryrun_v1\\sp1_student_dryrun_v1-f16.gguf",
+    "gguf_q4_k_m_path": "C:\\Users\\Salman\\psychnurse-ai\\reports\\sp1_student_dryrun_v1\\sp1_student_dryrun_v1-Q4_K_M.gguf",
+    "convert_cmd": "python convert_hf_to_gguf.py C:\\Users\\Salman\\psychnurse-ai\\reports\\sp1_student_dryrun_v1\\merged_fp16 --outfile C:\\Users\\Salman\\psychnurse-ai\\reports\\sp1_student_dryrun_v1\\sp1_student_dryrun_v1-f16.gguf --outtype f16",
+    "quantize_cmd": "llama-quantize C:\\Users\\Salman\\psychnurse-ai\\reports\\sp1_student_dryrun_v1\\sp1_student_dryrun_v1-f16.gguf C:\\Users\\Salman\\psychnurse-ai\\reports\\sp1_student_dryrun_v1\\sp1_student_dryrun_v1-Q4_K_M.gguf Q4_K_M"
+  },
+  "release_gate_command": "python scripts/evaluate_student_release_gate.py --student-name sp1_student_dryrun_v1 --v2-run <path_to_v2.json> --open-dev-run <path_to_open_dev.json> --gen-run <path_to_gen.json>"
+}

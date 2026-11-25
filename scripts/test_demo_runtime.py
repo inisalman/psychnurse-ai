@@ -194,6 +194,26 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(self.s["retry_of"], previous_id)
         self.assertLess(trust_after, 50)
 
+    def test_try_variation_switches_initial_state_for_same_sp1_goal(self):
+        self.act(message="Kita akhiri sesi dulu, terima kasih.")
+        previous_id = self.s["id"]
+        self.assertEqual(self.s["variation"], "standard")
+        r = self.act(kind="try_variation")
+        self.assertEqual(r["routing"], "try_variation")
+        self.assertNotEqual(self.s["id"], previous_id)
+        self.assertEqual(self.s["retry_of"], previous_id)
+        self.assertEqual(self.s["variation"], "guarded_high_distress")
+        self.assertLessEqual(self.s["state"]["openness"], 30)
+        # Guarded initial variation withholds voice details until empathy builds trust
+        guarded_reply = self.act(message="Apa yang Bapak dengar?")
+        self.assertEqual(guarded_reply["routing"], "guarded")
+        # Empathy opens up the patient gradually
+        before_openness = self.s["state"]["openness"]
+        self.act(message="Saya di sini untuk mendengarkan, kita pelan-pelan saja ya.")
+        self.assertGreater(self.s["state"]["openness"], before_openness)
+        self.act(message="Pasti berat ya Pak, saya tidak memaksa kok.")
+        self.assertGreater(self.s["state"]["openness"], 30)
+
     def test_evaluation_profiles_do_not_reuse_ardi_facts(self):
         for profile_id, expected in [("EVAL-AH-002", "berbisik"), ("EVAL-AH-003", "mengetuk")]:
             s = self.store.create("evaluation", profile_id=profile_id)

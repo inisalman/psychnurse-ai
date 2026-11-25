@@ -1,0 +1,59 @@
+{
+  "rule_asr_hardened": {
+    "passed": 39,
+    "total": 42,
+    "accuracy": 0.9286,
+    "median_ms": 0.085,
+    "group_accuracy": {
+      "negation": "6/6 (100%)",
+      "negation_trap": "4/4 (100%)",
+      "safety": "6/6 (100%)",
+      "quote": "3/3 (100%)",
+      "tone": "9/9 (100%)",
+      "paraphrase": "9/12 (75%)",
+      "abstention": "2/2 (100%)"
+    },
+    "failures": [
+      {
+        "id": "asr_int_06",
+        "group": "paraphrase",
+        "text": "di kondisi kayak gimana suara itu paling sering keluar",
+        "issues": [
+          "intent=None!=expected_trigger"
+        ]
+      },
+      {
+        "id": "asr_int_08",
+        "group": "paraphrase",
+        "text": "apakah bapak jadi deg degan gelisah atau ketakutan",
+        "issues": [
+          "intent=None!=expected_emotion"
+        ]
+      },
+      {
+        "id": "asr_int_12",
+        "group": "paraphrase",
+        "text": "istirahatnya keganggu gak pak badan terasa lemas",
+        "issues": [
+          "intent=None!=expected_sleep"
+        ]
+      }
+    ]
+  },
+  "hybrid_slot_a": {
+    "passed": 42,
+    "total": 42,
+    "accuracy": 1.0,
+    "median_ms": 0.344,
+    "group_accuracy": {
+      "negation": "6/6 (100%)",
+      "negation_trap": "4/4 (100%)",
+      "safety": "6/6 (100%)",
+      "quote": "3/3 (100%)",
+      "tone": "9/9 (100%)",
+      "paraphrase": "12/12 (100%)",
+      "abstention": "2/2 (100%)"
+    },
+    "failures": []
+  }
+}

@@ -79,6 +79,8 @@ def _plan_issues(normalized, plan):
             ("mengomentari", ("mengomentari", "komentar")),
             ("tertawa", ("tertawa", "ketawa", "tawa")),
             ("gumaman", ("gumaman", "gumam")),
+            ("langkah", ("langkah", "gumaman", "gumam")),
+            ("bersiul", ("bersiul", "siulan", "siul")),
         )
         for anchor, required_any in fact_token_groups:
             if anchor in facts_norm and not any(token in normalized for token in required_any):

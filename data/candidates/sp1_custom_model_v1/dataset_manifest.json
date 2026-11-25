@@ -1,0 +1,61 @@
+{
+  "schema_version": "2.0",
+  "review_status": "draft_pending_clinical_review",
+  "training_approved_sft": 341,
+  "training_approved_dpo": 174,
+  "anti_leakage": "PASS",
+  "excluded_eval_profiles": [
+    "EVAL-AH-002",
+    "EVAL-AH-003"
+  ],
+  "held_out_sealed": true,
+  "files": {
+    "sft_train_candidates.jsonl": {
+      "count": 341,
+      "sha256": "6c163a6f833e38745bd9219fc5dbe383dd0a2fff8edeb96a0962dc4dd3590821"
+    },
+    "dpo_pairs_candidates.jsonl": {
+      "count": 174,
+      "sha256": "089b9d281601bb21e5b442f1bb8083eafe0d3ce8f104484e507989bf04979344"
+    }
+  },
+  "sft_by_profile": {
+    "PSY-AH-001": 47,
+    "TRAIN-AH-101": 49,
+    "TRAIN-AH-102": 49,
+    "TRAIN-AH-103": 49,
+    "TRAIN-AH-104": 49,
+    "TRAIN-AH-105": 49,
+    "TRAIN-AH-106": 49
+  },
+  "sft_by_routing": {
+    "clarification": 44,
+    "greeting": 19,
+    "guarded": 36,
+    "profile": 122,
+    "profile_negation_correction": 18,
+    "profile_unknown": 52,
+    "repair": 19,
+    "safety_profile": 12,
+    "supportive": 19
+  },
+  "dpo_by_failure": {
+    "address_inversion": 12,
+    "assistant_coaching": 6,
+    "extra_claim": 25,
+    "forbidden_medication": 6,
+    "guarded_leak": 12,
+    "missing_fact": 23,
+    "negation_agreement": 12,
+    "non_latin_script": 4,
+    "prompt_leak": 4,
+    "role_diversion": 28,
+    "role_violation": 30,
+    "voice_source_change": 12
+  },
+  "last_review": {
+    "reviewer": "Ns. Salman Al Farisi, S.Kep",
+    "reviewed_at": "2026-11-25T14:29:57.514035+00:00",
+    "approve_all_reviewed": true
+  }
+}

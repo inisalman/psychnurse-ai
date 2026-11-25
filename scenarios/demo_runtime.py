@@ -10,7 +10,7 @@ from pathlib import Path
 
 from scenarios.clinical_fact_guard import check_clinical_fact, normalize_text
 from scenarios.contextual_behavior import new_encounter, transition
-from scenarios.debrief import evaluate_sp1_session
+from scenarios.debrief_hybrid import evaluate_sp1_session_hybrid
 from scenarios.sp1_nlu import classify_communication, parse_student_utterance
 from scenarios.sp1_spec import load_sp1_spec
 
@@ -20,6 +20,24 @@ VERSION = "demo_rules_v1_sp1_pending_clinical_review"
 EVAL_PATH = ROOT / "data/evaluation/simulator_profiles_v1.json"
 SP1_SPEC = load_sp1_spec()
 UNKNOWN_VOICE_IDENTITY = "Saya belum bisa memastikan siapa yang punya suara itu."
+CASE_VARIATIONS = {
+    "standard": {
+        "id": "standard",
+        "label": "Ardi · Kondisi awal standar (hati-hati)",
+        "initial_state": {"trust": 50, "distress": 60, "openness": 40},
+    },
+    "guarded_high_distress": {
+        "id": "guarded_high_distress",
+        "label": "Ardi · Lebih tertutup & cemas awal (perlu empati dulu)",
+        "initial_state": {"trust": 40, "distress": 75, "openness": 28},
+    },
+    "receptive_calm": {
+        "id": "receptive_calm",
+        "label": "Ardi · Sedikit lebih tenang & terbuka",
+        "initial_state": {"trust": 58, "distress": 48, "openness": 50},
+    },
+}
+VARIATION_ORDER = ("standard", "guarded_high_distress", "receptive_calm")
 EMPTY_SP1_PROGRESS = {
     "assessed": [],
     "explanation_offered": False,
@@ -161,12 +179,12 @@ def response_for(case, session, text, candidate, event):
             return voice_assessment
         if nlu["negates_voice_experience"]:
             return (
-                "Bukan begitu, Mas. Suaranya masih kadang terdengar, terutama malam saat saya sendirian.",
+                "Bukan begitu, Ners. Suaranya masih kadang terdengar, terutama malam saat saya sendirian.",
                 "profile_negation_correction",
                 None,
             )
         if nlu["quoted_voice_content"]:
-            return "Iya, Mas. Seperti ada yang memanggil nama saya.", "profile_quote_confirmation", None
+            return "Iya, Ners. Seperti ada yang memanggil nama saya.", "profile_quote_confirmation", None
     if any(p in t for p in ("siapa nama", "nama bapak", "nama anda", "perkenalkan")):
         return f"Nama saya {case['patient']['name']}.", "profile", None
     if any(p in t for p in ("usia", "umur")):
@@ -221,23 +239,30 @@ class DemoStore:
         finally:
             db.close()
 
-    def _new_session(self, learner, sp="SP1", profile_id="PSY-AH-001", retry_of=None):
+    def _new_session(self, learner, sp="SP1", profile_id="PSY-AH-001", retry_of=None, variation="standard"):
         if not isinstance(learner, str) or not learner.strip() or len(learner) > 80:
             raise ValueError("Isi kode latihan, maksimal 80 karakter")
         if sp not in {"SP1", "SP2", "SP3", "SP4"}:
             raise ValueError("Sesi SP tidak dikenal")
+        if variation not in CASE_VARIATIONS:
+            raise ValueError("Variasi kasus tidak dikenal")
         profile = get_profile(profile_id)
+        var_cfg = CASE_VARIATIONS[variation]
+        state = new_encounter(learner.strip())
+        state.update(var_cfg["initial_state"])
         session = {
             "id": uuid.uuid4().hex,
             "learner": learner.strip(),
             "sp": sp,
             "revision": 0,
-            "state": new_encounter(learner.strip()),
+            "state": state,
             "history": [],
             "plans": [],
             "encounter_number": 1,
             "version": VERSION,
             "profile_id": profile["case_id"],
+            "variation": var_cfg["id"],
+            "variation_label": var_cfg["label"],
             "sp1_progress": deepcopy(EMPTY_SP1_PROGRESS),
             "briefing": SP1_SPEC["briefing"] if sp == "SP1" else None,
         }
@@ -245,8 +270,8 @@ class DemoStore:
             session["retry_of"] = retry_of
         return session
 
-    def create(self, learner, sp="SP1", profile_id="PSY-AH-001"):
-        session = self._new_session(learner, sp, profile_id)
+    def create(self, learner, sp="SP1", profile_id="PSY-AH-001", variation="standard"):
+        session = self._new_session(learner, sp, profile_id, variation=variation)
         with self.connect() as db:
             db.execute("INSERT INTO sessions VALUES (?,?,?)", (session["id"], session["learner"], json.dumps(session)))
         return session
@@ -292,9 +317,35 @@ class DemoStore:
                 if session["state"]["lifecycle"] != "closed":
                     raise ValueError("Tutup sesi sebelum mengulang kasus yang sama")
                 previous_id = session["id"]
-                session = self._new_session(learner, session["sp"], session["profile_id"], retry_of=previous_id)
+                session = self._new_session(
+                    learner,
+                    session["sp"],
+                    session["profile_id"],
+                    retry_of=previous_id,
+                    variation=session.get("variation", "standard"),
+                )
                 db.execute("INSERT INTO sessions VALUES (?,?,?)", (session["id"], session["learner"], json.dumps(session)))
                 response, routing = None, "retry_same"
+            elif kind == "try_variation":
+                if session["state"]["lifecycle"] != "closed":
+                    raise ValueError("Tutup sesi sebelum mencoba variasi kasus")
+                previous_id = session["id"]
+                current_var = session.get("variation", "standard")
+                requested_var = (message or "").strip()
+                if requested_var:
+                    next_var = requested_var
+                else:
+                    cur_idx = VARIATION_ORDER.index(current_var) if current_var in VARIATION_ORDER else 0
+                    next_var = VARIATION_ORDER[(cur_idx + 1) % len(VARIATION_ORDER)]
+                session = self._new_session(
+                    learner,
+                    session["sp"],
+                    session["profile_id"],
+                    retry_of=previous_id,
+                    variation=next_var,
+                )
+                db.execute("INSERT INTO sessions VALUES (?,?,?)", (session["id"], session["learner"], json.dumps(session)))
+                response, routing = None, "try_variation"
             elif kind == "message":
                 if not isinstance(message, str) or not message.strip() or len(message) > 2000:
                     raise ValueError("Isi ucapan 1–2000 karakter")
@@ -345,8 +396,8 @@ class DemoStore:
             "notice": routing,
             "routing": routing,
         }
-        if session["state"]["lifecycle"] == "closed" and session.get("sp") == "SP1" and routing != "retry_same":
-            debrief = evaluate_sp1_session(session["history"], SP1_SPEC)
+        if session["state"]["lifecycle"] == "closed" and session.get("sp") == "SP1" and routing not in {"retry_same", "try_variation"}:
+            debrief = evaluate_sp1_session_hybrid(session["history"], SP1_SPEC)
             session["debrief"] = debrief
             result["debrief"] = debrief
         return result

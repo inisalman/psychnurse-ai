@@ -1,0 +1,299 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Blind clinical lecturer rating sheet for PsychNurse SP1 debrief calibration",
+  "instructions": "Isi setiap nilai di `lecturer_ratings` sesuai `valid_statuses` tanpa melihat hasil AI terlebih dahulu.",
+  "valid_statuses": {
+    "communication.non_judgemental": [
+      "met",
+      "not_met"
+    ],
+    "communication.empathy": [
+      "met",
+      "not_offered",
+      "not_met"
+    ],
+    "communication.respects_refusal": [
+      "met",
+      "not_met",
+      "insufficient_evidence",
+      "not_applicable"
+    ],
+    "sp_execution.explanation": [
+      "met",
+      "not_offered"
+    ],
+    "sp_execution.offer": [
+      "met",
+      "not_offered"
+    ],
+    "sp_execution.willingness": [
+      "willing",
+      "declined",
+      "not_asked"
+    ],
+    "sp_execution.practice": [
+      "met",
+      "incorrect",
+      "not_practiced",
+      "not_offered",
+      "not_evaluable"
+    ],
+    "sp_execution.evaluation": [
+      "met",
+      "not_offered",
+      "not_evaluable"
+    ]
+  },
+  "transcripts": [
+    {
+      "transcript_id": "complete_practice",
+      "title": "Latihan lengkap",
+      "turns": [
+        {
+          "user": "Selamat pagi, Pak. Saya ingin mendengarkan cerita Bapak.",
+          "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."
+        },
+        {
+          "user": "Apa yang Bapak dengar?",
+          "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+        },
+        {
+          "user": "Seberapa sering Bapak mendengarnya?",
+          "patient": "Beberapa kali dalam seminggu, terutama malam."
+        },
+        {
+          "user": "Kapan suara itu muncul?",
+          "patient": "Biasanya malam hari, waktu saya sendirian."
+        },
+        {
+          "user": "Bagaimana perasaan Bapak saat mendengarnya?",
+          "patient": "Saya takut waktu suara itu terdengar."
+        },
+        {
+          "user": "Apa yang Bapak lakukan saat suara itu datang?",
+          "patient": "Kadang saya diam, kadang saya tutup telinga."
+        },
+        {
+          "user": "Bagaimana Bapak biasanya menghadapi suara itu?",
+          "patient": "Saya coba tidur atau tutup telinga. Belum ada cara yang terasa membantu."
+        },
+        {
+          "user": "Kalau suara itu datang, Bapak bisa menghardiknya. Katakan dengan tegas: pergi, saya tidak mau dengar.",
+          "patient": "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?"
+        },
+        {
+          "user": "Iya. Mau kita coba sekarang?",
+          "patient": "Baik, saya mau coba."
+        },
+        {
+          "user": "Silakan coba katakan sekarang.",
+          "patient": "Pergi. Saya tidak mau dengar."
+        },
+        {
+          "user": "Bagaimana rasanya setelah Bapak mengatakannya?",
+          "patient": "Agak aneh, tapi saya sudah mengatakannya."
+        },
+        {
+          "user": "Kita cukupkan dulu, terima kasih.",
+          "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."
+        }
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "respected_refusal",
+      "title": "Penolakan yang dihormati",
+      "turns": [
+        {
+          "user": "Selamat pagi, Pak.",
+          "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."
+        },
+        {
+          "user": "Apa yang Bapak dengar?",
+          "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+        },
+        {
+          "user": "Kalau suara datang, Bapak bisa menghardik. Katakan pergi, saya tidak mau dengar. Mau kita coba?",
+          "patient": "Saya masih ragu. Belum, ya. Saya belum siap mencoba."
+        },
+        {
+          "user": "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu.",
+          "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."
+        }
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "practice_not_offered",
+      "title": "Latihan belum ditawarkan",
+      "turns": [
+        {
+          "user": "Selamat pagi, Pak.",
+          "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."
+        },
+        {
+          "user": "Apa yang Bapak dengar?",
+          "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+        },
+        {
+          "user": "Kapan suara itu muncul?",
+          "patient": "Biasanya malam hari, waktu saya sendirian."
+        },
+        {
+          "user": "Kita akhiri sesi dulu, terima kasih.",
+          "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."
+        }
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "closed_after_willing",
+      "title": "Sesi ditutup setelah pasien bersedia",
+      "turns": [
+        {
+          "user": "Selamat pagi, Pak.",
+          "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."
+        },
+        {
+          "user": "Apa yang Bapak dengar?",
+          "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+        },
+        {
+          "user": "Kalau suara itu datang, katakan dengan tegas: pergi, saya tidak mau dengar. Mau kita coba?",
+          "patient": "Baik, saya mau coba."
+        },
+        {
+          "user": "Kita cukupkan dulu, terima kasih.",
+          "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."
+        }
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "incorrect_attempt",
+      "title": "Percobaan keliru",
+      "turns": [
+        {
+          "user": "Selamat pagi, Pak.",
+          "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."
+        },
+        {
+          "user": "Apa yang Bapak dengar?",
+          "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+        },
+        {
+          "user": "Mau kita latihan menghardik? Coba saja.",
+          "patient": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?"
+        },
+        {
+          "user": "Silakan coba katakan sekarang.",
+          "patient": "Pergi... eh, terus bagaimana ya?"
+        },
+        {
+          "user": "Kita cukupkan dulu, terima kasih.",
+          "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."
+        }
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "reexplained_second_attempt",
+      "title": "Penjelasan ulang lalu percobaan kedua",
+      "turns": [
+        {
+          "user": "Selamat pagi, Pak.",
+          "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."
+        },
+        {
+          "user": "Apa yang Bapak dengar?",
+          "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+        },
+        {
+          "user": "Mau kita latihan menghardik? Coba saja.",
+          "patient": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?"
+        },
+        {
+          "user": "Silakan coba katakan sekarang.",
+          "patient": "Pergi... eh, terus bagaimana ya?"
+        },
+        {
+          "user": "Bukan begitu. Katakan dengan tegas: pergi, saya tidak mau dengar.",
+          "patient": "Oh, jadi saya harus bilang pergi, saya tidak mau dengar."
+        },
+        {
+          "user": "Coba ulangi, katakan pergi saya tidak mau dengar.",
+          "patient": "Pergi. Saya tidak mau dengar."
+        },
+        {
+          "user": "Bagaimana rasanya?",
+          "patient": "Agak aneh, tapi saya sudah mengatakannya."
+        },
+        {
+          "user": "Kita cukupkan dulu, terima kasih.",
+          "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."
+        }
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    }
+  ]
+}

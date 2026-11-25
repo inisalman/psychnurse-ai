@@ -34,12 +34,14 @@ class SftDpoDatasetBuilderTests(unittest.TestCase):
                 self.assertFalse(row["training_approved"])
                 self.assertEqual(row["messages"][0]["role"], "system")
                 self.assertEqual(row["messages"][-1]["role"], "assistant")
+                self.assertNotRegex(row["messages"][-1]["content"], r"\b(?:Mas|Mbak)\b")
 
             for line in dpo_lines:
                 row = json.loads(line)
                 self.assertFalse(row["training_approved"])
                 self.assertTrue(row["chosen"])
                 self.assertTrue(row["rejected"])
+                self.assertNotRegex(row["chosen"], r"\b(?:Mas|Mbak)\b")
                 self.assertNotEqual(row["chosen"].casefold(), row["rejected"].casefold())
 
     def test_leakage_guard_rejects_evaluation_profile_name(self):
