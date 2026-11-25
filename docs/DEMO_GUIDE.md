@@ -10,13 +10,14 @@ Buka http://127.0.0.1:8765 di browser. Server hanya mendengarkan koneksi lokal d
 
 ## Mencoba alur
 
-1. Isi kode latihan dan pilih SP1, lalu mulai latihan baru.
+1. Isi kode latihan dan pilih SP1, lalu mulai latihan baru. Baca briefing SP1 di panel atas.
 2. Tanyakan apa yang didengar Ardi. Jawaban berasal dari profil original synthetic Ardi, bukan profil MDD patient_830.
 3. Uji ucapan menghakimi, lalu minta maaf. Perhatikan pasien tetap ragu setelah maaf. Angka trust/distress/openness bisa dilihat pada catatan pengembang; angka ini heuristik simulasi.
-4. Ulangi penghakiman sampai pasien meminta berhenti. Beri salam penutup. Setelah itu ucapan biasa diblokir sampai memilih pertemuan berikutnya.
-5. Lanjutkan pertemuan. Hubungan tidak otomatis kembali ke awal. Berpindah SP juga mempertahankan hubungan dan tidak menandai keterampilan sudah dikuasai.
-6. Mulai latihan baru dengan kode mahasiswa berbeda untuk memperoleh hubungan independen. Pulihkan latihan tersimpan untuk kembali ke sesi kode itu pada browser yang sama.
-7. Unduh catatan JSON untuk evaluasi. File berisi respons, kategori komunikasi, routing, state per giliran, dan rencana aktivitas yang baru dibicarakan.
+4. Ulangi penghakiman sampai pasien meminta berhenti. Beri salam penutup. Setelah itu ucapan biasa diblokir sampai memilih pertemuan berikutnya atau **Ulangi kasus yang sama**. Ulangi kasus memulai trust/distress/openness dari awal; pertemuan berikutnya membawa hubungan yang sama.
+5. Untuk alur SP1 lengkap: kaji isi suara, jelaskan menghardik (`pergi, saya tidak mau dengar`), tawarkan latihan, minta Ardi mengucapkan kalimat, tanyakan rasanya, lalu tutup sesi dan baca debrief.
+6. Lanjutkan pertemuan. Hubungan tidak otomatis kembali ke awal. Berpindah SP juga mempertahankan hubungan dan tidak menandai keterampilan sudah dikuasai.
+7. Mulai latihan baru dengan kode mahasiswa berbeda untuk memperoleh hubungan independen. Pulihkan latihan tersimpan untuk kembali ke sesi kode itu pada browser yang sama.
+8. Unduh catatan JSON untuk evaluasi. File berisi respons, kategori komunikasi, routing, state per giliran, debrief SP1, dan rencana aktivitas yang baru dibicarakan.
 
 ## Voice
 
@@ -28,7 +29,7 @@ Voice menggunakan Web Speech API browser. Pengenalan ucapan tidak tersedia pada 
 
 Mode ini memberi baseline deterministik untuk menguji orkestrasi. Qwen belum dipakai untuk menghasilkan jawaban di mode ini; hasil eksperimen Base/LoRA terdahulu tetap disimpan terpisah. Kalimat bebas di luar cakupan aturan dapat menghasilkan permintaan klarifikasi; classifier berbasis frasa belum memahami negasi dan konteks bahasa secara menyeluruh. Jawaban template belum divalidasi klinis.
 
-SP1 menyediakan percakapan pengkajian terbatas dan respons terhadap ajakan berlatih, bukan bukti pasien berhasil melakukan teknik. SP2 mendukung percakapan awal; nama, dosis dan program obat belum ada di profil dan pertanyaannya memicu review skenario. SP3 mendukung ajakan bercakap-cakap. SP4 menyimpan usulan rencana, bukan pelaksanaan aktivitas. Keempat sesi belum memenuhi seluruh kriteria penerimaan klinis PRD.
+SP1 menyediakan pengkajian, penjelasan menghardik, kesediaan/penolakan, percobaan verbal, dan debrief formatif. Debrief tidak menyatakan teknik berhasil atau suara hilang. Spec dan rubrik masih menunggu review dosen (`docs/sp1-ardi/`). SP2 mendukung percakapan awal; nama, dosis dan program obat belum ada di profil dan pertanyaannya memicu review skenario. SP3 mendukung ajakan bercakap-cakap. SP4 menyimpan usulan rencana, bukan pelaksanaan aktivitas. Keempat sesi belum memenuhi seluruh kriteria penerimaan klinis PRD.
 
 Dua profil evaluasi original synthetic tersedia di `data/evaluation/simulator_profiles_v1.json`, terpisah dari data training. Keduanya draft yang belum disetujui pemilik/penilai klinis. Tes backend memeriksa perbedaan isi pengalaman dan status keselamatannya; tes ini belum mengukur generalisasi LLM karena mode demo memakai aturan. UI utama tetap memakai Ardi.
 
@@ -38,6 +39,9 @@ Yang masih diperlukan untuk target proyek penuh: review kedua profil evaluasi, r
 
 ```bash
 python3 scripts/test_demo_runtime.py
+python3 scripts/test_sp1_spec.py
+python3 scripts/test_debrief.py
+python3 scripts/test_sp1_baseline.py
 python3 scripts/test_contextual_behavior.py
 python3 scripts/test_behavior_engine.py
 python3 scripts/test_fact_guard_pipeline.py

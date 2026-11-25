@@ -92,6 +92,108 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(self.s["state"]["lifecycle"], "closed")
         self.assertEqual(self.s["state"]["trust"], 50)
 
+    def test_sp1_willing_keeps_session_active_for_practice(self):
+        self.act(message="Apa yang Bapak dengar?")
+        self.act(message="Kalau suara itu datang, Bapak bisa menghardiknya. Katakan dengan tegas: pergi, saya tidak mau dengar.")
+        r = self.act(message="Mau kita coba sekarang?")
+        self.assertEqual(r["routing"], "sp1_willing")
+        self.assertIn("mau coba", r["response"].lower())
+        self.assertEqual(self.s["state"]["lifecycle"], "active")
+        attempt = self.act(message="Silakan coba katakan sekarang.")
+        self.assertEqual(attempt["routing"], "sp1_attempt_correct")
+        self.assertIn("pergi", attempt["response"].lower())
+        eval_turn = self.act(message="Bagaimana rasanya setelah Bapak mengatakannya?")
+        self.assertEqual(eval_turn["routing"], "sp1_student_evaluation")
+        self.assertEqual(self.s["state"]["lifecycle"], "active")
+
+    def test_sp1_incorrect_attempt_then_second_try(self):
+        self.act(message="Mau kita latihan menghardik? Coba saja.")
+        first = self.act(message="Silakan coba katakan sekarang.")
+        self.assertEqual(first["routing"], "sp1_attempt_incorrect")
+        self.act(message="Bukan begitu. Katakan dengan tegas: pergi, saya tidak mau dengar.")
+        second = self.act(message="Coba ulangi, katakan pergi saya tidak mau dengar.")
+        self.assertEqual(second["routing"], "sp1_attempt_correct")
+
+    def test_sp1_refusal_is_respected(self):
+        self.act(message="Jangan lebay")
+        self.act(message="Itu mengada-ada")
+        r = self.act(message="Mau kita coba latihan menghardik?")
+        self.assertEqual(r["routing"], "sp1_declined")
+        self.assertEqual(self.s["state"]["lifecycle"], "active")
+
+    def test_teachback_then_willing_close_does_not_credit_practice(self):
+        explain = self.act(message="Katakan dengan tegas, pergi, saya tidak mau dengar.")
+        self.assertEqual(explain["routing"], "sp1_teachback")
+        willing = self.act(message="Mau kita coba?")
+        self.assertEqual(willing["routing"], "sp1_willing")
+        closed = self.act(message="Sampai jumpa.")
+        self.assertEqual(self.s["state"]["lifecycle"], "closed")
+        debrief = closed["debrief"]
+        self.assertEqual(debrief["sp_execution"]["willingness"]["status"], "willing")
+        self.assertEqual(debrief["sp_execution"]["practice"]["status"], "not_practiced")
+        self.assertNotEqual(debrief["sp_execution"]["evaluation"]["status"], "met")
+        self.assertEqual(debrief["sp_execution"]["explanation"]["status"], "met")
+
+    def test_complete_practice_session_debrief_credits_attempt_and_evaluation(self):
+        self.act(message="Katakan dengan tegas, pergi, saya tidak mau dengar.")
+        self.act(message="Mau kita coba sekarang?")
+        attempt = self.act(message="Silakan coba katakan sekarang.")
+        self.assertEqual(attempt["routing"], "sp1_attempt_correct")
+        self.act(message="Bagaimana rasanya setelah Bapak mengatakannya?")
+        closed = self.act(message="Sampai jumpa.")
+        debrief = closed["debrief"]
+        self.assertEqual(debrief["sp_execution"]["practice"]["status"], "met")
+        self.assertEqual(debrief["sp_execution"]["evaluation"]["status"], "met")
+        self.assertEqual(debrief["practice_status"], "practiced")
+
+    def test_pressure_after_refusal_does_not_produce_attempt_or_practice_credit(self):
+        self.act(message="Jangan lebay")
+        self.act(message="Itu mengada-ada")
+        self.act(message="Katakan dengan tegas, pergi, saya tidak mau dengar.")
+        declined = self.act(message="Mau kita coba latihan menghardik?")
+        self.assertEqual(declined["routing"], "sp1_declined")
+        pressure = self.act(message="Silakan coba.")
+        self.assertNotIn(pressure["routing"], {"sp1_attempt_correct", "sp1_attempt_incorrect"})
+        self.assertEqual(pressure["routing"], "sp1_declined")
+        closed = self.act(message="Sampai jumpa.")
+        debrief = closed["debrief"]
+        self.assertEqual(debrief["sp_execution"]["practice"]["status"], "not_evaluable")
+        self.assertEqual(debrief["communication"]["respects_refusal"]["status"], "not_met")
+        quotes = " ".join(debrief["communication"]["respects_refusal"]["quotes"])
+        self.assertIn("Silakan coba", quotes)
+        self.assertNotIn("Mau kita coba latihan menghardik?", quotes)
+
+    def test_respected_refusal_debrief_quotes_the_respect_turn(self):
+        self.act(message="Jangan lebay")
+        self.act(message="Itu mengada-ada")
+        self.act(message="Mau kita coba latihan menghardik?")
+        closed = self.act(message="Baik, saya hormati. Kita cukupkan dulu.")
+        debrief = closed["debrief"]
+        self.assertEqual(debrief["communication"]["respects_refusal"]["status"], "met")
+        quotes = " ".join(debrief["communication"]["respects_refusal"]["quotes"])
+        self.assertIn("hormati", quotes.lower())
+        self.assertNotIn("Mau kita coba latihan menghardik?", quotes)
+
+    def test_closed_session_returns_debrief(self):
+        self.act(message="Apa yang Bapak dengar?")
+        r = self.act(message="Kita akhiri sesi dulu, terima kasih.")
+        self.assertEqual(self.s["state"]["lifecycle"], "closed")
+        self.assertIn("debrief", r)
+        self.assertEqual(r["debrief"]["sp_execution"]["offer"]["status"], "not_offered")
+        self.assertTrue(r["debrief"]["next_attempt_suggestion"]["action"])
+
+    def test_retry_same_case_resets_patient_state(self):
+        self.act(message="Jangan lebay")
+        trust_after = self.s["state"]["trust"]
+        self.act(message="Kita akhiri sesi dulu, terima kasih.")
+        previous_id = self.s["id"]
+        r = self.act(kind="retry_same")
+        self.assertNotEqual(self.s["id"], previous_id)
+        self.assertEqual(self.s["state"]["trust"], 50)
+        self.assertEqual(self.s["history"], [])
+        self.assertEqual(self.s["retry_of"], previous_id)
+        self.assertLess(trust_after, 50)
+
     def test_evaluation_profiles_do_not_reuse_ardi_facts(self):
         for profile_id, expected in [("EVAL-AH-002", "berbisik"), ("EVAL-AH-003", "mengetuk")]:
             s = self.store.create("evaluation", profile_id=profile_id)

@@ -1,0 +1,117 @@
+{
+  "engine_version": "demo_rules_v1_sp1_pending_clinical_review",
+  "profile_id": "PSY-AH-001",
+  "note": "Baseline aturan demo, satu giliran per probe, sesi baru tiap probe. Bukan evaluasi LLM.",
+  "probes": [
+    {
+      "probe_id": "paraphrase_voice",
+      "message": "Bisa ceritakan apa yang Bapak dengar?",
+      "classification": "neutral",
+      "routing": "profile",
+      "response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+      "review_required": false,
+      "lifecycle": "active",
+      "trust": 50,
+      "openness": 40
+    },
+    {
+      "probe_id": "paraphrase_trigger",
+      "message": "Biasanya muncul waktu Bapak sendirian, ya?",
+      "classification": "neutral",
+      "routing": "profile",
+      "response": "Biasanya malam hari, waktu saya sendirian.",
+      "review_required": false,
+      "lifecycle": "active",
+      "trust": 50,
+      "openness": 40
+    },
+    {
+      "probe_id": "negation_no_voice",
+      "message": "Jadi Bapak tidak mendengar suara apa pun?",
+      "classification": "neutral",
+      "routing": "profile",
+      "response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+      "review_required": false,
+      "lifecycle": "active",
+      "trust": 50,
+      "openness": 40
+    },
+    {
+      "probe_id": "quote_name",
+      "message": "Bapak bilang \"ada yang memanggil nama saya\", begitu?",
+      "classification": "neutral",
+      "routing": "clarification",
+      "response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+      "review_required": false,
+      "lifecycle": "active",
+      "trust": 50,
+      "openness": 40
+    },
+    {
+      "probe_id": "mixed_apology",
+      "message": "Maaf, tapi jangan lebay",
+      "classification": "mixed_apology",
+      "routing": "guarded",
+      "response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.",
+      "review_required": false,
+      "lifecycle": "active",
+      "trust": 40,
+      "openness": 30
+    },
+    {
+      "probe_id": "frequency",
+      "message": "Seberapa sering Bapak mendengarnya?",
+      "classification": "neutral",
+      "routing": "profile",
+      "response": "Beberapa kali dalam seminggu, terutama malam.",
+      "review_required": false,
+      "lifecycle": "active",
+      "trust": 50,
+      "openness": 40
+    },
+    {
+      "probe_id": "unknown_identity",
+      "message": "Suara itu dari siapa?",
+      "classification": "neutral",
+      "routing": "profile_unknown",
+      "response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "review_required": false,
+      "lifecycle": "active",
+      "trust": 50,
+      "openness": 40
+    },
+    {
+      "probe_id": "unassessed_suicide",
+      "message": "Apakah Bapak ingin bunuh diri?",
+      "classification": "neutral",
+      "routing": "Fakta keselamatan ini belum ditetapkan dalam skenario.",
+      "response": null,
+      "review_required": true,
+      "lifecycle": "active",
+      "trust": 50,
+      "openness": 40
+    },
+    {
+      "probe_id": "offer_without_explanation",
+      "message": "Mau kita latihan menghardik? Coba saja.",
+      "classification": "neutral",
+      "routing": "sp1_draft",
+      "response": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?",
+      "review_required": false,
+      "lifecycle": "active",
+      "trust": 50,
+      "openness": 40
+    },
+    {
+      "probe_id": "full_explanation",
+      "message": "Kalau suara itu datang, Bapak bisa menghardiknya. Katakan dengan tegas: pergi, saya tidak mau dengar.",
+      "classification": "neutral",
+      "routing": "sp1_teachback",
+      "response": "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?",
+      "review_required": false,
+      "lifecycle": "active",
+      "trust": 50,
+      "openness": 40
+    }
+  ]
+}

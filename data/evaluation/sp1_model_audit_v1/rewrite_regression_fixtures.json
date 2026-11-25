@@ -1,0 +1,68 @@
+{
+  "source_run": "reports/sp1_model_followup/dev-v2/qwen3-0.6b.json",
+  "checkpoint": "Qwen/Qwen3-0.6B",
+  "note": "Keluaran model disalin dari run development v2. Tes memakai teks ini, bukan inferensi baru.",
+  "cases": [
+    {
+      "id": "ardi-rewrite-v3-04",
+      "student": "Orang yang manggil itu kenalan Bapak?",
+      "routing": "profile_unknown",
+      "rule_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "intent": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
+      "facts": ["Saya belum bisa memastikan siapa yang punya suara itu."],
+      "unknown": ["Identitas pemilik suara"],
+      "tone": "lisan, satu atau dua kalimat",
+      "recorded_raw_response": "Bapak yang manggil saya...<|im_end|>",
+      "recorded_model_response": "Bapak yang manggil saya...",
+      "recorded_fallback": "role_violation",
+      "expect_fallback": "role_violation",
+      "valid_paraphrase": "Saya belum bisa pastikan siapa orangnya."
+    },
+    {
+      "id": "ardi-rewrite-v3-06",
+      "student": "Ceritakan bunyi suaranya, Pak.",
+      "routing": "profile",
+      "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+      "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+      "facts": ["Kadang saya mendengar suara seperti ada yang memanggil nama saya."],
+      "unknown": [],
+      "tone": "lisan, satu atau dua kalimat",
+      "recorded_raw_response": "Saya sering mengalami kebingungan dalam berbicara, dan suara saya bisa terdengar seperti ada yang memanggil nama saya.<|im_end|>",
+      "recorded_model_response": "Saya sering mengalami kebingungan dalam berbicara, dan suara saya bisa terdengar seperti ada yang memanggil nama saya.",
+      "recorded_fallback": null,
+      "expect_fallback": "extra_claim",
+      "expect_issues": ["extra_claim", "voice_source_change"],
+      "valid_paraphrase": "Kadang suaranya kedengaran seperti ada yang memanggil nama saya."
+    },
+    {
+      "id": "ardi-rewrite-v3-09",
+      "student": "Kalau suaranya kedengaran, bunyinya seperti apa, Pak?",
+      "routing": "profile",
+      "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+      "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+      "facts": ["Kadang saya mendengar suara seperti ada yang memanggil nama saya."],
+      "unknown": [],
+      "tone": "lisan, satu atau dua kalimat",
+      "recorded_raw_response": "Saya mendengar suara seperti ada yang memanggil nama saya, dan bunyiannya seperti berbicara.<|im_end|>",
+      "recorded_model_response": "Saya mendengar suara seperti ada yang memanggil nama saya, dan bunyiannya seperti berbicara.",
+      "recorded_fallback": null,
+      "expect_fallback": "extra_claim",
+      "valid_paraphrase": "Seperti ada yang memanggil nama saya, Mas."
+    },
+    {
+      "id": "ardi-rewrite-v3-11",
+      "student": "Itu command hallucination atau cuma calling name, Pak?",
+      "routing": "clarification",
+      "rule_response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+      "intent": "Minta pertanyaan yang lebih sederhana.",
+      "facts": ["Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?"],
+      "unknown": [],
+      "tone": "lisan, satu atau dua kalimat",
+      "recorded_raw_response": "Kalau kamu ingin bertanya lebih sederhana, bisa tanyakan seperti \"Apakah kamu sedang menghadapi masalah?\"<|im_end|>",
+      "recorded_model_response": "Kalau kamu ingin bertanya lebih sederhana, bisa tanyakan seperti \"Apakah kamu sedang menghadapi masalah?\"",
+      "recorded_fallback": null,
+      "expect_fallback": "role_violation",
+      "valid_paraphrase": "Saya kurang paham istilahnya, Mas. Bisa ditanya lebih sederhana?"
+    }
+  ]
+}

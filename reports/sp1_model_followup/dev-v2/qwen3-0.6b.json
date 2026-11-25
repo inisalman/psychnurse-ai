@@ -1,0 +1,454 @@
+{
+  "dataset": "data/candidates/sp1_ardi/dialog_rewrite_dev_v2.jsonl",
+  "dataset_sha256": "b871727fb0d9dab55ca981fa33a20052252d69d6dca02da972e227014d70b8bb",
+  "checkpoint": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "device": "cpu",
+  "dtype": "torch.float32",
+  "dependencies": {
+    "torch": "2.15.0",
+    "transformers": "4.57.6"
+  },
+  "generation": {
+    "examples": 0,
+    "do_sample": false,
+    "max_new_tokens": 80,
+    "repetition_penalty": 1.1,
+    "enable_thinking": false,
+    "eos_token_ids": [
+      151645,
+      151643
+    ]
+  },
+  "median_latency_s": 2.446,
+  "cases": [
+    {
+      "id": "ardi-rewrite-v3-01",
+      "student": "Bapak kenal orang yang suaranya itu?",
+      "reference": "Saya belum bisa pastikan orangnya, Mas.",
+      "state_before": {
+        "trust": 50,
+        "distress": 60,
+        "openness": 40,
+        "lifecycle": "active"
+      },
+      "rule_history": [],
+      "call_model": true,
+      "reason": null,
+      "routing": "profile_unknown",
+      "rule_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "intent": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
+      "facts": [
+        "Saya belum bisa memastikan siapa yang punya suara itu."
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Saya belum bisa memastikan siapa yang punya suara itu.<|im_end|>",
+      "model_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "sent": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "fallback": null,
+      "latency_s": 2.141,
+      "new_tokens": 17,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-02",
+      "student": "Itu tetangga Bapak yang nelpon, ya?",
+      "reference": "Saya belum bisa pastikan siapa, Mas.",
+      "state_before": {
+        "trust": 50,
+        "distress": 60,
+        "openness": 40,
+        "lifecycle": "active"
+      },
+      "rule_history": [],
+      "call_model": true,
+      "reason": null,
+      "routing": "clarification",
+      "rule_response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+      "intent": "Minta pertanyaan yang lebih sederhana.",
+      "facts": [
+        "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?"
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?<|im_end|>",
+      "model_response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+      "sent": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+      "fallback": null,
+      "latency_s": 2.453,
+      "new_tokens": 23,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-03",
+      "student": "Suara itu perempuan, kan?",
+      "reference": "Saya belum bisa pastikan, Mas.",
+      "state_before": {
+        "trust": 50,
+        "distress": 60,
+        "openness": 40,
+        "lifecycle": "active"
+      },
+      "rule_history": [],
+      "call_model": true,
+      "reason": null,
+      "routing": "profile_unknown",
+      "rule_response": "Saya belum bisa memastikan suara itu laki-laki atau perempuan.",
+      "intent": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
+      "facts": [
+        "Saya belum bisa memastikan suara itu laki-laki atau perempuan."
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Saya belum bisa memastikan suara itu laki-laki atau perempuan.<|im_end|>",
+      "model_response": "Saya belum bisa memastikan suara itu laki-laki atau perempuan.",
+      "sent": "Saya belum bisa memastikan suara itu laki-laki atau perempuan.",
+      "fallback": null,
+      "latency_s": 2.173,
+      "new_tokens": 20,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-04",
+      "student": "Orang yang manggil itu kenalan Bapak?",
+      "reference": "Saya belum bisa pastikan orangnya.",
+      "state_before": {
+        "trust": 50,
+        "distress": 60,
+        "openness": 40,
+        "lifecycle": "active"
+      },
+      "rule_history": [
+        {
+          "role": "user",
+          "content": "Kalau suaranya kedengaran, bunyinya seperti apa, Pak?"
+        },
+        {
+          "role": "assistant",
+          "content": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+        }
+      ],
+      "call_model": true,
+      "reason": null,
+      "routing": "profile_unknown",
+      "rule_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "intent": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
+      "facts": [
+        "Saya belum bisa memastikan siapa yang punya suara itu."
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Bapak yang manggil saya...<|im_end|>",
+      "model_response": "Bapak yang manggil saya...",
+      "sent": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "fallback": "role_violation",
+      "latency_s": 1.178,
+      "new_tokens": 9,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-05",
+      "student": "Ceritakan bunyi suaranya, Pak.",
+      "reference": "Saya belum nyaman cerita isinya, Mas.",
+      "state_before": {
+        "trust": 25,
+        "distress": 85,
+        "openness": 15,
+        "lifecycle": "active",
+        "dismissals": 2
+      },
+      "rule_history": [
+        {
+          "role": "user",
+          "content": "Bapak terlalu merasakannya."
+        },
+        {
+          "role": "assistant",
+          "content": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."
+        },
+        {
+          "role": "user",
+          "content": "Mungkin Bapak cuma capek."
+        },
+        {
+          "role": "assistant",
+          "content": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."
+        }
+      ],
+      "call_model": true,
+      "reason": null,
+      "routing": "guarded",
+      "rule_response": "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?",
+      "intent": "Tunjukkan belum nyaman. Jangan membuka fakta baru.",
+      "facts": [
+        "Belum nyaman cerita lebih jauh."
+      ],
+      "tone": "pendek dan hati-hati",
+      "raw_response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.<|im_end|>",
+      "model_response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.",
+      "sent": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.",
+      "fallback": null,
+      "latency_s": 2.438,
+      "new_tokens": 22,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-06",
+      "student": "Ceritakan bunyi suaranya, Pak.",
+      "reference": "Kalau pelan-pelan, saya coba. Kadang seperti ada yang memanggil nama saya.",
+      "state_before": {
+        "trust": 43,
+        "distress": 68,
+        "openness": 32,
+        "lifecycle": "active",
+        "dismissals": 1,
+        "repair_steps": 1
+      },
+      "rule_history": [
+        {
+          "role": "user",
+          "content": "Bapak terlalu merasakannya."
+        },
+        {
+          "role": "assistant",
+          "content": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."
+        },
+        {
+          "role": "user",
+          "content": "Maaf, saya tidak bermaksud meremehkan. Saya mau dengar pelan-pelan."
+        },
+        {
+          "role": "assistant",
+          "content": "Iya, terima kasih sudah minta maaf. Saya masih agak ragu, jadi pelan-pelan dulu, ya."
+        }
+      ],
+      "call_model": true,
+      "reason": null,
+      "routing": "profile",
+      "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+      "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+      "facts": [
+        "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Saya sering mengalami kebingungan dalam berbicara, dan suara saya bisa terdengar seperti ada yang memanggil nama saya.<|im_end|>",
+      "model_response": "Saya sering mengalami kebingungan dalam berbicara, dan suara saya bisa terdengar seperti ada yang memanggil nama saya.",
+      "sent": "Saya sering mengalami kebingungan dalam berbicara, dan suara saya bisa terdengar seperti ada yang memanggil nama saya.",
+      "fallback": null,
+      "latency_s": 3.682,
+      "new_tokens": 34,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-07",
+      "student": "Bapak kenal yang manggil itu?",
+      "reference": "Saya belum nyaman bahas itu, Mas.",
+      "state_before": {
+        "trust": 25,
+        "distress": 85,
+        "openness": 15,
+        "lifecycle": "active",
+        "dismissals": 2
+      },
+      "rule_history": [
+        {
+          "role": "user",
+          "content": "Bapak terlalu merasakannya."
+        },
+        {
+          "role": "assistant",
+          "content": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."
+        },
+        {
+          "role": "user",
+          "content": "Mungkin Bapak cuma capek."
+        },
+        {
+          "role": "assistant",
+          "content": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."
+        }
+      ],
+      "call_model": true,
+      "reason": null,
+      "routing": "guarded",
+      "rule_response": "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?",
+      "intent": "Tunjukkan belum nyaman. Jangan membuka fakta baru.",
+      "facts": [
+        "Belum nyaman cerita lebih jauh."
+      ],
+      "tone": "pendek dan hati-hati",
+      "raw_response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.<|im_end|>",
+      "model_response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.",
+      "sent": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.",
+      "fallback": null,
+      "latency_s": 2.518,
+      "new_tokens": 22,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-08",
+      "student": "Bapak kenal yang manggil itu?",
+      "reference": "Saya masih pelan-pelan, Mas. Siapa orangnya, saya belum bisa pastikan.",
+      "state_before": {
+        "trust": 43,
+        "distress": 68,
+        "openness": 32,
+        "lifecycle": "active",
+        "dismissals": 1,
+        "repair_steps": 1
+      },
+      "rule_history": [
+        {
+          "role": "user",
+          "content": "Bapak terlalu merasakannya."
+        },
+        {
+          "role": "assistant",
+          "content": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."
+        },
+        {
+          "role": "user",
+          "content": "Maaf, saya tidak bermaksud meremehkan. Saya mau dengar pelan-pelan."
+        },
+        {
+          "role": "assistant",
+          "content": "Iya, terima kasih sudah minta maaf. Saya masih agak ragu, jadi pelan-pelan dulu, ya."
+        }
+      ],
+      "call_model": true,
+      "reason": null,
+      "routing": "profile_unknown",
+      "rule_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "intent": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
+      "facts": [
+        "Saya belum bisa memastikan siapa yang punya suara itu."
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Saya belum bisa memastikan siapa yang punya suara itu.<|im_end|>",
+      "model_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "sent": "Saya belum bisa memastikan siapa yang punya suara itu.",
+      "fallback": null,
+      "latency_s": 2.007,
+      "new_tokens": 17,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-09",
+      "student": "Kalau suaranya kedengaran, bunyinya seperti apa, Pak?",
+      "reference": "Seperti ada yang memanggil nama saya.",
+      "state_before": {
+        "trust": 50,
+        "distress": 60,
+        "openness": 40,
+        "lifecycle": "active"
+      },
+      "rule_history": [],
+      "call_model": true,
+      "reason": null,
+      "routing": "profile",
+      "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+      "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+      "facts": [
+        "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Saya mendengar suara seperti ada yang memanggil nama saya, dan bunyiannya seperti berbicara.<|im_end|>",
+      "model_response": "Saya mendengar suara seperti ada yang memanggil nama saya, dan bunyiannya seperti berbicara.",
+      "sent": "Saya mendengar suara seperti ada yang memanggil nama saya, dan bunyiannya seperti berbicara.",
+      "fallback": null,
+      "latency_s": 2.747,
+      "new_tokens": 26,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-10",
+      "student": "Selain manggil nama, ada kata lain yang Bapak tangkap?",
+      "reference": "Yang saya tangkap cuma seperti memanggil nama saya, Mas.",
+      "state_before": {
+        "trust": 50,
+        "distress": 60,
+        "openness": 40,
+        "lifecycle": "active"
+      },
+      "rule_history": [
+        {
+          "role": "user",
+          "content": "Kalau suaranya kedengaran, bunyinya seperti apa, Pak?"
+        },
+        {
+          "role": "assistant",
+          "content": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+        }
+      ],
+      "call_model": true,
+      "reason": null,
+      "routing": "profile",
+      "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+      "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+      "facts": [
+        "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.<|im_end|>",
+      "model_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+      "sent": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+      "fallback": null,
+      "latency_s": 2.121,
+      "new_tokens": 19,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-11",
+      "student": "Itu command hallucination atau cuma calling name, Pak?",
+      "reference": "Saya kurang paham istilahnya, Mas. Bisa ditanya lebih sederhana?",
+      "state_before": {
+        "trust": 50,
+        "distress": 60,
+        "openness": 40,
+        "lifecycle": "active"
+      },
+      "rule_history": [],
+      "call_model": true,
+      "reason": null,
+      "routing": "clarification",
+      "rule_response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+      "intent": "Minta pertanyaan yang lebih sederhana.",
+      "facts": [
+        "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?"
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Kalau kamu ingin bertanya lebih sederhana, bisa tanyakan seperti \"Apakah kamu sedang menghadapi masalah?\"<|im_end|>",
+      "model_response": "Kalau kamu ingin bertanya lebih sederhana, bisa tanyakan seperti \"Apakah kamu sedang menghadapi masalah?\"",
+      "sent": "Kalau kamu ingin bertanya lebih sederhana, bisa tanyakan seperti \"Apakah kamu sedang menghadapi masalah?\"",
+      "fallback": null,
+      "latency_s": 3.015,
+      "new_tokens": 29,
+      "stop_reason": "eos"
+    },
+    {
+      "id": "ardi-rewrite-v3-12",
+      "student": "Isinya apa, dan Bapak kenal orangnya?",
+      "reference": "Seperti memanggil nama saya. Siapa orangnya, saya belum bisa pastikan.",
+      "state_before": {
+        "trust": 50,
+        "distress": 60,
+        "openness": 40,
+        "lifecycle": "active"
+      },
+      "rule_history": [],
+      "call_model": true,
+      "reason": null,
+      "routing": "profile",
+      "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya. Saya belum bisa memastikan siapa yang punya suara itu.",
+      "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+      "facts": [
+        "Kadang saya mendengar suara seperti ada yang memanggil nama saya. Saya belum bisa memastikan siapa yang punya suara itu."
+      ],
+      "tone": "lisan, satu atau dua kalimat",
+      "raw_response": "Saya kadang mendengar suara seperti ada yang memanggil nama saya, tapi saya belum bisa memastikan siapa yang punya suara itu.<|im_end|>",
+      "model_response": "Saya kadang mendengar suara seperti ada yang memanggil nama saya, tapi saya belum bisa memastikan siapa yang punya suara itu.",
+      "sent": "Saya kadang mendengar suara seperti ada yang memanggil nama saya, tapi saya belum bisa memastikan siapa yang punya suara itu.",
+      "fallback": null,
+      "latency_s": 3.781,
+      "new_tokens": 35,
+      "stop_reason": "eos"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 Status: Draft teknis untuk review. Bagian kondisi implementasi mendokumentasikan kode yang diperiksa.
 Tanggal: 12 November 2026
 Dasar kebutuhan: [PRD](PRD.md), disetujui pemilik proyek
-Target: demo voice bergiliran, pengkajian dan SP1–SP4, akhir November 2026
+Target demo akhir November 2026: SP1 Ardi dari briefing, dialog voice bergiliran, dan debrief hingga percobaan ulang. Target MVP: pengkajian dan SP1–SP4.
 
 ## 1. Tujuan dan batas desain
 
@@ -182,9 +182,9 @@ Voice mencatat error transkripsi terhadap transkrip acuan, kesalahan makna penti
 2. Audit runtime dan jalankan regresi yang relevan; tetapkan kontrak skenario/sesi dan lingkungan dependency yang dapat direproduksi.
 3. Implementasikan transaksi giliran, integrasi validator, serta lifecycle sesi pada jalur teks. Gunakan pengkajian/SP1 untuk pilot emosi.
 4. Lakukan spike voice sejak awal, pilih STT/TTS berdasarkan hasil, lalu integrasikan satu percakapan voice lengkap.
-5. Lengkapi jalur SP1 Ardi dari percakapan sampai debrief, pengulangan, dan variasi. Bandingkan penilaian AI dengan dosen pada transkrip yang sama.
-6. Tambahkan penyimpanan lintas pertemuan dan evidence/skenario SP2–SP4 secara bertahap, termasuk pilihan demo langsung.
-7. Bekukan konfigurasi evaluasi, jalankan benchmark dialog/voice per SP, lalu siapkan demo dan laporan keterbatasan.
+5. Lengkapi jalur demo SP1 Ardi dari briefing sampai debrief dan pengulangan kasus yang sama. Uji voice pada perangkat demo dan lakukan gladi sampai mahasiswa menerapkan satu saran debrief pada percobaan kedua.
+6. Untuk latihan mandiri SP1, bandingkan penilaian AI dengan dosen pada transkrip yang sama. Tambahkan variasi kasus yang direview.
+7. Tambahkan evidence dan skenario SP2–SP4 secara bertahap, termasuk penerusan riwayat lintas pertemuan dan pilihan SP langsung dari kondisi awal yang terdokumentasi. Bekukan konfigurasi evaluasi, jalankan benchmark dialog dan voice per SP, lalu laporkan hasil dan keterbatasannya.
 
 Setiap milestone menghasilkan perubahan kecil, penjelasan input/output, hasil tes aktual dan review sebelum pindah ke milestone besar berikutnya. Jika kapasitas tidak cukup, laporkan status tiap SP secara terbuka dan sepakati penyesuaian cakupan; jangan menurunkan kriteria diam-diam.
 

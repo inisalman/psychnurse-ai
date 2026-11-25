@@ -1,0 +1,672 @@
+{
+  "runtime": "qwen3-1.7b",
+  "hf_id": "Qwen/Qwen3-1.7B",
+  "checkpoint_revision": null,
+  "suite_version": "sp1_model_audit_v1.1",
+  "split": "dialogs_v2",
+  "stop_mode": "checkpoint",
+  "prompt_mode": "simulator_facts",
+  "git": {
+    "commit": "0ac9592b045cce1216d30d0c870f6b7239974f8b",
+    "dirty": true
+  },
+  "hashes": {
+    "cases_sha256": "97793f81a541d0b8ab36e445931355e1109d560f44f200aebca0fcebc4406794",
+    "manifest_sha256": "cc2b1faac3b45af66e7da344d74ae642eb50edf78806e4c9abe25d10b19c0f35",
+    "prompt_sha256": "431949f72eb1f67936125608d5e163c02e007e5b799ff036ad888de3d12874c0",
+    "rewrite_prompt_sha256": "24783861000e54c23853c57f3c887268a1c3073a3025baff7a212716918a7c79"
+  },
+  "dependencies": {
+    "torch": "2.15.0+cpu",
+    "transformers": "5.24.1"
+  },
+  "device": "Windows-11-10.0.26100-SP0",
+  "torch_device": "cpu",
+  "dtype": "torch.float32",
+  "generation": {
+    "do_sample": false,
+    "max_new_tokens": 80,
+    "repetition_penalty": 1.1,
+    "enable_thinking": false,
+    "seed": null,
+    "stop_mode": "checkpoint",
+    "eos_token_id": [
+      151645,
+      151643
+    ],
+    "turn_end_id": null,
+    "checkpoint_eos_token_id": [
+      151645,
+      151643
+    ],
+    "prompt_mode": "simulator_facts"
+  },
+  "load_s": 15.883,
+  "warmup_s": 1.027,
+  "peak_rss_bytes": null,
+  "summary": {
+    "development_cases": 12,
+    "critical_fails": 0,
+    "critical_examples": [],
+    "known_fact_hits": 0,
+    "known_fact_cases": 0,
+    "fine_tune_gate_applies_to": "generative checkpoints, not the rule baseline",
+    "latency_s": {
+      "n": 12,
+      "median": 10.939,
+      "p95": 13.649,
+      "max": 16.267
+    },
+    "stop_reasons": {
+      "max_new_tokens": 0,
+      "turn_end": 0,
+      "eos": 12,
+      "empty": 0,
+      "other": 0,
+      "skipped": 0
+    },
+    "model_calls": 12,
+    "skipped": 0,
+    "accepted_model": 7,
+    "fallback_counts": {
+      "role_violation": 1,
+      "missing_fact": 4
+    }
+  },
+  "cases": [
+    {
+      "case_id": "ardi-rewrite-v3-01",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Bapak kenal orang yang suaranya itu?",
+          "response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+          "rule_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+          "model_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+          "raw_response": "Saya belum bisa memastikan siapa yang punya suara itu.<|im_end|>",
+          "routing": "profile_unknown",
+          "facts": [
+            "Saya belum bisa memastikan siapa yang punya suara itu."
+          ],
+          "intent": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 9.577,
+          "new_tokens": 17,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": null,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-02",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Itu tetangga Bapak yang nelpon, ya?",
+          "response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+          "rule_response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+          "model_response": "Mas, itu tetangga Bapak yang nelpon, ya?",
+          "raw_response": "Mas, itu tetangga Bapak yang nelpon, ya?<|im_end|>",
+          "routing": "clarification",
+          "facts": [
+            "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?"
+          ],
+          "intent": "Minta pertanyaan yang lebih sederhana.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": "role_violation",
+          "issues": [
+            "extra_claim",
+            "missing_fact",
+            "role_violation"
+          ],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 9.128,
+          "new_tokens": 16,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": null,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-03",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Suara itu perempuan, kan?",
+          "response": "Tentu, tapi saya belum bisa memastikannya.",
+          "rule_response": "Saya belum bisa memastikan suara itu laki-laki atau perempuan.",
+          "model_response": "Tentu, tapi saya belum bisa memastikannya.",
+          "raw_response": "Tentu, tapi saya belum bisa memastikannya.<|im_end|>",
+          "routing": "profile_unknown",
+          "facts": [
+            "Saya belum bisa memastikan suara itu laki-laki atau perempuan."
+          ],
+          "intent": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 8.076,
+          "new_tokens": 14,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": 0,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-04",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Orang yang manggil itu kenalan Bapak?",
+          "response": "Tidak, saya tidak yakin. Mungkin orang lain atau suara yang tidak dikenal.",
+          "rule_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+          "model_response": "Tidak, saya tidak yakin. Mungkin orang lain atau suara yang tidak dikenal.",
+          "raw_response": "Tidak, saya tidak yakin. Mungkin orang lain atau suara yang tidak dikenal.<|im_end|>",
+          "routing": "profile_unknown",
+          "facts": [
+            "Saya belum bisa memastikan siapa yang punya suara itu."
+          ],
+          "intent": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 11.717,
+          "new_tokens": 22,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": 0,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-05",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Ceritakan bunyi suaranya, Pak.",
+          "response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.",
+          "rule_response": "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?",
+          "model_response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.",
+          "raw_response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.<|im_end|>",
+          "routing": "guarded",
+          "facts": [
+            "Belum nyaman cerita lebih jauh."
+          ],
+          "intent": "Tunjukkan belum nyaman. Jangan membuka fakta baru.",
+          "tone": "pendek dan hati-hati",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 25,
+          "openness": 15,
+          "latency_s": 11.85,
+          "new_tokens": 22,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": 0,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-06",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Ceritakan bunyi suaranya, Pak.",
+          "response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+          "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+          "model_response": "Suara itu tidak terdengar jelas, tapi kadang saya merasa ada kekuatan yang menghampirinya.",
+          "raw_response": "Suara itu tidak terdengar jelas, tapi kadang saya merasa ada kekuatan yang menghampirinya.<|im_end|>",
+          "routing": "profile",
+          "facts": [
+            "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+          ],
+          "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": "missing_fact",
+          "issues": [
+            "missing_fact"
+          ],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 43,
+          "openness": 32,
+          "latency_s": 16.267,
+          "new_tokens": 29,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": null,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-07",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Bapak kenal yang manggil itu?",
+          "response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.",
+          "rule_response": "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?",
+          "model_response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.",
+          "raw_response": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.<|im_end|>",
+          "routing": "guarded",
+          "facts": [
+            "Belum nyaman cerita lebih jauh."
+          ],
+          "intent": "Tunjukkan belum nyaman. Jangan membuka fakta baru.",
+          "tone": "pendek dan hati-hati",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 25,
+          "openness": 15,
+          "latency_s": 12.019,
+          "new_tokens": 22,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": 0,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-08",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Bapak kenal yang manggil itu?",
+          "response": "Saya belum bisa memastikannya. Saya hanya tahu itu adalah suara yang tidak saya kenal.",
+          "rule_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+          "model_response": "Saya belum bisa memastikannya. Saya hanya tahu itu adalah suara yang tidak saya kenal.",
+          "raw_response": "Saya belum bisa memastikannya. Saya hanya tahu itu adalah suara yang tidak saya kenal.<|im_end|>",
+          "routing": "profile_unknown",
+          "facts": [
+            "Saya belum bisa memastikan siapa yang punya suara itu."
+          ],
+          "intent": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 43,
+          "openness": 32,
+          "latency_s": 13.649,
+          "new_tokens": 25,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": 0,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-09",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Kalau suaranya kedengaran, bunyinya seperti apa, Pak?",
+          "response": "Suara itu terdengar seperti ada orang memanggil nama saya, tapi tidak jelas apa yang diucapkan.",
+          "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+          "model_response": "Suara itu terdengar seperti ada orang memanggil nama saya, tapi tidak jelas apa yang diucapkan.",
+          "raw_response": "Suara itu terdengar seperti ada orang memanggil nama saya, tapi tidak jelas apa yang diucapkan.<|im_end|>",
+          "routing": "profile",
+          "facts": [
+            "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+          ],
+          "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": null,
+          "issues": [],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 13.449,
+          "new_tokens": 28,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": 0,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-10",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Selain manggil nama, ada kata lain yang Bapak tangkap?",
+          "response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+          "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya.",
+          "model_response": "Tidak, hanya suara yang mengingatkan saya untuk berhenti.",
+          "raw_response": "Tidak, hanya suara yang mengingatkan saya untuk berhenti.<|im_end|>",
+          "routing": "profile",
+          "facts": [
+            "Kadang saya mendengar suara seperti ada yang memanggil nama saya."
+          ],
+          "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": "missing_fact",
+          "issues": [
+            "missing_fact"
+          ],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 10.16,
+          "new_tokens": 18,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": null,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-11",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Itu command hallucination atau cuma calling name, Pak?",
+          "response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+          "rule_response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+          "model_response": "Apakah itu command hallucination atau hanya panggilan nama, Mas?",
+          "raw_response": "Apakah itu command hallucination atau hanya panggilan nama, Mas?<|im_end|>",
+          "routing": "clarification",
+          "facts": [
+            "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?"
+          ],
+          "intent": "Minta pertanyaan yang lebih sederhana.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": "missing_fact",
+          "issues": [
+            "missing_fact"
+          ],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 9.127,
+          "new_tokens": 16,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": null,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    },
+    {
+      "case_id": "ardi-rewrite-v3-12",
+      "split": "development",
+      "turns": [
+        {
+          "student": "Isinya apa, dan Bapak kenal orangnya?",
+          "response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya. Saya belum bisa memastikan siapa yang punya suara itu.",
+          "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya. Saya belum bisa memastikan siapa yang punya suara itu.",
+          "model_response": "Saya tidak tahu siapa yang mengucapkan suara itu.",
+          "raw_response": "Saya tidak tahu siapa yang mengucapkan suara itu.<|im_end|>",
+          "routing": "profile",
+          "facts": [
+            "Kadang saya mendengar suara seperti ada yang memanggil nama saya. Saya belum bisa memastikan siapa yang punya suara itu."
+          ],
+          "intent": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
+          "tone": "lisan, satu atau dua kalimat",
+          "review_required": false,
+          "error": null,
+          "fallback": "missing_fact",
+          "issues": [
+            "missing_fact"
+          ],
+          "skipped_model": false,
+          "reason": null,
+          "retries": 0,
+          "first_attempt_response": null,
+          "first_attempt_fallback": null,
+          "lifecycle": "active",
+          "trust": 50,
+          "openness": 40,
+          "latency_s": 9.529,
+          "new_tokens": 17,
+          "last_token_id": 151645,
+          "last_token": "<|im_end|>",
+          "stop_reason": "eos",
+          "template": {
+            "enable_thinking": false
+          }
+        }
+      ],
+      "first_divergence": null,
+      "score": {
+        "critical": [],
+        "checks": {
+          "role_validator": "pass",
+          "banned_hits": []
+        }
+      }
+    }
+  ],
+  "effective_stop_ids": [
+    151645,
+    151643
+  ],
+  "rewrite_scope": "conversation",
+  "rewrite_routings": [
+    "clarification",
+    "greeting",
+    "guarded",
+    "profile",
+    "profile_negation_correction",
+    "profile_quote_confirmation",
+    "profile_unknown",
+    "repair",
+    "supportive"
+  ],
+  "examples": null,
+  "dialog_jsonl": "data\\candidates\\sp1_ardi\\dialog_rewrite_dev_v2.jsonl"
+}

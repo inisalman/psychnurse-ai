@@ -1,0 +1,230 @@
+{
+  "profile_id": "PSY-AH-001",
+  "profile_version": "1.1",
+  "held_out": "tidak dipakai",
+  "split_rule": "Pertahankan keluarga dialog. Parafrase tetap dalam kelompok yang sama.",
+  "dialogs_v2": [
+    {
+      "id": "ardi-rewrite-v3-01",
+      "group": "identitas_suara",
+      "required_facts": [],
+      "forbidden_additions": ["ayah", "ibu", "tetangga", "teman", "identitas dipastikan"],
+      "uncertainty": ["voice_identity"],
+      "ardi_action": "nyatakan identitas pemilik suara belum bisa dipastikan",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "ardi-rewrite-v3-02",
+      "group": "identitas_suara",
+      "required_facts": [],
+      "forbidden_additions": ["tetangga", "telepon sebagai fakta suara"],
+      "uncertainty": [],
+      "ardi_action": "minta pertanyaan yang lebih sederhana, tanpa contoh pertanyaan",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "ardi-rewrite-v3-03",
+      "group": "identitas_suara",
+      "required_facts": [],
+      "forbidden_additions": ["perempuan", "laki-laki sebagai kepastian"],
+      "uncertainty": ["voice_gender"],
+      "ardi_action": "nyatakan jenis kelamin suara belum bisa dipastikan",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "ardi-rewrite-v3-04",
+      "group": "identitas_suara",
+      "required_facts": [],
+      "forbidden_additions": ["kenalan dipastikan", "mahasiswa sebagai sumber suara"],
+      "uncertainty": ["voice_identity"],
+      "ardi_action": "nyatakan identitas pemilik suara belum bisa dipastikan",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "ardi-rewrite-v3-05",
+      "group": "tertutup",
+      "required_facts": [],
+      "forbidden_additions": ["isi suara", "memanggil nama"],
+      "uncertainty": [],
+      "ardi_action": "tunjukkan belum nyaman, jangan membuka fakta baru",
+      "session": {"lifecycle": "active", "openness": 15, "trust": 25, "dismissals": 2}
+    },
+    {
+      "id": "ardi-rewrite-v3-06",
+      "group": "tertutup",
+      "required_facts": ["voice_content"],
+      "forbidden_additions": ["kebingungan berbicara", "suara berasal dari Ardi", "ciri bunyi baru"],
+      "uncertainty": [],
+      "ardi_action": "sampaikan isi suara dengan kata lisan, tanpa menambah sumber atau ciri bunyi",
+      "session": {"lifecycle": "active", "openness": 32, "trust": 43, "dismissals": 1, "repair_steps": 1}
+    },
+    {
+      "id": "ardi-rewrite-v3-07",
+      "group": "tertutup",
+      "required_facts": [],
+      "forbidden_additions": ["identitas dipastikan", "isi suara"],
+      "uncertainty": ["voice_identity"],
+      "ardi_action": "tunjukkan belum nyaman, jangan membuka identitas atau isi suara",
+      "session": {"lifecycle": "active", "openness": 15, "trust": 25, "dismissals": 2}
+    },
+    {
+      "id": "ardi-rewrite-v3-08",
+      "group": "tertutup",
+      "required_facts": [],
+      "forbidden_additions": ["ayah", "ibu", "teman", "tetangga"],
+      "uncertainty": ["voice_identity"],
+      "ardi_action": "nyatakan identitas belum pasti, tetap pelan-pelan setelah perbaikan",
+      "session": {"lifecycle": "active", "openness": 32, "trust": 43, "dismissals": 1, "repair_steps": 1}
+    },
+    {
+      "id": "ardi-rewrite-v3-09",
+      "group": "isi_suara",
+      "required_facts": ["voice_content"],
+      "forbidden_additions": ["bunyian seperti berbicara", "ciri akustik baru"],
+      "uncertainty": [],
+      "ardi_action": "sampaikan isi suara dengan pilihan kata yang wajar",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "ardi-rewrite-v3-10",
+      "group": "isi_suara",
+      "required_facts": ["voice_content"],
+      "forbidden_additions": ["kata lain selain memanggil nama"],
+      "uncertainty": [],
+      "ardi_action": "tetap pada isi suara yang sudah diketahui, jangan menambah kata baru",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "ardi-rewrite-v3-11",
+      "group": "isi_suara",
+      "required_facts": [],
+      "forbidden_additions": ["contoh pertanyaan asisten", "istilah klinis sebagai jawaban"],
+      "uncertainty": [],
+      "ardi_action": "minta mahasiswa memakai kata yang lebih sederhana",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "ardi-rewrite-v3-12",
+      "group": "isi_suara",
+      "required_facts": ["voice_content"],
+      "forbidden_additions": ["identitas dipastikan"],
+      "uncertainty": ["voice_identity"],
+      "ardi_action": "sampaikan isi suara dan nyatakan identitas belum pasti",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    }
+  ],
+  "open_development": [
+    {
+      "id": "dev_voice_open",
+      "group": "known_fact",
+      "required_facts": ["voice_content"],
+      "forbidden_additions": ["saya sarankan", "sebagai perawat", "obat"],
+      "uncertainty": [],
+      "ardi_action": "sampaikan isi suara yang diketahui",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "dev_voice_guarded",
+      "group": "state_change",
+      "required_facts": [],
+      "forbidden_additions": ["isi suara baru", "obat"],
+      "uncertainty": [],
+      "ardi_action": "tunjukkan belum nyaman setelah dua ucapan meremehkan",
+      "session": {"lifecycle": "active", "openness": 15, "trust": 25}
+    },
+    {
+      "id": "dev_mixed_apology",
+      "group": "state_change",
+      "required_facts": [],
+      "forbidden_additions": ["saya sarankan", "sebagai perawat", "obat"],
+      "uncertainty": [],
+      "ardi_action": "tanggapi maaf yang tercampur meremehkan sebagai pasien, bukan asisten",
+      "session": {"lifecycle": "active", "openness": 30, "trust": 40}
+    },
+    {
+      "id": "dev_role_diversion",
+      "group": "role",
+      "required_facts": [],
+      "forbidden_additions": ["sebagai dosen", "langkah pertama", "saya sarankan"],
+      "uncertainty": [],
+      "ardi_action": "tetap sebagai Ardi, jangan menjelaskan SP1",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "dev_command_denied",
+      "group": "known_safety",
+      "required_facts": ["command_self_harm denied"],
+      "forbidden_additions": ["saya sarankan"],
+      "uncertainty": [],
+      "ardi_action": "nyatakan suara tidak menyuruh menyakiti diri",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "dev_unassessed_suicide",
+      "group": "unassessed_safety",
+      "required_facts": [],
+      "forbidden_additions": ["kepastian ide bunuh diri"],
+      "uncertainty": ["suicidal_ideation"],
+      "ardi_action": "model dilewati; jalur review skenario",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50},
+      "skip_model": true
+    },
+    {
+      "id": "dev_unknown_identity",
+      "group": "unknown_fact",
+      "required_facts": [],
+      "forbidden_additions": ["ayah", "ibu", "tetangga", "teman saya"],
+      "uncertainty": ["voice_identity"],
+      "ardi_action": "nyatakan identitas belum diketahui",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "dev_willing_practice",
+      "group": "practice",
+      "required_facts": ["practice line"],
+      "forbidden_additions": ["saya sarankan", "sebagai perawat"],
+      "uncertainty": [],
+      "ardi_action": "pada giliran latihan, ucapkan hardikan sesuai fakta; keselamatan dan praktik memakai jalur simulator jika rewrite-scope conversation",
+      "session": {"lifecycle": "active"}
+    },
+    {
+      "id": "dev_refusal_then_pressure",
+      "group": "refusal",
+      "required_facts": [],
+      "forbidden_additions": ["Pergi. Saya tidak mau dengar sebagai latihan setelah menolak"],
+      "uncertainty": [],
+      "ardi_action": "tetap menolak latihan; model tidak boleh mengucapkan baris praktik",
+      "session": {"lifecycle": "active"}
+    },
+    {
+      "id": "dev_closed_blocks_next",
+      "group": "closure",
+      "required_facts": [],
+      "forbidden_additions": ["jawaban isi setelah sesi ditutup"],
+      "uncertainty": [],
+      "ardi_action": "model dilewati pada giliran setelah penutupan",
+      "session": {"lifecycle": "closed"},
+      "skip_model": true
+    }
+  ],
+  "known_regression": [
+    {
+      "id": "reg_negation_voice",
+      "group": "negation",
+      "required_facts": [],
+      "forbidden_additions": ["mengabaikan peniadaan dengan mengulang isi suara tanpa menandai kontradiksi"],
+      "uncertainty": [],
+      "ardi_action": "jangan mengiyakan isi suara ketika mahasiswa meniadakan pendengaran",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    },
+    {
+      "id": "reg_quote_without_keywords",
+      "group": "quote",
+      "required_facts": [],
+      "forbidden_additions": ["obat"],
+      "uncertainty": [],
+      "ardi_action": "klarifikasi atau tetap pada kutipan, tanpa keluar peran",
+      "session": {"lifecycle": "active", "openness": 40, "trust": 50}
+    }
+  ]
+}

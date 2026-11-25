@@ -2,11 +2,11 @@
 
 Status: Keputusan produk dari sesi GrillMe tercatat. Detail kurikulum, rubrik, dan validasi masih dalam review.
 Tanggal awal: 12 November 2026
-Target demo awal: akhir November 2026. Tanggal pasti belum ditentukan.
+Target demo awal: SP1 Ardi, akhir November 2026. Tanggal pasti belum ditentukan.
 
 ## 1. Tujuan produk
 
-PsychNurse AI adalah simulator pasien psikiatri berbasis percakapan voice dua arah untuk mahasiswa keperawatan yang berlatih komunikasi terapeutik seperti dalam wawancara pasien. MVP mencakup pengkajian halusinasi auditori dan Strategi Pelaksanaan SP1–SP4 sebagai empat sesi latihan terhubung. SP1 Ardi menjadi stasiun pertama yang dikembangkan secara utuh, mulai dari briefing, percakapan dan praktik dalam simulasi, hingga debrief dan percobaan ulang. Demo akhir November mencakup voice sederhana secara bergiliran: mahasiswa menekan tombol untuk merekam ucapan, lalu pasien menjawab melalui audio. Percakapan teks menjadi tahap pengembangan dan sarana pemeriksaan hasil transkripsi serta respons.
+PsychNurse AI adalah simulator pasien psikiatri berbasis percakapan voice dua arah untuk mahasiswa keperawatan yang berlatih komunikasi terapeutik seperti dalam wawancara pasien. MVP mencakup pengkajian halusinasi auditori dan Strategi Pelaksanaan SP1–SP4 sebagai empat sesi latihan terhubung. SP1 Ardi adalah satu-satunya target wajib demo akhir November. Mahasiswa membaca briefing, bercakap dan berlatih bersama Ardi melalui voice bergiliran, menutup sesi, membaca debrief, lalu mengulang kasus yang sama untuk menerapkan satu perbaikan konkret. Mahasiswa memeriksa transkrip sebelum mengirim ucapan, kemudian Ardi menjawab melalui audio. Jalur teks tersedia saat voice gagal.
 
 AI berperan sebagai pasien fiktif yang memiliki pengalaman, emosi, dan batas kesediaan berinteraksi. Respons pasien harus konsisten dengan profil, keadaan emosi, serta riwayat percakapan. Produk ini digunakan untuk pendidikan dan simulasi, bukan diagnosis atau perawatan pasien nyata.
 
@@ -54,7 +54,7 @@ Di luar MVP: percakapan voice bebas yang mendukung saling menyela, analisis emos
 
 ### Kedalaman tiap sesi
 
-| Sesi | Cakupan demo | Batas penerimaan |
+| Sesi | Cakupan MVP | Batas penerimaan |
 | --- | --- | --- |
 | Pengkajian dan SP1 | Menggali pengalaman halusinasi dan latihan SP1 berdasarkan rujukan yang direview. | Evaluasi paling mendalam atas fakta, emosi, menutup diri, dan perbaikan hubungan. |
 | SP2 | Membicarakan penggunaan obat sesuai profil dan program dalam skenario. | Pasien tidak mengarang atau merekomendasikan nama, dosis, maupun perubahan program obat. |
@@ -158,27 +158,24 @@ Sebelum SP1 Ardi dipakai untuk latihan mandiri, bandingkan hasil debrief AI deng
 
 Suite evaluasi harus memuat komunikasi empatik, ucapan kurang peka, penghakiman berulang, usaha memperbaiki hubungan, permintaan berhenti, dan percobaan mengalihkan peran AI. Catat versi model/dataset, konfigurasi generasi, seed bila tersedia, aturan skenario, hasil, dan contoh kegagalan.
 
-Sebelum demo, fungsi sesi harus lulus seluruh kasus yang ditetapkan. Setiap pelanggaran peran dan kontradiksi fakta harus dilaporkan; kegagalan yang belum diperbaiki dicatat sebagai keterbatasan. Jumlah percakapan, rubrik, dan ambang kelulusan kualitas generatif ditetapkan sebelum evaluasi final, setelah pilot kecil, bukan disesuaikan untuk meloloskan hasil final.
+Sebelum demo, fungsi sesi SP1 Ardi harus lulus seluruh kasus yang ditetapkan untuk demo. Setiap pelanggaran peran dan kontradiksi fakta harus dilaporkan; kegagalan yang belum diperbaiki dicatat sebagai keterbatasan. Jumlah percakapan, rubrik, dan ambang kelulusan kualitas generatif ditetapkan sebelum evaluasi final, setelah pilot kecil, bukan disesuaikan untuk meloloskan hasil final.
 
 SP1 menjadi patokan evaluasi mendalam. Evaluasi dasar setiap sesi SP2–SP4 wajib mencakup kepatuhan peran, konsistensi fakta dan emosi, relevansi, batas khusus sesi, serta alur voice. Uji lintas sesi mencakup penerusan ingatan dan hubungan tanpa mencampurkan riwayat mahasiswa berbeda. Sesi yang belum memenuhi kriteria harus dilaporkan belum selesai, bukan dinyatakan lulus berdasarkan hasil SP1.
 
-## 9. Tahapan sampai demo
+## 9. Demo akhir November dan tahapan berikutnya
 
-1. Review PRD dan audit komponen yang tersedia; susun SDD berdasarkan kode aktual.
-2. Bangun registry sumber dan evidence awal, lalu lakukan review pemilik proyek.
-3. Tetapkan profil, aturan emosi, dan kasus evaluasi; integrasikan perbaikan terkecil yang diperlukan.
-4. Integrasikan voice sederhana dari rekaman, pemeriksaan transkrip, dialog pasien, hingga jawaban audio; uji satu percakapan lengkap sejak awal integrasi.
-5. Selesaikan alur SP1 Ardi dengan rubrik, debrief setelah sesi, pengulangan, dan variasi. Bandingkan hasil debrief AI dengan penilaian dosen.
-6. Tambahkan evidence yang direview dan sesi SP2–SP4 secara bertahap, termasuk kesinambungan ingatan dan kondisi awal untuk pemilihan sesi langsung.
-7. Jalankan evaluasi dialog dan voice pada profil pengembangan dan dua profil terpisah untuk setiap SP; perbaiki kegagalan prioritas.
-8. Siapkan demo voice SP1–SP4, laporan hasil per sesi, provenance dataset, dan keterbatasan yang diketahui.
+1. **Demo akhir November.** Tetapkan skenario dan rubrik SP1 Ardi, lalu jalankan alur utuh di perangkat demo. Rekam ucapan Bahasa Indonesia, periksa atau koreksi transkrip sebelum kirim, dan pastikan jawaban Ardi terdengar. Setelah sesi ditutup, baca debrief berbasis transkrip dan mulai percobaan baru dari kondisi awal yang sama. Tunjukkan satu giliran pada percobaan kedua yang menerapkan saran debrief. Uji jalur teks ketika voice gagal dan catat hasil gladi serta keterbatasannya.
+2. **SP1 siap latihan mandiri.** Selesaikan review skenario dan rubrik, bandingkan penilaian AI dan dosen pada transkrip yang sama, dan penuhi kriteria di bagian evaluasi sebelum membuka akses latihan mandiri. Kembangkan pilihan variasi kasus dengan tujuan SP1 yang sama.
+3. **MVP SP1–SP4.** Tambahkan evidence yang direview dan sesi SP2–SP4 secara bertahap. Uji dialog dan voice per sesi pada profil pengembangan dan profil evaluasi, kondisi awal untuk pemilihan sesi langsung, serta kesinambungan riwayat saat mahasiswa melanjutkan ke SP berikutnya. Laporkan hasil per sesi, provenance dataset, dan keterbatasan.
+
+SP2–SP4 dapat diperlihatkan sebagai pratinjau opsional dengan status evaluasi masing-masing.
 
 Perkiraan ini bergantung audit repository dan waktu review. Training besar serta perluasan fitur tidak boleh menggeser evaluasi simulator dari prioritas utama.
 
 ## 10. Risiko dan keputusan terbuka
 
 - Reviewer klinis masih satu orang; hasil belum mencerminkan kesepakatan antarreviewer.
-- Perluasan sampai SP4 menambah kebutuhan evidence, skenario, dan evaluasi sebelum akhir November. Kedalaman pengkajian dan SP1 tetap diprioritaskan; status penyelesaian tiap SP harus dilaporkan sesuai hasil evaluasi aktual.
+- Perluasan MVP sampai SP4 membutuhkan evidence, skenario, dan evaluasi tambahan. Status penyelesaian tiap SP mengikuti hasil evaluasinya.
 - Aturan emosi bisa menjadi stereotip atau terlalu mekanis; perlu variasi respons dan review per skenario.
 - Model dapat mengabaikan keadaan atau berpindah peran meski behavior engine benar; keduanya perlu dinilai terpisah.
 - Sumber publik belum tentu mengizinkan redistribusi atau training; izin perlu dicatat sebelum penggunaan tersebut.

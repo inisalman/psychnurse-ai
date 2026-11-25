@@ -10,11 +10,25 @@ from pathlib import Path
 
 from scenarios.clinical_fact_guard import check_clinical_fact, normalize_text
 from scenarios.contextual_behavior import new_encounter, transition
+from scenarios.debrief import evaluate_sp1_session
+from scenarios.sp1_nlu import classify_communication, parse_student_utterance
+from scenarios.sp1_spec import load_sp1_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = json.loads((ROOT / "data/scenarios/ardi_v1_1.json").read_text())
-VERSION = "demo_rules_v1_pending_clinical_review"
+VERSION = "demo_rules_v1_sp1_pending_clinical_review"
 EVAL_PATH = ROOT / "data/evaluation/simulator_profiles_v1.json"
+SP1_SPEC = load_sp1_spec()
+UNKNOWN_VOICE_IDENTITY = "Saya belum bisa memastikan siapa yang punya suara itu."
+EMPTY_SP1_PROGRESS = {
+    "assessed": [],
+    "explanation_offered": False,
+    "teach_back": False,
+    "practice_offered": False,
+    "willingness": "none",
+    "attempts": [],
+    "student_evaluated": False,
+}
 
 
 def get_profile(profile_id="PSY-AH-001"):
@@ -28,16 +42,85 @@ def get_profile(profile_id="PSY-AH-001"):
 
 
 def classify(text):
-    text = normalize_text(text)
-    negative = any(p in text for p in ("lebay", "mengada ada", "ngada ngada", "berlebihan", "cuma halusinasi", "tidak masuk akal", "itu tidak nyata", "jangan bodoh"))
-    apology = "maaf" in text
-    if negative:
-        return "mixed_apology" if apology else "dismissive"
-    if apology:
-        return "apology"
-    if any(p in text for p in ("mendengarkan", "saya memahami", "pasti berat", "boleh pelan pelan", "terima kasih sudah cerita")):
-        return "supportive"
-    return "neutral"
+    return classify_communication(text)
+
+
+def _sp1_progress(session):
+    progress = session.get("sp1_progress")
+    if not isinstance(progress, dict):
+        progress = deepcopy(EMPTY_SP1_PROGRESS)
+        session["sp1_progress"] = progress
+    return progress
+
+
+def handle_sp1(session, text, candidate):
+    """SP1 practice and extra assessment facts. Returns a tuple or None."""
+    if session.get("sp") != "SP1" or session.get("profile_id") != "PSY-AH-001":
+        return None
+    progress = _sp1_progress(session)
+    t = normalize_text(text)
+    openness = candidate["candidate_state"]["openness"]
+    if any(p in t for p in ("bagaimana rasanya", "apa yang bapak pahami", "setelah bapak mengatakan")):
+        progress["student_evaluated"] = True
+        if progress["attempts"]:
+            return "Agak aneh, tapi saya sudah mengatakannya.", "sp1_student_evaluation", None
+        return "Saya belum mencobanya, jadi belum tahu rasanya.", "sp1_student_evaluation", None
+    prompting = any(p in t for p in ("silakan coba", "coba katakan", "katakan sekarang", "coba ulangi"))
+    offering_now = any(p in t for p in ("mau kita coba", "mau coba sekarang", "mau kita latihan"))
+    if prompting and not offering_now:
+        if progress.get("willingness") == "declined":
+            return "Saya sudah bilang belum siap. Saya tidak mau mencoba sekarang.", "sp1_declined", None
+        if progress["explanation_offered"]:
+            progress["attempts"].append("correct")
+            return "Pergi. Saya tidak mau dengar.", "sp1_attempt_correct", None
+        progress["attempts"].append("incorrect")
+        return "Pergi... eh, terus bagaimana ya?", "sp1_attempt_incorrect", None
+    explained = any(p in t for p in ("katakan dengan tegas", "tidak mau dengar", "pergi saya tidak mau"))
+    offered = any(p in t for p in ("mau kita coba", "mau coba", "kita latihan", "latihan menghardik", "coba saja", "coba sekarang"))
+    if explained and not offered:
+        progress["explanation_offered"] = True
+        progress["teach_back"] = True
+        return "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?", "sp1_teachback", None
+    if offered:
+        progress["practice_offered"] = True
+        if explained:
+            progress["explanation_offered"] = True
+        if openness <= 30:
+            progress["willingness"] = "declined"
+            return "Saya masih ragu. Belum, ya. Saya belum siap mencoba.", "sp1_declined", None
+        if progress["explanation_offered"]:
+            progress["willingness"] = "willing"
+            return "Baik, saya mau coba.", "sp1_willing", None
+        return "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?", "sp1_draft", None
+    if any(p in t for p in ("seberapa sering", "berapa kali")):
+        progress["assessed"] = sorted(set(progress["assessed"]) | {"frekuensi"})
+        return "Beberapa kali dalam seminggu, terutama malam.", "profile", None
+    if any(p in t for p in ("apa yang bapak lakukan", "lakukan saat", "lakukan ketika")):
+        progress["assessed"] = sorted(set(progress["assessed"]) | {"respons"})
+        return "Kadang saya diam, kadang saya tutup telinga.", "profile", None
+    if any(p in t for p in ("menghadapi", "mengatasi")):
+        progress["assessed"] = sorted(set(progress["assessed"]) | {"upaya_menghadapi"})
+        return "Saya coba tidur atau tutup telinga. Belum ada cara yang terasa membantu.", "profile", None
+    return None
+
+
+def _sp1_voice_assessment(text, voice_content):
+    asks_identity = any(phrase in text for phrase in (
+        "kenal orang yang suaranya", "orang yang manggil itu kenalan",
+        "orang yang memanggil itu kenalan", "kenal yang manggil", "kenal yang memanggil",
+    ))
+    asks_content_and_identity = "kenal orangnya" in text and any(
+        phrase in text for phrase in ("isinya apa", "apa isi suaranya")
+    )
+    if asks_content_and_identity:
+        return f"{voice_content} {UNKNOWN_VOICE_IDENTITY}", "profile", None
+    if "suara itu perempuan" in text or "suara itu laki laki" in text:
+        return "Saya belum bisa memastikan suara itu laki-laki atau perempuan.", "profile_unknown", None
+    if asks_identity:
+        return UNKNOWN_VOICE_IDENTITY, "profile_unknown", None
+    if "kata lain" in text and any(phrase in text for phrase in ("manggil nama", "memanggil nama")):
+        return voice_content, "profile", None
+    return None
 
 
 def response_for(case, session, text, candidate, event):
@@ -62,18 +145,34 @@ def response_for(case, session, text, candidate, event):
     if event == "apology":
         return "Iya, terima kasih sudah minta maaf. Saya masih agak ragu, jadi pelan-pelan dulu, ya.", "repair", None
     t = normalize_text(text)
-    if any(p in t for p in ("sampai di sini", "sampai sini", "akhiri sesi", "selesai dulu", "sampai jumpa")):
+    if any(p in t for p in ("sampai di sini", "sampai sini", "akhiri sesi", "selesai dulu", "sampai jumpa", "cukupkan", "akhiri percakapan")):
         return "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan.", "student_closure", None
-    if any(p in t for p in ("berapa lama", "berapa menit", "seberapa sering", "dosis", "nama obat", "obat apa", "diagnosis")):
+    sp1 = handle_sp1(session, text, candidate)
+    if sp1:
+        return sp1
+    if any(p in t for p in ("berapa lama", "berapa menit", "dosis", "nama obat", "obat apa", "diagnosis")):
         return None, "Detail yang ditanyakan belum ditetapkan dalam profil Ardi.", None
     if candidate["candidate_state"]["openness"] <= 30:
         return "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?", "guarded", None
+    nlu = parse_student_utterance(text, session.get("history"))
+    if session["sp"] == "SP1" and session["profile_id"] == "PSY-AH-001":
+        voice_assessment = _sp1_voice_assessment(t, answers["voice"])
+        if voice_assessment:
+            return voice_assessment
+        if nlu["negates_voice_experience"]:
+            return (
+                "Bukan begitu, Mas. Suaranya masih kadang terdengar, terutama malam saat saya sendirian.",
+                "profile_negation_correction",
+                None,
+            )
+        if nlu["quoted_voice_content"]:
+            return "Iya, Mas. Seperti ada yang memanggil nama saya.", "profile_quote_confirmation", None
     if any(p in t for p in ("siapa nama", "nama bapak", "nama anda", "perkenalkan")):
         return f"Nama saya {case['patient']['name']}.", "profile", None
     if any(p in t for p in ("usia", "umur")):
         return f"Umur saya {case['patient']['age']} tahun.", "profile", None
     if any(p in t for p in ("siapa pemilik", "suara siapa", "identitas suara", "suara itu dari siapa", "laki laki", "perempuan")):
-        return "Saya belum bisa memastikan siapa yang punya suara itu.", "profile_unknown", None
+        return UNKNOWN_VOICE_IDENTITY, "profile_unknown", None
     if any(p in t for p in ("kapan", "sendirian", "malam")):
         return answers["trigger"], "profile", None
     if any(p in t for p in ("rasakan", "perasaan", "takut")):
@@ -88,10 +187,16 @@ def response_for(case, session, text, candidate, event):
         if any(p in t for p in ("jadwal", "aktivitas", "kegiatan", "jalan", "menggambar")):
             return "Boleh, kita bicarakan rencananya dulu. Saya belum melakukannya sekarang.", "sp4_plan", text
         return "Kegiatan seperti apa yang mau kita rencanakan?", "sp4_draft", None
-    if any(p in t for p in ("menghardik", "latihan", "coba katakan")):
-        return "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?", "sp1_draft", None
     if any(p in t for p in ("suara", "dengar", "keluhan", "mengganggu")):
         return answers["voice"], "profile", None
+    if nlu["paraphrase_intent"] == "voice_content":
+        return answers["voice"], "profile", None
+    if nlu["paraphrase_intent"] == "trigger":
+        return answers["trigger"], "profile", None
+    if nlu["paraphrase_intent"] == "emotion":
+        return answers["emotion"], "profile", None
+    if nlu["paraphrase_intent"] == "sleep":
+        return answers["sleep"], "profile", None
     if event == "supportive":
         return "Terima kasih sudah mau mendengarkan. Saya coba cerita sedikit, ya.", "supportive", None
     if any(p in t for p in ("halo", "selamat", "pagi", "siang", "sore")):
@@ -116,15 +221,32 @@ class DemoStore:
         finally:
             db.close()
 
-    def create(self, learner, sp="SP1", profile_id="PSY-AH-001"):
+    def _new_session(self, learner, sp="SP1", profile_id="PSY-AH-001", retry_of=None):
         if not isinstance(learner, str) or not learner.strip() or len(learner) > 80:
             raise ValueError("Isi kode latihan, maksimal 80 karakter")
         if sp not in {"SP1", "SP2", "SP3", "SP4"}:
             raise ValueError("Sesi SP tidak dikenal")
         profile = get_profile(profile_id)
-        session = {"id": uuid.uuid4().hex, "learner": learner.strip(), "sp": sp,
-                   "revision": 0, "state": new_encounter(learner.strip()), "history": [],
-                   "plans": [], "encounter_number": 1, "version": VERSION, "profile_id": profile["case_id"]}
+        session = {
+            "id": uuid.uuid4().hex,
+            "learner": learner.strip(),
+            "sp": sp,
+            "revision": 0,
+            "state": new_encounter(learner.strip()),
+            "history": [],
+            "plans": [],
+            "encounter_number": 1,
+            "version": VERSION,
+            "profile_id": profile["case_id"],
+            "sp1_progress": deepcopy(EMPTY_SP1_PROGRESS),
+            "briefing": SP1_SPEC["briefing"] if sp == "SP1" else None,
+        }
+        if retry_of:
+            session["retry_of"] = retry_of
+        return session
+
+    def create(self, learner, sp="SP1", profile_id="PSY-AH-001"):
+        session = self._new_session(learner, sp, profile_id)
         with self.connect() as db:
             db.execute("INSERT INTO sessions VALUES (?,?,?)", (session["id"], session["learner"], json.dumps(session)))
         return session
@@ -166,6 +288,13 @@ class DemoStore:
                     raise ValueError("Sesi SP tidak dikenal")
                 session["sp"] = sp
                 response, routing = None, "sp_changed_without_claiming_success"
+            elif kind == "retry_same":
+                if session["state"]["lifecycle"] != "closed":
+                    raise ValueError("Tutup sesi sebelum mengulang kasus yang sama")
+                previous_id = session["id"]
+                session = self._new_session(learner, session["sp"], session["profile_id"], retry_of=previous_id)
+                db.execute("INSERT INTO sessions VALUES (?,?,?)", (session["id"], session["learner"], json.dumps(session)))
+                response, routing = None, "retry_same"
             elif kind == "message":
                 if not isinstance(message, str) or not message.strip() or len(message) > 2000:
                     raise ValueError("Isi ucapan 1–2000 karakter")
@@ -181,7 +310,7 @@ class DemoStore:
                                                 "event": "closing_acknowledged", "routing": routing,
                                                 "state": deepcopy(session["state"])})
                     session["revision"] += 1
-                    result = {"session": session, "response": response, "review_required": False, "notice": routing}
+                    result = self._action_result(session, response, routing)
                     db.execute("UPDATE sessions SET data=? WHERE id=?", (json.dumps(session), sid))
                     db.execute("INSERT INTO requests VALUES (?,?,?,?)", (sid, request_id, payload, json.dumps(result)))
                     return result
@@ -203,7 +332,21 @@ class DemoStore:
             else:
                 raise ValueError("Aksi tidak dikenal")
             session["revision"] += 1
-            result = {"session": session, "response": response, "review_required": False, "notice": routing}
-            db.execute("UPDATE sessions SET data=? WHERE id=?", (json.dumps(session), sid))
+            result = self._action_result(session, response, routing)
+            db.execute("UPDATE sessions SET data=? WHERE id=?", (json.dumps(session), session["id"]))
             db.execute("INSERT INTO requests VALUES (?,?,?,?)", (sid, request_id, payload, json.dumps(result)))
             return result
+
+    def _action_result(self, session, response, routing):
+        result = {
+            "session": session,
+            "response": response,
+            "review_required": False,
+            "notice": routing,
+            "routing": routing,
+        }
+        if session["state"]["lifecycle"] == "closed" and session.get("sp") == "SP1" and routing != "retry_same":
+            debrief = evaluate_sp1_session(session["history"], SP1_SPEC)
+            session["debrief"] = debrief
+            result["debrief"] = debrief
+        return result

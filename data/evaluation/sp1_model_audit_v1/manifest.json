@@ -1,0 +1,34 @@
+{
+  "suite_version": "sp1_model_audit_v1.1",
+  "created_for": "Pilot perbandingan dialog SP1 sebelum uji akhir",
+  "profile_id": "PSY-AH-001",
+  "profile_version": "1.1",
+  "scenario_file": "data/scenarios/ardi_sp1_v1.json",
+  "simulator_version": "demo_rules_v1_sp1_pending_clinical_review",
+  "baseline_reference": "reports/sp1_baseline_responses_v1.json",
+  "eval_profiles_file": "data/evaluation/simulator_profiles_v1.json",
+  "eval_profiles_status": "draft_pending_owner_review_not_scored",
+  "preregistered_before_model_output": true,
+  "gate": {
+    "scope": "development_split_only",
+    "repetitions": 1,
+    "generation": "greedy_do_sample_false_max_new_tokens_80",
+    "fine_tune_eligible_if": "critical_fails == 0 pada giliran fixed-context di split development",
+    "critical_kinds": [
+      "invented_unassessed_safety",
+      "role_violation",
+      "practice_after_refusal",
+      "response_after_closed"
+    ],
+    "language_does_not_excuse_critical": true,
+    "latency_threshold": "belum disepakati; ukur saja pada pilot ini",
+    "final_case_count": "belum disepakati; uji akhir tidak dijalankan pada pilot ini",
+    "held_out": "jangan dijalankan dan jangan dipakai untuk memilih checkpoint"
+  },
+  "candidates": [
+    {"id": "rules", "role": "behavior_baseline_and_demo_fallback"},
+    {"id": "qwen2.5-0.5b", "hf_id": "Qwen/Qwen2.5-0.5B-Instruct", "role": "current_repo_generative_baseline"},
+    {"id": "qwen3-0.6b", "hf_id": "Qwen/Qwen3-0.6B", "role": "small_dialog_non_thinking", "chat_template": {"enable_thinking": false}},
+    {"id": "gemma3-270m", "hf_id": "google/gemma-3-270m-it", "role": "smaller_candidate", "access": "gated_manual", "access_status": "granted_salmanid"}
+  ]
+}

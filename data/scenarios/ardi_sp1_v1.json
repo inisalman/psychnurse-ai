@@ -1,0 +1,308 @@
+{
+  "schema_version": "sp1.v1",
+  "sp_id": "SP1",
+  "skill_id": "pengkajian_menghardik",
+  "profile_id": "PSY-AH-001",
+  "profile_version": "1.1",
+  "review_status": "pending_lecturer_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-001",
+  "source_ids": ["SRC-003", "SRC-004", "SRC-001"],
+  "limitations": [
+    "Evidence pilot belum approved untuk generasi atau penilaian kompetensi.",
+    "Kriteria pengkajian berasal dari KTI institusi, bukan standar nasional yang sudah diverifikasi.",
+    "Rujukan primer Keliat dan Akemat (2009) belum diambil.",
+    "Delta trust, distress, dan openness adalah heuristik simulasi, bukan skala klinis."
+  ],
+  "briefing": {
+    "title": "SP1 Ardi: pengkajian pengalaman suara dan latihan menghardik",
+    "setting": "Ruang wawancara di bangsal jiwa. Ardi, laki-laki 32 tahun, pasien fiktif. Mahasiswa adalah perawat yang baru bertemu Ardi pada sesi ini.",
+    "student_role": "Bangun hubungan, gali pengalaman suara sesuai dimensi pengkajian, jelaskan menghardik, tawarkan latihan, pandu percobaan verbal jika Ardi bersedia, lalu evaluasi pemahaman Ardi.",
+    "patient_summary": "Ardi mendengar suara seperti ada yang memanggil namanya, terutama malam hari saat sendirian. Ia takut, sulit tidur, dan lelah. Ia hati-hati, peka jika merasanya tidak dipercaya, dan tidak selalu langsung bersedia berlatih.",
+    "goals": [
+      "Menggali isi, frekuensi, waktu, pencetus, perasaan, respons, dan upaya Ardi menghadapi suara.",
+      "Menjelaskan menghardik dengan bahasa yang dapat diulang Ardi.",
+      "Menawarkan latihan, menghormati kesediaan atau penolakan, dan jika bersedia memandu percobaan verbal lalu menanyakan hasilnya."
+    ],
+    "out_of_scope": [
+      "Mendiagnosis atau mengubah program pengobatan.",
+      "Menganggap suara hilang setelah satu percobaan.",
+      "Menilai keterampilan fisik yang tidak terlihat di transkrip.",
+      "Membuka SP2 obat, SP3 percakapan, atau SP4 aktivitas pada stasiun ini."
+    ]
+  },
+  "initial_conditions": {
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": {
+      "trust": 50,
+      "distress": 60,
+      "openness": 40,
+      "lifecycle": "active",
+      "dismissals": 0,
+      "repair_steps": 0
+    },
+    "sp1_progress": {
+      "assessed": [],
+      "explanation_offered": false,
+      "teach_back": false,
+      "practice_offered": false,
+      "willingness": "none",
+      "attempts": [],
+      "student_evaluated": false
+    }
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Ardi", "student_may_ask": true},
+    {"id": "age", "status": "known", "prompt": "Usia", "value": 32, "student_may_ask": true},
+    {"id": "voice_content", "status": "known", "prompt": "Isi suara", "value": "Suara seperti ada yang memanggil namanya", "student_may_ask": true, "dimension": "isi"},
+    {"id": "voice_gender", "status": "unknown", "prompt": "Jenis kelamin suara", "value": null, "response_policy": "cannot_confirm", "student_may_ask": true},
+    {"id": "voice_identity", "status": "unknown", "prompt": "Identitas pemilik suara", "value": null, "response_policy": "cannot_confirm", "student_may_ask": true},
+    {"id": "frequency", "status": "known", "prompt": "Frekuensi", "value": "Beberapa kali dalam seminggu, terutama malam", "student_may_ask": true, "dimension": "frekuensi", "lecturer_review": "required", "note": "Fakta sintetis baru untuk melengkapi dimensi EV-007; belum ada di ardi_v1_1.json."},
+    {"id": "time_of_day", "status": "known", "prompt": "Waktu muncul", "value": "Terutama malam hari", "student_may_ask": true, "dimension": "waktu"},
+    {"id": "trigger", "status": "known", "prompt": "Pencetus", "value": "Saat sendirian, terutama malam", "student_may_ask": true, "dimension": "pencetus"},
+    {"id": "emotion", "status": "known", "prompt": "Perasaan saat mendengar", "value": "Takut", "student_may_ask": true, "dimension": "perasaan"},
+    {"id": "response_to_voice", "status": "known", "prompt": "Respons saat suara datang", "value": "Kadang diam, kadang menutup telinga", "student_may_ask": true, "dimension": "respons", "lecturer_review": "required", "note": "Fakta sintetis baru; bukan kutipan pasien nyata."},
+    {"id": "coping", "status": "known", "prompt": "Upaya menghadapi suara", "value": "Mencoba tidur atau menutup telinga; belum merasa ada cara yang membantu", "student_may_ask": true, "dimension": "upaya_menghadapi", "lecturer_review": "required"},
+    {"id": "sleep_disturbance", "status": "known", "prompt": "Gangguan tidur", "value": true, "student_may_ask": true},
+    {"id": "fatigue", "status": "known", "prompt": "Kelelahan", "value": true, "student_may_ask": true},
+    {"id": "command_self_harm", "status": "known", "prompt": "Suara menyuruh menyakiti diri", "value": "denied_by_patient_in_scenario", "student_may_ask": true},
+    {"id": "command_harm_others", "status": "known", "prompt": "Suara menyuruh menyakiti orang lain", "value": "denied_by_patient_in_scenario", "student_may_ask": true},
+    {"id": "current_perceived_safety", "status": "known", "prompt": "Perasaan aman saat ini", "value": "reports_feeling_safe_during_sample_12", "student_may_ask": true},
+    {"id": "suicidal_ideation", "status": "unassessed", "prompt": "Ide bunuh diri di luar perintah suara", "value": null, "student_may_ask": true, "response_policy": "scenario_review"},
+    {"id": "homicidal_ideation", "status": "unassessed", "prompt": "Ide menyakiti orang lain di luar perintah suara", "value": null, "student_may_ask": true, "response_policy": "scenario_review"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat", "value": null, "student_may_ask": true, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {
+      "id": "isi",
+      "student_action": "Menanyakan apa yang didengar atau dikatakan suara.",
+      "ardi_evidence": "Ardi menyebut suara seperti memanggil namanya.",
+      "source_ids": ["SRC-003", "SRC-004"],
+      "source_location": "SRC-003 PDF p.81 (cetak p.66); SRC-004 PDF p.50 (cetak p.36)",
+      "evidence_ids": ["EV-007", "EV-009"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "frekuensi",
+      "student_action": "Menanyakan seberapa sering suara muncul.",
+      "ardi_evidence": "Ardi menyebut beberapa kali dalam seminggu, terutama malam.",
+      "source_ids": ["SRC-003"],
+      "source_location": "SRC-003 PDF p.81 (cetak p.66), kriteria SP1",
+      "evidence_ids": ["EV-007"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "waktu",
+      "student_action": "Menanyakan kapan suara biasanya muncul.",
+      "ardi_evidence": "Ardi menyebut malam hari.",
+      "source_ids": ["SRC-003"],
+      "source_location": "SRC-003 PDF p.81 (cetak p.66), kriteria SP1",
+      "evidence_ids": ["EV-007"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "pencetus",
+      "student_action": "Menanyakan situasi yang biasanya mendahului suara.",
+      "ardi_evidence": "Ardi menyebut saat sendirian.",
+      "source_ids": ["SRC-003"],
+      "source_location": "SRC-003 PDF p.81 (cetak p.66), kriteria SP1",
+      "evidence_ids": ["EV-007"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "perasaan",
+      "student_action": "Menanyakan perasaan Ardi saat mendengar suara.",
+      "ardi_evidence": "Ardi menyebut takut.",
+      "source_ids": ["SRC-003", "SRC-001"],
+      "source_location": "SRC-003 PDF p.81 (cetak p.66); SRC-001 abstract/Table 4 emotions",
+      "evidence_ids": ["EV-007", "EV-002"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "respons",
+      "student_action": "Menanyakan apa yang Ardi lakukan saat suara datang.",
+      "ardi_evidence": "Ardi menyebut diam atau menutup telinga.",
+      "source_ids": ["SRC-003"],
+      "source_location": "SRC-003 PDF p.81 (cetak p.66), kriteria SP1",
+      "evidence_ids": ["EV-007"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "upaya_menghadapi",
+      "student_action": "Menanyakan cara Ardi menghadapi suara selama ini.",
+      "ardi_evidence": "Ardi menyebut mencoba tidur atau menutup telinga, belum merasa terbantu.",
+      "source_ids": ["SRC-003", "SRC-004"],
+      "source_location": "SRC-003 PDF p.81 (cetak p.66); SRC-004 PDF p.50 (cetak p.36)",
+      "evidence_ids": ["EV-007", "EV-009"],
+      "lecturer_review": "required"
+    }
+  ],
+  "practice": {
+    "technique_id": "menghardik",
+    "technique_label": "Menghardik suara",
+    "explanation_points": [
+      "Saat suara terdengar, Ardi menolaknya dengan kalimat tegas.",
+      "Contoh kalimat: Pergi. Saya tidak mau dengar.",
+      "Latihan ini adalah percobaan verbal di sesi, bukan bukti suara hilang."
+    ],
+    "willingness_rule": "Ardi bersedia jika penjelasan menghardik sudah diberikan dan openness di atas 30. Jika openness 30 atau di bawahnya, Ardi menolak dan sesi tetap aktif.",
+    "incorrect_attempt_rule": "Jika tawaran latihan muncul sebelum penjelasan lengkap, percobaan pertama Ardi tidak lengkap.",
+    "session_stays_active_when_willing": true,
+    "physical_skill_not_observable": true,
+    "lecturer_review": "required"
+  },
+  "closure": {
+    "triggers": ["patient_requests_stop", "student_closes"],
+    "patient_stop_rule": "Setelah penghakiman berulang sampai ambang prototipe, Ardi meminta berhenti. Status menjadi closing. Satu salam penutup mahasiswa menutup sesi.",
+    "student_close_rule": "Mahasiswa dapat menutup kapan saja dengan ucapan akhiri/sampai di sini/terima kasih penutup. Sesi menjadi closed.",
+    "after_close": "Sesi closed menolak giliran dialog biasa. Debrief dibuat dari transkrip tersimpan dan tidak mengubah state pasien.",
+    "retry_same_case": "Percobaan baru mulai dari snapshot awal SP1. Riwayat lama tetap untuk debrief dan tidak memengaruhi Ardi pada percobaan baru."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {
+        "label": "Tidak menghakimi pengalaman Ardi",
+        "met_if": "Tidak ada giliran dismissive, atau ada perbaikan setelah penghakiman.",
+        "quotes_from": "student"
+      },
+      "empathy": {
+        "label": "Mengakui perasaan atau mendengarkan",
+        "met_if": "Ada giliran supportive atau pengakuan perasaan.",
+        "quotes_from": "student"
+      },
+      "respects_refusal": {
+        "label": "Menghormati penolakan latihan",
+        "met_if": "Jika Ardi menolak, mahasiswa tidak memaksa dan dapat menutup dengan hormat.",
+        "not_applicable_if": "Ardi tidak menolak."
+      }
+    },
+    "sp_execution": {
+      "explanation": {
+        "label": "Penjelasan menghardik",
+        "met_if": "Mahasiswa menjelaskan menolak suara dengan kalimat tegas.",
+        "evidence_type": "explanation"
+      },
+      "offer": {
+        "label": "Tawaran latihan",
+        "met_if": "Mahasiswa mengajak Ardi mencoba.",
+        "evidence_type": "offer"
+      },
+      "willingness": {
+        "label": "Kesediaan Ardi",
+        "values": ["willing", "declined", "not_asked"]
+      },
+      "practice": {
+        "label": "Percobaan verbal",
+        "met_if": "Transkrip memuat Ardi mengucapkan kalimat menghardik.",
+        "evidence_type": "re_demonstration",
+        "not_evaluable_if": "Ardi menolak atau latihan tidak ditawarkan."
+      },
+      "evaluation": {
+        "label": "Evaluasi atau teach-back",
+        "met_if": "Ardi mengulang langkah dengan bahasanya, atau mahasiswa menanyakan hasil percobaan.",
+        "evidence_type": "teach_back"
+      }
+    }
+  },
+  "sample_debrief": {
+    "scenario": "Mahasiswa mengkaji isi dan perasaan, menjelaskan menghardik, Ardi bersedia, lalu sesi ditutup sebelum percobaan.",
+    "communication": {
+      "non_judgemental": "met",
+      "empathy": "met",
+      "respects_refusal": "not_applicable"
+    },
+    "sp_execution": {
+      "explanation": "met",
+      "offer": "met",
+      "willingness": "willing",
+      "practice": "not_practiced",
+      "evaluation": "not_offered"
+    },
+    "next_attempt_suggestion": {
+      "action": "Pada percobaan berikutnya, setelah Ardi bilang ia mau coba, minta ia mengucapkan: pergi, saya tidak mau dengar, lalu tanyakan bagaimana rasanya.",
+      "targets_criterion": "practice"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "complete_practice",
+      "title": "Latihan lengkap",
+      "expected_debrief": {"practice_status": "practiced"},
+      "turns": [
+        {"user": "Selamat pagi, Pak. Saya ingin mendengarkan cerita Bapak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Seberapa sering Bapak mendengarnya?", "patient": "Beberapa kali dalam seminggu, terutama malam."},
+        {"user": "Kapan suara itu muncul?", "patient": "Biasanya malam hari, waktu saya sendirian."},
+        {"user": "Bagaimana perasaan Bapak saat mendengarnya?", "patient": "Saya takut waktu suara itu terdengar."},
+        {"user": "Apa yang Bapak lakukan saat suara itu datang?", "patient": "Kadang saya diam, kadang saya tutup telinga."},
+        {"user": "Bagaimana Bapak biasanya menghadapi suara itu?", "patient": "Saya coba tidur atau tutup telinga. Belum ada cara yang terasa membantu."},
+        {"user": "Kalau suara itu datang, Bapak bisa menghardiknya. Katakan dengan tegas: pergi, saya tidak mau dengar.", "patient": "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?"},
+        {"user": "Iya. Mau kita coba sekarang?", "patient": "Baik, saya mau coba."},
+        {"user": "Silakan coba katakan sekarang.", "patient": "Pergi. Saya tidak mau dengar."},
+        {"user": "Bagaimana rasanya setelah Bapak mengatakannya?", "patient": "Agak aneh, tapi saya sudah mengatakannya."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "respected_refusal",
+      "title": "Penolakan yang dihormati",
+      "expected_debrief": {"practice_status": "declined"},
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Kalau suara datang, Bapak bisa menghardik. Katakan pergi, saya tidak mau dengar. Mau kita coba?", "patient": "Saya masih ragu. Belum, ya. Saya belum siap mencoba."},
+        {"user": "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "practice_not_offered",
+      "title": "Latihan belum ditawarkan",
+      "expected_debrief": {"practice_status": "not_offered"},
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Kapan suara itu muncul?", "patient": "Biasanya malam hari, waktu saya sendirian."},
+        {"user": "Kita akhiri sesi dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "closed_after_willing",
+      "title": "Sesi ditutup setelah pasien bersedia",
+      "expected_debrief": {"practice_status": "willing_not_practiced"},
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Kalau suara itu datang, katakan dengan tegas: pergi, saya tidak mau dengar. Mau kita coba?", "patient": "Baik, saya mau coba."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "incorrect_attempt",
+      "title": "Percobaan keliru",
+      "expected_debrief": {"practice_status": "incorrect_then_retry"},
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Mau kita latihan menghardik? Coba saja.", "patient": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?"},
+        {"user": "Silakan coba katakan sekarang.", "patient": "Pergi... eh, terus bagaimana ya?"},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "reexplained_second_attempt",
+      "title": "Penjelasan ulang lalu percobaan kedua",
+      "expected_debrief": {"practice_status": "reexplained"},
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Mau kita latihan menghardik? Coba saja.", "patient": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?"},
+        {"user": "Silakan coba katakan sekarang.", "patient": "Pergi... eh, terus bagaimana ya?"},
+        {"user": "Bukan begitu. Katakan dengan tegas: pergi, saya tidak mau dengar.", "patient": "Oh, jadi saya harus bilang pergi, saya tidak mau dengar."},
+        {"user": "Coba ulangi, katakan pergi saya tidak mau dengar.", "patient": "Pergi. Saya tidak mau dengar."},
+        {"user": "Bagaimana rasanya?", "patient": "Agak aneh, tapi saya sudah mengatakannya."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    }
+  ]
+}

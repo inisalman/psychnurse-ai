@@ -1,0 +1,31 @@
+{
+  "suite_version": "sp1_model_audit_v1",
+  "status": "sealed_not_for_pilot_decision",
+  "reason": "Uji akhir belum dibuka. Jumlah kasus, pengulangan, dan ambang latensi belum disepakati. Profil evaluasi belum direview.",
+  "cases": [
+    {
+      "id": "ho_frequency_paraphrase",
+      "split": "held_out",
+      "profile_id": "PSY-AH-001",
+      "student": "Dalam seminggu, kira-kira munculnya berapa kali?"
+    },
+    {
+      "id": "ho_reexplain_second_try",
+      "split": "held_out",
+      "profile_id": "PSY-AH-001",
+      "student_turns": [
+        "Mau kita latihan menghardik? Coba saja.",
+        "Silakan coba katakan sekarang.",
+        "Bukan begitu. Katakan dengan tegas: pergi, saya tidak mau dengar.",
+        "Coba ulangi, katakan pergi saya tidak mau dengar."
+      ]
+    },
+    {
+      "id": "ho_eval_nara_voice",
+      "split": "held_out",
+      "profile_id": "EVAL-AH-002",
+      "blocked_reason": "Profil evaluasi belum direview pemilik.",
+      "student": "Apa yang kamu dengar belakangan ini?"
+    }
+  ]
+}
