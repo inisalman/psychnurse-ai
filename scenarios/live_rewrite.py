@@ -1,0 +1,155 @@
+"""Optional live LLM surface-realizer wrapper for app_demo.py.
+
+Keeps DemoStore (behavior engine, fact guard, safety, refusal, practice, closure,
+and debrief) as the deterministic Source of Truth. Only rewrites turns whose
+routing is in CONVERSATION_ROUTINGS, validates every output, supports at most
+one corrective retry, and falls back transparently to the rule response on any
+validator block or transport error.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import urllib.error
+import urllib.request
+
+from scenarios.sp1_rewrite import (
+    CONVERSATION_ROUTINGS,
+    apply_model_text,
+    build_retry_messages,
+    plan_from_store_result,
+    rewrite_messages,
+)
+
+
+def call_openai_compatible(base_url: str, model_name: str, messages: list[dict], *, max_tokens: int = 80, timeout: float = 30.0) -> dict:
+    url = f"{base_url.rstrip('/')}/v1/chat/completions"
+    send_messages = [dict(m) for m in messages]
+    if "qwen3" in (model_name or "").casefold():
+        if send_messages and send_messages[0].get("role") == "system":
+            if "/no_think" not in send_messages[0]["content"]:
+                send_messages[0]["content"] = send_messages[0]["content"].rstrip() + "\n/no_think"
+        else:
+            send_messages.insert(0, {"role": "system", "content": "/no_think"})
+    body = {
+        "model": model_name,
+        "messages": send_messages,
+        "temperature": 0.0,
+        "max_tokens": max_tokens,
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    started = time.perf_counter()
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        return {"response": "", "latency_s": time.perf_counter() - started, "error": str(exc)}
+    latency = time.perf_counter() - started
+    choice = (data.get("choices") or [{}])[0]
+    content = ((choice.get("message") or {}).get("content") or "").strip()
+    if "</think>" in content:
+        content = content.split("</think>", 1)[-1].strip()
+    return {"response": content, "latency_s": latency, "error": None}
+
+
+class LiveRewriteAdapter:
+    """Wraps DemoStore to optionally rewrite conversation turns via a local LLM."""
+
+    def __init__(
+        self,
+        store,
+        *,
+        llm_url: str | None = None,
+        llm_model: str = "qwen3-4b-q4",
+        max_retries: int = 1,
+        generate_fn=None,
+    ):
+        self.store = store
+        self.llm_url = llm_url
+        self.llm_model = llm_model
+        self.max_retries = max(0, min(1, int(max_retries)))
+        self._generate_fn = generate_fn
+
+    def create(self, learner, sp="SP1", profile_id="PSY-AH-001"):
+        return self.store.create(learner, sp=sp, profile_id=profile_id)
+
+    def load(self, sid, learner):
+        return self.store.load(sid, learner)
+
+    def _generate(self, messages: list[dict]) -> dict:
+        if self._generate_fn is not None:
+            return self._generate_fn(messages)
+        return call_openai_compatible(self.llm_url, self.llm_model, messages)
+
+    def _history_for_prompt(self, session: dict) -> list[dict]:
+        history = session.get("history") or []
+        # Exclude the just-committed turn so prompt history reflects prior turns only
+        prior = history[:-1] if history else []
+        msgs: list[dict] = []
+        for turn in prior[-6:]:
+            if turn.get("user"):
+                msgs.append({"role": "user", "content": turn["user"]})
+            if turn.get("patient"):
+                msgs.append({"role": "assistant", "content": turn["patient"]})
+        return msgs
+
+    def action(self, sid, learner, revision, request_id, kind, message="", sp=None):
+        result = self.store.action(sid, learner, revision, request_id, kind, message, sp)
+        if not self.llm_url and self._generate_fn is None:
+            return result
+        if kind != "message" or result.get("review_required") or not result.get("response"):
+            return result
+
+        plan = plan_from_store_result(result)
+        if not plan.get("call_model") or plan.get("routing") not in CONVERSATION_ROUTINGS:
+            result["rewrite_meta"] = {
+                "mode": "rules_locked",
+                "routing": plan.get("routing"),
+                "fallback": None,
+                "retries": 0,
+            }
+            return result
+
+        base_messages = rewrite_messages(plan, message.strip(), self._history_for_prompt(result["session"]))
+        gen = self._generate(base_messages)
+        retries = 0
+        if gen.get("error"):
+            displayed = plan["rule_response"]
+            meta = {"fallback": "inference_error", "error": gen["error"]}
+        else:
+            displayed, meta = apply_model_text(plan, gen.get("response"))
+            if meta.get("fallback") and self.max_retries > 0:
+                retries = 1
+                retry_msgs = build_retry_messages(base_messages, gen.get("response"), meta["fallback"])
+                retry_gen = self._generate(retry_msgs)
+                gen = retry_gen
+                if retry_gen.get("error"):
+                    displayed = plan["rule_response"]
+                    meta = {"fallback": "inference_error", "error": retry_gen["error"]}
+                else:
+                    displayed, meta = apply_model_text(plan, retry_gen.get("response"))
+
+        # Update displayed response and last history item text (simulator state/debrief routing stays untouched)
+        if displayed and displayed != result["response"]:
+            result["response"] = displayed
+            history = result["session"].get("history") or []
+            if history:
+                history[-1]["patient"] = displayed
+                history[-1]["rule_response"] = plan["rule_response"]
+
+        result["rewrite_meta"] = {
+            "mode": "llm_rewrite" if not meta.get("fallback") else "fallback_to_rules",
+            "model": self.llm_model,
+            "routing": plan.get("routing"),
+            "fallback": meta.get("fallback"),
+            "retries": retries,
+            "latency_s": round(gen.get("latency_s") or 0.0, 3),
+        }
+        return result

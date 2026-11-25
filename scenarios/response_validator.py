@@ -77,7 +77,7 @@ def _plan_issues(normalized, plan):
     if routing == "profile_unknown" or "belum bisa" in facts_norm:
         if not any(
             token in normalized
-            for token in ("belum bisa", "tidak tahu", "tidak yakin", "belum pasti", "pastikan", "belum kenal")
+            for token in ("belum bisa", "tidak tahu", "belum tahu", "tidak yakin", "belum pasti", "pastikan", "belum kenal")
         ):
             issues.append("missing_fact")
     if routing == "clarification" or "sederhana" in facts_norm:

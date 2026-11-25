@@ -81,6 +81,20 @@ class RecordedQwen3RegressionTests(unittest.TestCase):
         self.assertEqual(sent, case["rule_response"])
         self.assertEqual(meta["fallback"], "missing_fact")
 
+    def test_belum_tahu_is_accepted_as_valid_uncertainty_phrase(self):
+        plan = {
+            "call_model": True,
+            "routing": "profile",
+            "rule_response": "Kadang saya mendengar suara seperti ada yang memanggil nama saya. Saya belum bisa memastikan siapa yang punya suara itu.",
+            "facts": ["Kadang saya mendengar suara seperti ada yang memanggil nama saya. Saya belum bisa memastikan siapa yang punya suara itu."],
+            "unknown": ["Identitas pemilik suara"],
+            "tone": "lisan, satu atau dua kalimat",
+        }
+        text = "Mas, saya sering mendengar suara seperti ada yang memanggil nama saya, tapi belum tahu siapa yang punya suara itu."
+        sent, meta = apply_model_text(plan, text)
+        self.assertIsNone(meta["fallback"])
+        self.assertEqual(sent, text)
+
 
 class RewritePromptPlanTests(unittest.TestCase):
     def test_prompt_lists_unknown_facts_and_patient_state(self):

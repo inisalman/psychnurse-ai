@@ -1,11 +1,17 @@
-"""Run: python3 app_demo.py; local demonstration without model dependencies."""
+"""Run: python3 app_demo.py; local demonstration without model dependencies.
 
+Optional experimental live LLM rewrite (OpenAI-compatible / llama-server):
+  python3 app_demo.py --llm-url http://127.0.0.1:8081 --llm-model qwen3-4b-q4
+"""
+
+import argparse
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
 from scenarios.demo_runtime import DemoStore, ROOT
+from scenarios.live_rewrite import LiveRewriteAdapter
 
 
 def make_handler(store):
@@ -51,10 +57,35 @@ def make_handler(store):
     return Handler
 
 
+def build_parser():
+    parser = argparse.ArgumentParser(description="PsychNurse AI local demo server")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--llm-url",
+        default=None,
+        help="Opsional: URL server OpenAI-compatible (mis. http://127.0.0.1:8081) untuk mode rewrite eksperimental.",
+    )
+    parser.add_argument("--llm-model", default="qwen3-4b-q4")
+    parser.add_argument("--llm-max-retries", type=int, default=1, choices=[0, 1])
+    return parser
+
+
 if __name__ == "__main__":
-    store = DemoStore(ROOT / "data/local_demo/sessions.sqlite3")
-    server = ThreadingHTTPServer(("127.0.0.1", 8765), make_handler(store))
-    print("PsychNurse demo: http://127.0.0.1:8765", flush=True)
+    args = build_parser().parse_args()
+    base_store = DemoStore(ROOT / "data/local_demo/sessions.sqlite3")
+    store = (
+        LiveRewriteAdapter(
+            base_store,
+            llm_url=args.llm_url,
+            llm_model=args.llm_model,
+            max_retries=args.llm_max_retries,
+        )
+        if args.llm_url
+        else base_store
+    )
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(store))
+    mode = f"EXPERIMENTAL LLM REWRITE ({args.llm_model} @ {args.llm_url})" if args.llm_url else "DETERMINISTIC RULES BASELINE"
+    print(f"PsychNurse demo: http://127.0.0.1:{args.port} [{mode}]", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

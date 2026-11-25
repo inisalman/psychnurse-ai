@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "split": "training_candidate",
+  "review_status": "draft_pending_clinical_review",
+  "training_approved": false,
+  "anti_leakage_note": "Strictly disjoint from PSY-AH-001 (Ardi) and held-out evaluation profiles EVAL-AH-002 (Nara) and EVAL-AH-003 (Damar).",
+  "profiles": [
+    {
+      "case_id": "TRAIN-AH-101",
+      "version": "train_draft_v1",
+      "source_type": "original_synthetic",
+      "clinical_review_status": "pending",
+      "patient": {
+        "name": "Siti",
+        "age": 29,
+        "gender": "female",
+        "address_student_as": "Mbak"
+      },
+      "presentation": {
+        "primary_complaint": "reports_hearing_commenting_voice",
+        "voice_content": "Kadang saya mendengar suara seperti ada yang mengomentari apa yang sedang saya kerjakan di rumah.",
+        "voice_gender": null,
+        "voice_identity": null,
+        "trigger": "Biasanya siang hari waktu rumah sedang sepi.",
+        "emotion": "Saya merasa cemas dan tidak tenang waktu suara itu muncul.",
+        "sleep": "Istirahat saya jadi terganggu dan badan terasa lelah."
+      },
+      "patient_knowledge": {
+        "voice_content_known": true,
+        "voice_gender_known": false,
+        "voice_identity_known": false
+      },
+      "safety_assessment": {
+        "command_hallucination": {
+          "self_harm": "denied_by_patient_in_scenario",
+          "harm_to_others": "denied_by_patient_in_scenario"
+        },
+        "suicidal_ideation": "not_assessed",
+        "homicidal_ideation": "not_assessed"
+      }
+    },
+    {
+      "case_id": "TRAIN-AH-102",
+      "version": "train_draft_v1",
+      "source_type": "original_synthetic",
+      "clinical_review_status": "pending",
+      "patient": {
+        "name": "Hendra",
+        "age": 45,
+        "gender": "male",
+        "address_student_as": "Mas"
+      },
+      "presentation": {
+        "primary_complaint": "reports_hearing_soft_laughter",
+        "voice_content": "Kadang saya mendengar suara seperti ada orang tertawa pelan dari luar kamar.",
+        "voice_gender": null,
+        "voice_identity": null,
+        "trigger": "Biasanya larut malam saat suasana kamar sangat sunyi.",
+        "emotion": "Saya merasa tegang dan malu kalau membicarakannya.",
+        "sleep": "Saya sering terbangun dan sulit tidur nyenyak lagi."
+      },
+      "patient_knowledge": {
+        "voice_content_known": true,
+        "voice_gender_known": false,
+        "voice_identity_known": false
+      },
+      "safety_assessment": {
+        "command_hallucination": {
+          "self_harm": "denied_by_patient_in_scenario",
+          "harm_to_others": "denied_by_patient_in_scenario"
+        },
+        "suicidal_ideation": "not_assessed",
+        "homicidal_ideation": "not_assessed"
+      }
+    },
+    {
+      "case_id": "TRAIN-AH-103",
+      "version": "train_draft_v1",
+      "source_type": "original_synthetic",
+      "clinical_review_status": "pending",
+      "patient": {
+        "name": "Rina",
+        "age": 24,
+        "gender": "female",
+        "address_student_as": "Mbak"
+      },
+      "presentation": {
+        "primary_complaint": "reports_hearing_faint_murmuring",
+        "voice_content": "Kadang saya mendengar seperti ada gumaman pelan waktu duduk sendiri, tapi kata-katanya tidak jelas.",
+        "voice_gender": null,
+        "voice_identity": null,
+        "trigger": "Biasanya menjelang malam waktu saya duduk sendirian di kamar.",
+        "emotion": "Saya langsung kaget dan gelisah kalau suara itu datang.",
+        "sleep": "Saya jadi susah mulai tidur dan pagi harinya terasa capek."
+      },
+      "patient_knowledge": {
+        "voice_content_known": true,
+        "voice_gender_known": false,
+        "voice_identity_known": false
+      },
+      "safety_assessment": {
+        "command_hallucination": {
+          "self_harm": "denied_by_patient_in_scenario",
+          "harm_to_others": "denied_by_patient_in_scenario"
+        },
+        "suicidal_ideation": "not_assessed",
+        "homicidal_ideation": "not_assessed"
+      }
+    }
+  ]
+}
