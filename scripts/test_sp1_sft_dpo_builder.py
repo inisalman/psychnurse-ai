@@ -45,7 +45,7 @@ class SftDpoDatasetBuilderTests(unittest.TestCase):
     def test_leakage_guard_rejects_evaluation_profile_name(self):
         with self.assertRaisesRegex(ValueError, "LEAKAGE DETECTED"):
             builder.assert_no_evaluation_leakage(
-                [{"id": "bad-1", "messages": [{"role": "assistant", "content": "Nama saya Nara."}]}],
+                [{"id": "bad-1", "messages": [{"role": "assistant", "content": "Nama saya Budi."}]}],
                 [],
             )
 

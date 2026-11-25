@@ -71,9 +71,19 @@ def _plan_issues(normalized, plan):
     if extra:
         issues.append("extra_claim")
 
-    if routing == "profile" and "memanggil" in facts_norm:
-        if not any(token in normalized for token in ("memanggil", "manggil", "nama saya")):
-            issues.append("missing_fact")
+    if routing == "profile":
+        fact_token_groups = (
+            ("memanggil", ("memanggil", "manggil", "nama saya")),
+            ("berbisik", ("berbisik", "bisik")),
+            ("mengetuk", ("mengetuk", "ketuk")),
+            ("mengomentari", ("mengomentari", "komentar")),
+            ("tertawa", ("tertawa", "ketawa", "tawa")),
+            ("gumaman", ("gumaman", "gumam")),
+        )
+        for anchor, required_any in fact_token_groups:
+            if anchor in facts_norm and not any(token in normalized for token in required_any):
+                issues.append("missing_fact")
+                break
     if routing == "profile_unknown" or "belum bisa" in facts_norm:
         if not any(
             token in normalized

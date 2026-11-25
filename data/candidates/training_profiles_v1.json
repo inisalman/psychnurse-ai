@@ -3,7 +3,7 @@
   "split": "training_candidate",
   "review_status": "draft_pending_clinical_review",
   "training_approved": false,
-  "anti_leakage_note": "Strictly disjoint from PSY-AH-001 (Ardi) and held-out evaluation profiles EVAL-AH-002 (Nara) and EVAL-AH-003 (Damar).",
+  "anti_leakage_note": "Strictly disjoint from PSY-AH-001 (Ardi) and held-out evaluation profiles EVAL-AH-002 (Budi) and EVAL-AH-003 (Damar).",
   "profiles": [
     {
       "case_id": "TRAIN-AH-101",

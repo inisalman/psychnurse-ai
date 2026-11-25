@@ -6,7 +6,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from scenarios.demo_runtime import DemoStore
+from scenarios.demo_runtime import DemoStore, get_profile
 from scenarios.response_validator import fallback_reason, validate_patient_response
 from scenarios.sp1_model_audit import PRACTICE_LINE, ROLE_BANNED, _hits
 from scenarios.sp1_spec import load_sp1_spec
@@ -260,13 +260,28 @@ def _facts_for(routing, rule_response):
     return ["Tidak ada fakta tambahan."]
 
 
+def _patient_identity_line(profile=None):
+    if not profile:
+        return "Kamu Ardi, pasien laki-laki."
+    patient = profile.get("patient") or {}
+    name = patient.get("name") or "Ardi"
+    gender = (patient.get("gender") or "").casefold()
+    if gender == "male":
+        return f"Kamu {name}, pasien laki-laki."
+    if gender == "female":
+        return f"Kamu {name}, pasien perempuan."
+    return f"Kamu {name}, seorang pasien."
+
+
 def plan_from_store_result(result):
     session = result.get("session") or {}
     state = session.get("state") or {}
+    profile_id = session.get("profile_id") or "PSY-AH-001"
     if result.get("review_required"):
         return {
             "call_model": False,
             "reason": "scenario_review",
+            "profile_id": profile_id,
             "routing": result.get("routing") or result.get("notice"),
             "rule_response": None,
             "intent": None,
@@ -279,6 +294,7 @@ def plan_from_store_result(result):
         return {
             "call_model": False,
             "reason": "session_closed",
+            "profile_id": profile_id,
             "routing": result.get("routing"),
             "rule_response": None,
             "intent": None,
@@ -292,9 +308,10 @@ def plan_from_store_result(result):
     return {
         "call_model": True,
         "reason": None,
+        "profile_id": profile_id,
         "routing": routing,
         "rule_response": rule_response,
-        "intent": INTENT_BY_ROUTING.get(routing, "Sampaikan isi yang diberi sebagai Ardi."),
+        "intent": INTENT_BY_ROUTING.get(routing, "Sampaikan isi yang diberi sebagai pasien."),
         "facts": _facts_for(routing, rule_response),
         "unknown": _unknown_for(routing, rule_response),
         "tone": _tone(state),
@@ -302,7 +319,7 @@ def plan_from_store_result(result):
     }
 
 
-def rewrite_messages(plan, student, history=None, examples=()):
+def rewrite_messages(plan, student, history=None, examples=(), *, profile=None):
     facts = plan.get("facts") or ["Tidak ada fakta tambahan."]
     fact_lines = "\n".join(f"- {item}" for item in facts)
     unknown = plan.get("unknown") or []
@@ -321,6 +338,9 @@ def rewrite_messages(plan, student, history=None, examples=()):
         unknown=unknown_lines,
         clarification_rule=clarification_rule,
     )
+    if profile is not None:
+        identity_line = _patient_identity_line(profile)
+        prompt = prompt.replace("Kamu Ardi, pasien laki-laki.", identity_line, 1)
     if examples:
         prompt = EXAMPLE_INTRO + "\n\n".join(text for _, text in examples) + "\n\n" + prompt
     messages = [{"role": "system", "content": prompt}]
@@ -420,16 +440,18 @@ def _empty_generation(error):
     }
 
 
-def play_rewrite_case(case, generate_fn, *, examples=(), allowed_routings=None, max_retries=0):
+def play_rewrite_case(case, generate_fn, *, examples=(), allowed_routings=None, max_retries=0, profile_id=None):
     """Replay the rule simulator, then ask the model to write the spoken line.
 
     Prompt history is the rule transcript so wording is the only intended
     difference from the baseline. Prefix turns for `dev_voice_guarded` set
     state but are not scored, matching `run_rules_case`.
     """
+    active_profile_id = profile_id or case.get("profile_id") or "PSY-AH-001"
+    active_profile = get_profile(active_profile_id)
     with tempfile.TemporaryDirectory() as tmp:
         store = DemoStore(Path(tmp) / "rewrite.db")
-        session = store.create("audit-rewrite", sp="SP1", profile_id="PSY-AH-001")
+        session = store.create("audit-rewrite", sp="SP1", profile_id=active_profile_id)
         script, keep_last = student_script(case)
         rule_history = []
         rows = []
@@ -462,7 +484,8 @@ def play_rewrite_case(case, generate_fn, *, examples=(), allowed_routings=None, 
                 first_attempt_response = None
                 first_attempt_fallback = None
                 if plan["call_model"]:
-                    base_messages = rewrite_messages(plan, student, rule_history, examples)
+                    prompt_profile = None if active_profile_id == "PSY-AH-001" else active_profile
+                    base_messages = rewrite_messages(plan, student, rule_history, examples, profile=prompt_profile)
                     try:
                         generated = generate_fn(base_messages)
                     except Exception as exc:

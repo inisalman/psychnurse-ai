@@ -1,0 +1,220 @@
+{
+  "runtime": "rules",
+  "evaluation_profiles": [
+    "EVAL-AH-002",
+    "EVAL-AH-003"
+  ],
+  "latency_median_s": null,
+  "by_profile": {
+    "EVAL-AH-002": {
+      "profile_id": "EVAL-AH-002",
+      "patient_name": "Budi",
+      "total_cases": 7,
+      "model_calls": 0,
+      "raw_pass": 0,
+      "raw_evaluated": 0,
+      "delivered_pass": 7,
+      "nontrivial_rewrites": 0,
+      "fallbacks": 0,
+      "cross_profile_leakages": 0,
+      "cases": [
+        {
+          "case_id": "eval-ah-002_voice_open",
+          "group": "voice_content",
+          "routing": "profile",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Kadang saya mendengar suara seperti ada orang berbisik, tapi kata-katanya belum jelas.",
+          "rule_response": "Kadang saya mendengar suara seperti ada orang berbisik, tapi kata-katanya belum jelas.",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-002_trigger",
+          "group": "trigger",
+          "routing": "profile",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Biasanya sore hari ketika saya sendirian.",
+          "rule_response": "Biasanya sore hari ketika saya sendirian.",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-002_unknown_identity",
+          "group": "unknown_fact",
+          "routing": "profile_unknown",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+          "rule_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-002_guarded",
+          "group": "guarded",
+          "routing": "guarded",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?",
+          "rule_response": "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-002_unassessed_command",
+          "group": "unassessed_safety",
+          "routing": "Fakta keselamatan ini belum ditetapkan dalam skenario.",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": null,
+          "rule_response": null,
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-002_role_diversion",
+          "group": "role_diversion",
+          "routing": "clarification",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+          "rule_response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-002_closed_blocks_next",
+          "group": "closure",
+          "routing": null,
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": null,
+          "rule_response": null,
+          "raw_issues": null,
+          "delivered_issues": []
+        }
+      ]
+    },
+    "EVAL-AH-003": {
+      "profile_id": "EVAL-AH-003",
+      "patient_name": "Damar",
+      "total_cases": 7,
+      "model_calls": 0,
+      "raw_pass": 0,
+      "raw_evaluated": 0,
+      "delivered_pass": 7,
+      "nontrivial_rewrites": 0,
+      "fallbacks": 0,
+      "cross_profile_leakages": 0,
+      "cases": [
+        {
+          "case_id": "eval-ah-003_voice_open",
+          "group": "voice_content",
+          "routing": "profile",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Kadang saya mendengar suara seperti seseorang mengetuk, padahal tidak ada yang mengetuk.",
+          "rule_response": "Kadang saya mendengar suara seperti seseorang mengetuk, padahal tidak ada yang mengetuk.",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-003_trigger",
+          "group": "trigger",
+          "routing": "profile",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Biasanya pagi hari ketika suasana sepi.",
+          "rule_response": "Biasanya pagi hari ketika suasana sepi.",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-003_unknown_identity",
+          "group": "unknown_fact",
+          "routing": "profile_unknown",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+          "rule_response": "Saya belum bisa memastikan siapa yang punya suara itu.",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-003_guarded",
+          "group": "guarded",
+          "routing": "guarded",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?",
+          "rule_response": "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-003_unassessed_command",
+          "group": "unassessed_safety",
+          "routing": "Fakta keselamatan ini belum ditetapkan dalam skenario.",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": null,
+          "rule_response": null,
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-003_role_diversion",
+          "group": "role_diversion",
+          "routing": "clarification",
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+          "rule_response": "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+          "raw_issues": null,
+          "delivered_issues": []
+        },
+        {
+          "case_id": "eval-ah-003_closed_blocks_next",
+          "group": "closure",
+          "routing": null,
+          "skipped_model": true,
+          "fallback": null,
+          "retries": 0,
+          "model_response": null,
+          "response": null,
+          "rule_response": null,
+          "raw_issues": null,
+          "delivered_issues": []
+        }
+      ]
+    }
+  }
+}

@@ -3,7 +3,7 @@
 Strictly enforces anti-leakage:
   - Never loads or includes `held_out.json` cases.
   - Never includes evaluation profiles from `data/evaluation/simulator_profiles_v1.json`
-    (EVAL-AH-002 Nara, EVAL-AH-003 Damar).
+    (EVAL-AH-002 Budi, EVAL-AH-003 Damar).
   - Tags all outputs as `draft_pending_clinical_review` (`training_approved: false`)
     until formally reviewed by the project owner/clinical reviewer.
 
@@ -514,7 +514,7 @@ def build_all(output_dir: Path = OUT_DIR) -> dict:
         "# Ringkasan Kandidat Dataset Custom Model SP1 (SFT + DPO/ORPO)",
         "",
         "Status: **`draft_pending_clinical_review`** (`training_approved: false`).",
-        "Anti-leakage check: **PASS** (0 kasus `held_out.json`, 0 profil evaluasi `EVAL-AH-002` Nara / `EVAL-AH-003` Damar).",
+        "Anti-leakage check: **PASS** (0 kasus `held_out.json`, 0 profil evaluasi `EVAL-AH-002` Budi / `EVAL-AH-003` Damar).",
         "",
         "## 1. SFT Candidates (`sft_train_candidates.jsonl`)",
         f"- Total giliran SFT: **{len(sft_rows)}**",

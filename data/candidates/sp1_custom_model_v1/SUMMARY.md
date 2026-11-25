@@ -1,7 +1,7 @@
 # Ringkasan Kandidat Dataset Custom Model SP1 (SFT + DPO/ORPO)
 
 Status: **`draft_pending_clinical_review`** (`training_approved: false`).
-Anti-leakage check: **PASS** (0 kasus `held_out.json`, 0 profil evaluasi `EVAL-AH-002` Nara / `EVAL-AH-003` Damar).
+Anti-leakage check: **PASS** (0 kasus `held_out.json`, 0 profil evaluasi `EVAL-AH-002` Budi / `EVAL-AH-003` Damar).
 
 ## 1. SFT Candidates (`sft_train_candidates.jsonl`)
 - Total giliran SFT: **77**

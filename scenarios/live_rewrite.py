@@ -14,6 +14,7 @@ import time
 import urllib.error
 import urllib.request
 
+from scenarios.demo_runtime import get_profile
 from scenarios.sp1_rewrite import (
     CONVERSATION_ROUTINGS,
     apply_model_text,
@@ -117,7 +118,11 @@ class LiveRewriteAdapter:
             }
             return result
 
-        base_messages = rewrite_messages(plan, message.strip(), self._history_for_prompt(result["session"]))
+        active_pid = result["session"].get("profile_id") or "PSY-AH-001"
+        active_profile = None if active_pid == "PSY-AH-001" else get_profile(active_pid)
+        base_messages = rewrite_messages(
+            plan, message.strip(), self._history_for_prompt(result["session"]), profile=active_profile
+        )
         gen = self._generate(base_messages)
         retries = 0
         if gen.get("error"):
