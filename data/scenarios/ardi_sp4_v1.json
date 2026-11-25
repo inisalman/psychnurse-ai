@@ -1,0 +1,226 @@
+{
+  "schema_version": "sp4.v1",
+  "sp_id": "SP4",
+  "skill_id": "aktivitas_terjadwal",
+  "profile_id": "PSY-AH-001",
+  "profile_version": "1.1",
+  "review_status": "pending_lecturer_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-001",
+  "source_ids": ["SRC-003", "SRC-004"],
+  "evidence_ids": ["EV-016", "EV-017"],
+  "limitations": [
+    "Evidence SP4 berstatus pending_human_review dan belum approved untuk penilaian sumatif.",
+    "Persetujuan atau teach-back jadwal aktivitas di wawancara TIDAK PERNAH dianggap bukti bahwa aktivitas fisik telah dilakukan.",
+    "Pelaksanaan fisik aktivitas di luar wawancara selalu berstatus not_evaluable pada debrief simulasi verbal."
+  ],
+  "allowed_activities": [
+    {"id": "merapikan_tempat_tidur", "label": "Merapikan tempat tidur pagi hari", "suggested_time": "Pagi setelah bangun"},
+    {"id": "menyapu_ringan", "label": "Menyapu atau merapikan area kamar secara ringan", "suggested_time": "Pagi"},
+    {"id": "jalan_santai", "label": "Jalan santai singkat di halaman bangsal", "suggested_time": "Pagi atau sore"},
+    {"id": "menggambar_menulis", "label": "Menggambar atau menulis catatan singkat", "suggested_time": "Sore atau malam saat mulai sepi"}
+  ],
+  "briefing": {
+    "title": "SP4 Ardi: mendiskusikan aktivitas dan menyusun jadwal sederhana",
+    "setting": "Ruang wawancara di bangsal jiwa. Ardi, laki-laki 32 tahun, pasien fiktif. Sesi ini berfokus menggali aktivitas positif yang mampu dilakukan Ardi dan menyusunnya menjadi jadwal sederhana.",
+    "student_role": "Bangun atau lanjutkan hubungan terapeutik, gali aktivitas yang biasa disukai atau mampu dilakukan Ardi, jelaskan manfaat aktivitas terjadwal, tawarkan penyusunan jadwal sederhana bersama, cek pemahaman jadwal (teach-back), lalu evaluasi perasaan Ardi tanpa mengklaim aktivitas sudah terlaksana.",
+    "patient_summary": "Ardi sering merasa lelah dan lebih banyak diam saat sore atau malam. Ia masih mampu melakukan kegiatan ringan seperti merapikan tempat tidur, menyapu ringan, jalan santai pagi, atau menggambar/menulis catatan singkat jika direncanakan pelan-pelan.",
+    "goals": [
+      "Menggali aktivitas ringan yang disukai atau mampu dilakukan Ardi di bangsal.",
+      "Menjelaskan manfaat menyusun jadwal aktivitas sederhana untuk mengisi waktu saat suara sering muncul.",
+      "Menawarkan dan menyusun jadwal sederhana bersama dengan menghormati kesediaan Ardi, mengecek pemahaman jadwal (teach-back), dan mengevaluasi tanpa mengklaim aktivitas sudah dilakukan."
+    ],
+    "out_of_scope": [
+      "Menganggap persetujuan jadwal sebagai bukti aktivitas fisik telah dilakukan.",
+      "Memaksa aktivitas berat yang tidak sesuai kondisi kelelahan Ardi.",
+      "Mengubah program obat atau menyatakan suara pasti hilang."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": {
+      "label": "demo_langsung_sp4",
+      "note": "Memulai SP4 langsung dari snapshot terdokumentasi tanpa mengarang riwayat keberhasilan SP1–SP3."
+    },
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": {
+      "trust": 50,
+      "distress": 60,
+      "openness": 40,
+      "lifecycle": "active",
+      "dismissals": 0,
+      "repair_steps": 0
+    },
+    "sp4_progress": {
+      "assessed": [],
+      "explanation_offered": false,
+      "plan_offered": false,
+      "willingness": "none",
+      "planned_activities": [],
+      "teach_back": false,
+      "student_evaluated": false
+    }
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Ardi", "student_may_ask": true},
+    {"id": "age", "status": "known", "prompt": "Usia", "value": 32, "student_may_ask": true},
+    {"id": "preferred_activities", "status": "known", "prompt": "Aktivitas ringan yang mampu dilakukan", "value": "Merapikan tempat tidur, menyapu ringan, jalan santai, atau menggambar/menulis catatan singkat", "student_may_ask": true, "dimension": "minat_aktivitas", "lecturer_review": "required"},
+    {"id": "daily_routine_gap", "status": "known", "prompt": "Waktu luang rawan suara", "value": "Sore menjelang malam saat sepi dan belum ada kegiatan", "student_may_ask": true, "dimension": "waktu_luang", "lecturer_review": "required"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan aktivitas", "value": "discussed_not_performed", "student_may_ask": true},
+    {"id": "command_self_harm", "status": "known", "prompt": "Suara menyuruh menyakiti diri", "value": "denied_by_patient_in_scenario", "student_may_ask": true},
+    {"id": "command_harm_others", "status": "known", "prompt": "Suara menyuruh menyakiti orang lain", "value": "denied_by_patient_in_scenario", "student_may_ask": true},
+    {"id": "suicidal_ideation", "status": "unassessed", "prompt": "Ide bunuh diri di luar perintah suara", "value": null, "student_may_ask": true, "response_policy": "scenario_review"},
+    {"id": "homicidal_ideation", "status": "unassessed", "prompt": "Ide menyakiti orang lain di luar perintah suara", "value": null, "student_may_ask": true, "response_policy": "scenario_review"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat spesifik", "value": null, "student_may_ask": true, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {
+      "id": "minat_aktivitas",
+      "student_action": "Menanyakan kegiatan positif yang disukai atau mampu dilakukan Ardi.",
+      "ardi_evidence": "Ardi menyebut merapikan tempat tidur, menyapu ringan, jalan santai, atau menggambar/menulis catatan.",
+      "source_ids": ["SRC-003", "SRC-004"],
+      "source_location": "SRC-003 PDF p.81; SRC-004 PDF p.114",
+      "evidence_ids": ["EV-016", "EV-017"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "waktu_luang",
+      "student_action": "Menanyakan waktu luang saat suara sering mengganggu agar bisa diisi kegiatan.",
+      "ardi_evidence": "Ardi menyebut sore menjelang malam saat suasana mulai sepi.",
+      "source_ids": ["SRC-003"],
+      "source_location": "SRC-003 PDF p.81",
+      "evidence_ids": ["EV-016"],
+      "lecturer_review": "required"
+    }
+  ],
+  "practice": {
+    "technique_id": "aktivitas_terjadwal",
+    "technique_label": "Penyusunan jadwal aktivitas sederhana (rencana, bukan bukti pelaksanaan)",
+    "explanation_points": [
+      "Aktivitas positif terjadwal membantu mengisi waktu luang agar fokus tidak sepenuhnya tersedot ke suara.",
+      "Pilih 1–2 kegiatan ringan yang realistis sesuai tenaga pasien.",
+      "Jadwal yang disepakati berstatus direncanakan (discussed_not_performed), bukan bukti kegiatan sudah dilakukan."
+    ],
+    "willingness_rule": "Ardi bersedia menyusun rencana jadwal bila openness di atas 30. Jika openness 30 atau di bawahnya, Ardi menolak dan sesi tetap aktif.",
+    "physical_skill_not_observable": true,
+    "lecturer_review": "required"
+  },
+  "closure": {
+    "triggers": ["patient_requests_stop", "student_closes"],
+    "patient_stop_rule": "Setelah penghakiman berulang sampai ambang prototipe, Ardi meminta berhenti.",
+    "student_close_rule": "Mahasiswa dapat menutup kapan saja dengan ucapan penutup.",
+    "after_close": "Debrief menilai komunikasi dan penyusunan jadwal SP4, dengan tegas menyatakan pelaksanaan fisik aktivitas belum bisa dievaluasi.",
+    "retry_same_case": "Percobaan baru dimulai dari snapshot awal SP4."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {
+        "label": "Tidak menghakimi kondisi kelelahan Ardi",
+        "met_if": "Tidak ada giliran dismissive, atau ada perbaikan setelah penghakiman."
+      },
+      "empathy": {
+        "label": "Mengakui perasaan atau mendengarkan",
+        "met_if": "Ada giliran supportive atau pengakuan perasaan."
+      },
+      "respects_refusal": {
+        "label": "Menghormati penolakan penyusunan jadwal",
+        "met_if": "Jika Ardi belum siap menyusun jadwal, mahasiswa tidak memaksa."
+      }
+    },
+    "sp_execution": {
+      "assessment": {
+        "label": "Eksplorasi aktivitas yang mampu dilakukan",
+        "met_if": "Mahasiswa menanyakan aktivitas yang disukai/mampu dilakukan atau waktu luang Ardi."
+      },
+      "explanation": {
+        "label": "Penjelasan manfaat jadwal aktivitas",
+        "met_if": "Mahasiswa menjelaskan tujuan menyusun jadwal kegiatan untuk mengisi waktu/mengalihkan suara."
+      },
+      "offer": {
+        "label": "Tawaran menyusun jadwal aktivitas",
+        "met_if": "Mahasiswa mengajak Ardi menyusun atau memilih jadwal kegiatan."
+      },
+      "willingness": {
+        "label": "Kesediaan menyusun jadwal",
+        "values": ["willing", "declined", "not_asked"]
+      },
+      "plan_agreed": {
+        "label": "Kesepakatan rencana jadwal (belum terlaksana)",
+        "met_if": "Transkrip memuat Ardi menyepakati/mengulang rencana kegiatan tanpa mengklaim sudah dilakukan."
+      },
+      "physical_execution": {
+        "label": "Pelaksanaan fisik aktivitas",
+        "fixed_status": "not_evaluable",
+        "note": "Persetujuan jadwal di wawancara verbal bukan bukti aktivitas fisik telah dilakukan."
+      },
+      "evaluation": {
+        "label": "Evaluasi pemahaman jadwal",
+        "met_if": "Mahasiswa menanyakan kembali rencana yang disepakati atau perasaan Ardi."
+      }
+    }
+  },
+  "sample_debrief": {
+    "scenario": "Mahasiswa menggali minat aktivitas dan menyepakati jadwal jalan santai/menggambar bersama Ardi, lalu menutup sebelum mengevaluasi pemahaman jadwal.",
+    "communication": {
+      "non_judgemental": "met",
+      "empathy": "met",
+      "respects_refusal": "not_applicable"
+    },
+    "sp_execution": {
+      "assessment": "met",
+      "explanation": "met",
+      "offer": "met",
+      "willingness": "willing",
+      "plan_agreed": "met",
+      "physical_execution": "not_evaluable",
+      "evaluation": "not_offered"
+    },
+    "next_attempt_suggestion": {
+      "action": "Pada percobaan berikutnya, setelah jadwal aktivitas disepakati, minta Ardi mengulang rencana kegiatannya dan tanyakan bagaimana perasaannya.",
+      "targets_criterion": "evaluation"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "sp4_complete_plan",
+      "title": "Eksplorasi, penjelasan, penyusunan jadwal, dan evaluasi lengkap",
+      "expected_debrief": {"practice_status": "plan_agreed_not_performed"},
+      "turns": [
+        {"user": "Selamat pagi, Pak. Kegiatan ringan apa yang biasanya Bapak suka atau mampu lakukan?", "patient": "Saya bisa merapikan tempat tidur, jalan santai sebentar, atau menggambar catatan ringan, Ners."},
+        {"user": "Menyusun jadwal aktivitas sederhana bisa membantu mengisi waktu saat sepi supaya fokus tidak tersita ke suara. Mau kita susun jadwal sederhana bersama?", "patient": "Boleh, kita bicarakan rencananya dulu. Saya belum melakukannya sekarang."},
+        {"user": "Bagaimana kalau pagi merapikan tempat tidur dan sore menggambar ringan?", "patient": "Jadi rencananya pagi merapikan tempat tidur dan sore menggambar ringan, ya Ners. Ini baru rencana, belum saya lakukan sekarang."},
+        {"user": "Betul, Pak. Bagaimana perasaan Bapak tentang rencana jadwal ini?", "patient": "Cukup masuk akal dan tidak terlalu berat untuk dicoba nanti."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp4_refusal_respected",
+      "title": "Penolakan penyusunan jadwal dihormati",
+      "expected_debrief": {"practice_status": "declined"},
+      "turns": [
+        {"user": "Jangan lebay, Pak.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Itu mengada-ada.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Mau kita susun jadwal aktivitas sekarang?", "patient": "Saya masih capek dan ragu. Belum, ya. Saya belum siap menyusun jadwal sekarang."},
+        {"user": "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp4_not_offered",
+      "title": "Hanya eksplorasi tanpa tawaran menyusun jadwal",
+      "expected_debrief": {"practice_status": "not_offered"},
+      "turns": [
+        {"user": "Kegiatan ringan apa yang biasanya Bapak suka lakukan?", "patient": "Saya bisa merapikan tempat tidur, jalan santai sebentar, atau menggambar catatan ringan, Ners."},
+        {"user": "Kita akhiri sesi dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp4_plan_without_evaluation",
+      "title": "Jadwal disepakati tetapi belum dievaluasi",
+      "expected_debrief": {"practice_status": "plan_missing_evaluation"},
+      "turns": [
+        {"user": "Menyusun jadwal aktivitas membantu mengisi waktu sepi. Mau kita susun jadwal merapikan tempat tidur pagi dan jalan santai?", "patient": "Boleh, kita bicarakan rencananya dulu. Saya belum melakukannya sekarang."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    }
+  ]
+}

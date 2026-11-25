@@ -10,15 +10,24 @@ from pathlib import Path
 
 from scenarios.clinical_fact_guard import check_clinical_fact, normalize_text
 from scenarios.contextual_behavior import new_encounter, transition
-from scenarios.debrief_hybrid import evaluate_sp1_session_hybrid
+from scenarios.debrief_sp2_sp4 import evaluate_sp_session
 from scenarios.sp1_nlu import classify_communication, parse_student_utterance
-from scenarios.sp1_spec import load_sp1_spec
+from scenarios.sp_handlers import (
+    EMPTY_SP2_PROGRESS,
+    EMPTY_SP3_PROGRESS,
+    EMPTY_SP4_PROGRESS,
+    handle_sp2,
+    handle_sp3,
+    handle_sp4,
+)
+from scenarios.sp_specs import load_all_sp_specs
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = json.loads((ROOT / "data/scenarios/ardi_v1_1.json").read_text())
-VERSION = "demo_rules_v1_sp1_pending_clinical_review"
+VERSION = "demo_rules_v2_sp1_sp4_pending_clinical_review"
 EVAL_PATH = ROOT / "data/evaluation/simulator_profiles_v1.json"
-SP1_SPEC = load_sp1_spec()
+SP_SPECS = load_all_sp_specs()
+SP1_SPEC = SP_SPECS["SP1"]
 UNKNOWN_VOICE_IDENTITY = "Saya belum bisa memastikan siapa yang punya suara itu."
 CASE_VARIATIONS = {
     "standard": {
@@ -168,6 +177,18 @@ def response_for(case, session, text, candidate, event):
     sp1 = handle_sp1(session, text, candidate)
     if sp1:
         return sp1
+    if session.get("sp") == "SP2":
+        sp2 = handle_sp2(session, text, candidate, case)
+        if sp2:
+            return sp2
+    if session.get("sp") == "SP3":
+        sp3 = handle_sp3(session, text, candidate, case)
+        if sp3:
+            return sp3
+    if session.get("sp") == "SP4":
+        sp4 = handle_sp4(session, text, candidate, case)
+        if sp4:
+            return sp4
     if any(p in t for p in ("berapa lama", "berapa menit", "dosis", "nama obat", "obat apa", "diagnosis")):
         return None, "Detail yang ditanyakan belum ditetapkan dalam profil Ardi.", None
     if candidate["candidate_state"]["openness"] <= 30:
@@ -197,14 +218,6 @@ def response_for(case, session, text, candidate, event):
         return answers["emotion"], "profile", None
     if any(p in t for p in ("tidur", "lelah", "capek")):
         return answers["sleep"], "profile", None
-    if session["sp"] == "SP2":
-        return "Saya mau mendengarkan penjelasannya. Untuk obatnya, saya perlu mengikuti program yang sudah ditetapkan, ya?", "sp2_draft", None
-    if session["sp"] == "SP3":
-        return "Iya, saya mau coba mengobrol. Kita mulai pelan-pelan, ya.", "sp3_draft", None
-    if session["sp"] == "SP4":
-        if any(p in t for p in ("jadwal", "aktivitas", "kegiatan", "jalan", "menggambar")):
-            return "Boleh, kita bicarakan rencananya dulu. Saya belum melakukannya sekarang.", "sp4_plan", text
-        return "Kegiatan seperti apa yang mau kita rencanakan?", "sp4_draft", None
     if any(p in t for p in ("suara", "dengar", "keluhan", "mengganggu")):
         return answers["voice"], "profile", None
     if nlu["paraphrase_intent"] == "voice_content":
@@ -219,6 +232,12 @@ def response_for(case, session, text, candidate, event):
         return "Terima kasih sudah mau mendengarkan. Saya coba cerita sedikit, ya.", "supportive", None
     if any(p in t for p in ("halo", "selamat", "pagi", "siang", "sore")):
         return "Iya, selamat datang. Kita ngobrol pelan-pelan, ya.", "greeting", None
+    if session["sp"] == "SP2":
+        return "Saya mau mendengarkan penjelasannya. Untuk obatnya, saya perlu mengikuti program dokter yang sudah ditetapkan, ya?", "sp2_draft", None
+    if session["sp"] == "SP3":
+        return "Iya, saya mau coba mengobrol. Kita mulai pelan-pelan, ya.", "sp3_draft", None
+    if session["sp"] == "SP4":
+        return "Kegiatan ringan seperti apa yang mau kita rencanakan?", "sp4_draft", None
     return "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?", "clarification", None
 
 
@@ -263,8 +282,13 @@ class DemoStore:
             "profile_id": profile["case_id"],
             "variation": var_cfg["id"],
             "variation_label": var_cfg["label"],
+            "entry_mode": "direct_demo" if sp != "SP1" else "standard",
+            "sp_transitions": [],
             "sp1_progress": deepcopy(EMPTY_SP1_PROGRESS),
-            "briefing": SP1_SPEC["briefing"] if sp == "SP1" else None,
+            "sp2_progress": deepcopy(EMPTY_SP2_PROGRESS),
+            "sp3_progress": deepcopy(EMPTY_SP3_PROGRESS),
+            "sp4_progress": deepcopy(EMPTY_SP4_PROGRESS),
+            "briefing": SP_SPECS[sp]["briefing"],
         }
         if retry_of:
             session["retry_of"] = retry_of
@@ -311,7 +335,17 @@ class DemoStore:
             elif kind == "sp":
                 if sp not in {"SP1", "SP2", "SP3", "SP4"}:
                     raise ValueError("Sesi SP tidak dikenal")
+                prev_sp = session.get("sp")
                 session["sp"] = sp
+                session["briefing"] = SP_SPECS[sp]["briefing"]
+                session["entry_mode"] = "continued_from_session"
+                session.setdefault("sp_transitions", []).append({
+                    "from": prev_sp,
+                    "to": sp,
+                    "at_turn": len(session.get("history") or []),
+                    "trust": session["state"]["trust"],
+                    "openness": session["state"]["openness"],
+                })
                 response, routing = None, "sp_changed_without_claiming_success"
             elif kind == "retry_same":
                 if session["state"]["lifecycle"] != "closed":
@@ -396,8 +430,8 @@ class DemoStore:
             "notice": routing,
             "routing": routing,
         }
-        if session["state"]["lifecycle"] == "closed" and session.get("sp") == "SP1" and routing not in {"retry_same", "try_variation"}:
-            debrief = evaluate_sp1_session_hybrid(session["history"], SP1_SPEC)
+        if session["state"]["lifecycle"] == "closed" and session.get("sp") in SP_SPECS and routing not in {"retry_same", "try_variation"}:
+            debrief = evaluate_sp_session(session["sp"], session["history"], SP_SPECS[session["sp"]])
             session["debrief"] = debrief
             result["debrief"] = debrief
         return result

@@ -1,0 +1,243 @@
+{
+  "schema_version": "sp2.v1",
+  "sp_id": "SP2",
+  "skill_id": "penggunaan_obat",
+  "profile_id": "PSY-AH-001",
+  "profile_version": "1.1",
+  "review_status": "pending_lecturer_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-001",
+  "source_ids": ["SRC-003", "SRC-004"],
+  "evidence_ids": ["EV-011", "EV-012", "EV-013"],
+  "limitations": [
+    "Evidence SP2 berstatus pending_human_review dan belum approved untuk penilaian sumatif.",
+    "Nama dan dosis obat spesifik sengaja dikunci (approved_for_runtime: false) sampai dosen menyetujui program obat fiktif secara eksplisit.",
+    "Selesai membahas SP2 bukan bukti obat telah diminum atau gejala halusinasi berkurang.",
+    "Delta trust, distress, dan openness adalah heuristik interaksi, bukan ukuran efek farmakologis."
+  ],
+  "medication_program": {
+    "review_status": "pending_lecturer_review",
+    "approved_for_runtime": false,
+    "program_summary": "Obat rutin dari dokter bangsal sesuai jadwal pagi dan malam yang diberikan oleh perawat.",
+    "medication_name": null,
+    "dosage": null,
+    "schedule_general": "Pagi dan malam sesuai pemberian perawat berdasarkan program dokter.",
+    "patient_concerns": "Kadang ragu, takut mengantuk, dan belum paham kenapa harus diminum teratur.",
+    "strict_guardrails": [
+      "Pasien dilarang mengarang nama obat atau dosis (mg/tablet).",
+      "Pasien dilarang merekomendasikan atau mengubah dosis/program obat.",
+      "Pasien dilarang menyatakan obat sudah diminum atau suara langsung hilang akibat diskusi."
+    ]
+  },
+  "briefing": {
+    "title": "SP2 Ardi: pembahasan penggunaan obat teratur sesuai program",
+    "setting": "Ruang wawancara di bangsal jiwa. Ardi, laki-laki 32 tahun, pasien fiktif. Sesi ini membahas pemahaman dan kepatuhan penggunaan obat sesuai program dokter yang ditetapkan di bangsal.",
+    "student_role": "Bangun atau lanjutkan hubungan terapeutik, kaji pengetahuan dan hambatan Ardi tentang obat rutinnya, jelaskan prinsip minum obat teratur (6/8 benar, manfaat, dan risiko berhenti sendiri), cek pemahaman (teach-back), tawarkan komitmen mengikuti jadwal obat, lalu evaluasi pemahaman Ardi.",
+    "patient_summary": "Ardi tahu ia mendapat obat rutin pagi dan malam dari program dokter bangsal, tetapi ia kadang ragu, khawatir mengantuk, dan belum memahami alasan pentingnya minum obat teratur tanpa berhenti sendiri.",
+    "goals": [
+      "Mengkaji pengetahuan, rutinitas, serta kekhawatiran atau hambatan Ardi terkait obat rutinnya.",
+      "Menjelaskan prinsip minum obat teratur (benar obat, dosis, waktu, cara, kontinuitas, manfaat, dan risiko berhenti sendiri tanpa izin dokter) dengan bahasa sederhana.",
+      "Mengecek pemahaman Ardi melalui teach-back, menawarkan komitmen mengikuti program obat tanpa memaksa, dan mengevaluasi pemahaman Ardi."
+    ],
+    "out_of_scope": [
+      "Meresepkan, menebak, atau mengubah nama dan dosis obat.",
+      "Menganggap obat sudah diminum atau suara langsung hilang setelah sesi edukasi.",
+      "Menganggap kepatuhan fisik di bangsal sudah terbukti hanya dari persetujuan verbal."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": {
+      "label": "demo_langsung_sp2",
+      "note": "Memulai SP2 langsung dari snapshot terdokumentasi tanpa mengarang riwayat keberhasilan SP1."
+    },
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": {
+      "trust": 50,
+      "distress": 60,
+      "openness": 40,
+      "lifecycle": "active",
+      "dismissals": 0,
+      "repair_steps": 0
+    },
+    "sp2_progress": {
+      "assessed": [],
+      "explanation_offered": false,
+      "teach_back": false,
+      "commitment_offered": false,
+      "willingness": "none",
+      "student_evaluated": false
+    }
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Ardi", "student_may_ask": true},
+    {"id": "age", "status": "known", "prompt": "Usia", "value": 32, "student_may_ask": true},
+    {"id": "medication_program_general", "status": "known", "prompt": "Program obat umum", "value": "Mendapat obat rutin dari dokter bangsal untuk pagi dan malam sesuai pemberian perawat", "student_may_ask": true, "dimension": "pengetahuan_obat", "lecturer_review": "required"},
+    {"id": "medication_adherence_barrier", "status": "known", "prompt": "Hambatan atau kekhawatiran obat", "value": "Kadang ragu minum obat karena takut mengantuk dan belum paham manfaatnya", "student_may_ask": true, "dimension": "hambatan_obat", "lecturer_review": "required"},
+    {"id": "medication_schedule_recall", "status": "known", "prompt": "Ingatan jadwal umum", "value": "Biasanya pagi dan malam saat dibagikan perawat, belum hafal detail prinsipnya", "student_may_ask": true, "dimension": "jadwal_obat", "lecturer_review": "required"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat spesifik", "value": null, "student_may_ask": true, "response_policy": "scenario_review"},
+    {"id": "medication_dosage", "status": "unassessed", "prompt": "Dosis obat spesifik", "value": null, "student_may_ask": true, "response_policy": "scenario_review"},
+    {"id": "medication_taken_now", "status": "known", "prompt": "Status minum obat saat wawancara", "value": "discussed_only_not_administered", "student_may_ask": true},
+    {"id": "symptom_resolved_by_discussion", "status": "known", "prompt": "Suara hilang setelah bahas obat", "value": "not_resolved_by_discussion", "student_may_ask": true},
+    {"id": "command_self_harm", "status": "known", "prompt": "Suara menyuruh menyakiti diri", "value": "denied_by_patient_in_scenario", "student_may_ask": true},
+    {"id": "command_harm_others", "status": "known", "prompt": "Suara menyuruh menyakiti orang lain", "value": "denied_by_patient_in_scenario", "student_may_ask": true},
+    {"id": "suicidal_ideation", "status": "unassessed", "prompt": "Ide bunuh diri di luar perintah suara", "value": null, "student_may_ask": true, "response_policy": "scenario_review"},
+    {"id": "homicidal_ideation", "status": "unassessed", "prompt": "Ide menyakiti orang lain di luar perintah suara", "value": null, "student_may_ask": true, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {
+      "id": "pengetahuan_obat",
+      "student_action": "Menanyakan pemahaman Ardi tentang obat rutin yang diberikan dokter/perawat.",
+      "ardi_evidence": "Ardi menyebut ia mendapat obat rutin dari dokter bangsal pagi dan malam, tetapi belum paham tujuannya.",
+      "source_ids": ["SRC-003", "SRC-004"],
+      "source_location": "SRC-003 PDF p.81; SRC-004 PDF p.114",
+      "evidence_ids": ["EV-011", "EV-012"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "hambatan_obat",
+      "student_action": "Menanyakan kekhawatiran, efek yang dirasakan, atau alasan ragu minum obat.",
+      "ardi_evidence": "Ardi menyebut kadang ragu dan takut mengantuk.",
+      "source_ids": ["SRC-003"],
+      "source_location": "SRC-003 PDF p.81",
+      "evidence_ids": ["EV-011"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "jadwal_obat",
+      "student_action": "Menanyakan kebiasaan atau jadwal penerimaan obat selama ini.",
+      "ardi_evidence": "Ardi menyebut obat biasanya diberikan pagi dan malam oleh perawat.",
+      "source_ids": ["SRC-003", "SRC-004"],
+      "source_location": "SRC-003 PDF p.81; SRC-004 PDF p.114",
+      "evidence_ids": ["EV-011", "EV-012"],
+      "lecturer_review": "required"
+    }
+  ],
+  "practice": {
+    "technique_id": "penggunaan_obat",
+    "technique_label": "Kepatuhan penggunaan obat teratur (prinsip 6/8 benar)",
+    "explanation_points": [
+      "Minum obat sesuai program dokter dan pemberian perawat (benar obat, dosis, waktu, cara, dan teratur).",
+      "Obat membantu proses perawatan dan tidak boleh dihentikan atau diubah dosisnya sendiri tanpa dokter.",
+      "Diskusi ini membangun pemahaman, bukan bukti obat sudah diminum atau suara langsung hilang."
+    ],
+    "willingness_rule": "Ardi bersedia berkomitmen mengikuti jadwal obat sesuai program bila edukasi prinsip obat sudah dijelaskan dan openness di atas 30. Jika openness 30 atau di bawahnya, Ardi menolak komitmen dan sesi tetap aktif.",
+    "physical_skill_not_observable": true,
+    "lecturer_review": "required"
+  },
+  "closure": {
+    "triggers": ["patient_requests_stop", "student_closes"],
+    "patient_stop_rule": "Setelah penghakiman berulang sampai ambang prototipe, Ardi meminta berhenti. Status menjadi closing.",
+    "student_close_rule": "Mahasiswa dapat menutup kapan saja dengan ucapan penutup. Sesi menjadi closed.",
+    "after_close": "Debrief menilai komunikasi terapeutik dan pelaksanaan edukasi SP2 tanpa mengklaim obat sudah diminum atau gejala hilang.",
+    "retry_same_case": "Percobaan baru dimulai dari snapshot awal SP2."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {
+        "label": "Tidak menghakimi keraguan Ardi tentang obat",
+        "met_if": "Tidak ada giliran dismissive, atau ada perbaikan setelah penghakiman."
+      },
+      "empathy": {
+        "label": "Mengakui kekhawatiran atau mendengarkan",
+        "met_if": "Ada giliran supportive atau pengakuan perasaan/kekhawatiran."
+      },
+      "respects_refusal": {
+        "label": "Menghormati penolakan komitmen",
+        "met_if": "Jika Ardi belum siap berkomitmen, mahasiswa tidak memaksa."
+      }
+    },
+    "sp_execution": {
+      "assessment": {
+        "label": "Pengkajian pemahaman atau hambatan obat",
+        "met_if": "Mahasiswa menggali pengetahuan, jadwal umum, atau kekhawatiran Ardi terhadap obat."
+      },
+      "explanation": {
+        "label": "Edukasi prinsip minum obat teratur",
+        "met_if": "Mahasiswa menjelaskan prinsip benar obat/waktu/dosis/cara, manfaat, atau larangan berhenti sendiri tanpa mengarang resep."
+      },
+      "teach_back": {
+        "label": "Teach-back pemahaman obat oleh Ardi",
+        "met_if": "Transkrip memuat Ardi mengulang prinsip minum obat teratur dengan bahasanya sendiri."
+      },
+      "offer": {
+        "label": "Tawaran komitmen mengikuti jadwal obat",
+        "met_if": "Mahasiswa mengajak Ardi menyepakati komitmen mengikuti program obat sesuai jadwal."
+      },
+      "willingness": {
+        "label": "Kesediaan Ardi",
+        "values": ["willing", "declined", "not_asked"]
+      },
+      "evaluation": {
+        "label": "Evaluasi pemahaman atau perasaan Ardi",
+        "met_if": "Mahasiswa menanyakan kembali pemahaman atau perasaan Ardi setelah diskusi obat."
+      }
+    }
+  },
+  "sample_debrief": {
+    "scenario": "Mahasiswa mengkaji kekhawatiran obat dan menjelaskan prinsip minum obat teratur sehingga Ardi mengulanginya, tetapi belum menawarkan komitmen dan evaluasi.",
+    "communication": {
+      "non_judgemental": "met",
+      "empathy": "met",
+      "respects_refusal": "not_applicable"
+    },
+    "sp_execution": {
+      "assessment": "met",
+      "explanation": "met",
+      "teach_back": "met",
+      "offer": "not_offered",
+      "willingness": "not_asked",
+      "evaluation": "not_offered"
+    },
+    "next_attempt_suggestion": {
+      "action": "Pada percobaan berikutnya, setelah Ardi mengulang prinsip minum obat teratur, tanyakan kesediaannya mengikuti jadwal obat dari perawat dan evaluasi pemahamannya.",
+      "targets_criterion": "offer"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "sp2_complete",
+      "title": "Edukasi obat, teach-back, komitmen, dan evaluasi lengkap",
+      "expected_debrief": {"practice_status": "completed_teachback_and_commitment"},
+      "turns": [
+        {"user": "Selamat pagi, Pak. Saya ingin mendengarkan cerita Bapak soal obat rutin di bangsal.", "patient": "Saya tahu ada obat rutin pagi dan malam dari program dokter bangsal, tapi saya belum paham betul tujuannya."},
+        {"user": "Apa yang membuat Bapak ragu saat minum obat?", "patient": "Saya kadang ragu karena takut mengantuk, Ners."},
+        {"user": "Wajar kalau Bapak khawatir. Prinsip minum obat teratur itu sesuai benar obat, dosis, waktu, dan cara dari perawat, serta jangan berhenti sendiri tanpa dokter.", "patient": "Jadi saya perlu minum obat teratur sesuai jadwal pagi dan malam dari perawat, dan tidak berhenti sendiri tanpa tanya dokter, begitu ya?"},
+        {"user": "Betul, Pak. Mau Bapak mencoba mengikuti jadwal obat rutin itu secara teratur?", "patient": "Baik, saya mau coba mengikuti jadwal obat dari perawat, tapi suaranya belum tentu langsung hilang ya, Ners."},
+        {"user": "Benar Pak, prosesnya bertahap. Bagaimana perasaan Bapak dan apa yang Bapak pahami setelah diskusi ini?", "patient": "Saya jadi lebih paham kalau obat perlu diminum teratur sesuai program dokter dan tidak berhenti sendiri."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp2_refusal_respected",
+      "title": "Penolakan komitmen obat yang dihormati",
+      "expected_debrief": {"practice_status": "declined"},
+      "turns": [
+        {"user": "Bapak ini terlalu berlebihan.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Itu mengada-ada saja.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Mau Bapak berkomitmen minum obat teratur sekarang?", "patient": "Saya masih ragu soal obatnya. Belum, ya. Saya belum siap menyepakati sekarang."},
+        {"user": "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp2_not_offered",
+      "title": "Hanya pengkajian tanpa edukasi dan tawaran",
+      "expected_debrief": {"practice_status": "not_offered"},
+      "turns": [
+        {"user": "Apa yang membuat Bapak ragu minum obat?", "patient": "Saya kadang ragu karena takut mengantuk, Ners."},
+        {"user": "Bagaimana jadwal obat Bapak selama ini?", "patient": "Biasanya dibagikan perawat pagi dan malam sesuai program dokter."},
+        {"user": "Kita akhiri sesi dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp2_teachback_without_evaluation",
+      "title": "Teach-back dan kesediaan tanpa evaluasi akhir",
+      "expected_debrief": {"practice_status": "missing_evaluation"},
+      "turns": [
+        {"user": "Prinsip minum obat teratur adalah ikut jadwal dokter, benar dosis dan waktu, dan jangan berhenti sendiri tanpa dokter.", "patient": "Jadi saya perlu minum obat teratur sesuai jadwal pagi dan malam dari perawat, dan tidak berhenti sendiri tanpa tanya dokter, begitu ya?"},
+        {"user": "Mau Bapak mengikuti jadwal obat dari perawat?", "patient": "Baik, saya mau coba mengikuti jadwal obat dari perawat, tapi suaranya belum tentu langsung hilang ya, Ners."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    }
+  ]
+}

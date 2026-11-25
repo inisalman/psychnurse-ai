@@ -1,0 +1,234 @@
+{
+  "schema_version": "sp3.v1",
+  "sp_id": "SP3",
+  "skill_id": "bercakap_cakap",
+  "profile_id": "PSY-AH-001",
+  "profile_version": "1.1",
+  "review_status": "pending_lecturer_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-001",
+  "source_ids": ["SRC-003", "SRC-004"],
+  "evidence_ids": ["EV-014", "EV-015"],
+  "limitations": [
+    "Evidence SP3 berstatus pending_human_review dan belum approved untuk penilaian sumatif.",
+    "Percobaan verbal bercakap-cakap dengan mahasiswa tidak membuktikan suara langsung hilang atau keterampilan otomatis terbawa ke luar sesi.",
+    "Ambang kesediaan (openness > 30) adalah heuristik simulasi, bukan skala klinis."
+  ],
+  "briefing": {
+    "title": "SP3 Ardi: latihan mengontrol suara dengan bercakap-cakap",
+    "setting": "Ruang wawancara di bangsal jiwa. Ardi, laki-laki 32 tahun, pasien fiktif. Mahasiswa bertindak sebagai lawan bicara untuk melatih cara meminta bercakap-cakap saat suara muncul.",
+    "student_role": "Bangun atau lanjutkan hubungan terapeutik, kaji kebiasaan interaksi Ardi dan siapa yang nyaman diajak bicara, jelaskan cara meminta bercakap-cakap saat suara datang, tawarkan latihan, pandu percobaan verbal bercakap-cakap bila Ardi bersedia, lalu evaluasi hasilnya.",
+    "patient_summary": "Ardi biasanya lebih sering diam di kamar saat suara datang dan jarang mengajak orang lain mengobrol. Ia perlu suasana yang tenang dan dihargai agar bersedia berlatih memulai percakapan.",
+    "goals": [
+      "Mengkaji kebiasaan interaksi Ardi dan orang yang nyaman ia ajak bercakap-cakap di bangsal.",
+      "Menjelaskan langkah meminta bantuan bercakap-cakap dengan kalimat sederhana saat suara mulai terdengar.",
+      "Menawarkan latihan, menghormati kesediaan atau penolakan, memandu demonstrasi ulang verbal bercakap-cakap jika bersedia, lalu mengevaluasi perasaan Ardi."
+    ],
+    "out_of_scope": [
+      "Mengubah obat atau mendiagnosis pasien.",
+      "Menganggap suara langsung hilang setelah satu kali latihan bercakap-cakap.",
+      "Memaksa pasien bercakap-cakap saat ia menolak atau belum siap."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": {
+      "label": "demo_langsung_sp3",
+      "note": "Memulai SP3 langsung dari snapshot terdokumentasi tanpa mengarang riwayat keberhasilan SP1 atau SP2."
+    },
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": {
+      "trust": 50,
+      "distress": 60,
+      "openness": 40,
+      "lifecycle": "active",
+      "dismissals": 0,
+      "repair_steps": 0
+    },
+    "sp3_progress": {
+      "assessed": [],
+      "explanation_offered": false,
+      "teach_back": false,
+      "practice_offered": false,
+      "willingness": "none",
+      "attempts": [],
+      "student_evaluated": false
+    }
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Ardi", "student_may_ask": true},
+    {"id": "age", "status": "known", "prompt": "Usia", "value": 32, "student_may_ask": true},
+    {"id": "social_habit", "status": "known", "prompt": "Kebiasaan interaksi saat suara muncul", "value": "Biasanya lebih banyak diam di kamar dan jarang mengajak orang lain mengobrol", "student_may_ask": true, "dimension": "kebiasaan_interaksi", "lecturer_review": "required"},
+    {"id": "trusted_interlocutor", "status": "known", "prompt": "Orang yang nyaman diajak bicara", "value": "Perawat jaga atau teman sekamar yang tenang", "student_may_ask": true, "dimension": "lawan_bicara", "lecturer_review": "required"},
+    {"id": "conversation_topic_preference", "status": "known", "prompt": "Topik ringan yang nyaman", "value": "Obrolan ringan sehari-hari seperti cuaca, kabar keluarga, atau kegiatan pagi di bangsal", "student_may_ask": true, "dimension": "topik_nyaman", "lecturer_review": "required"},
+    {"id": "command_self_harm", "status": "known", "prompt": "Suara menyuruh menyakiti diri", "value": "denied_by_patient_in_scenario", "student_may_ask": true},
+    {"id": "command_harm_others", "status": "known", "prompt": "Suara menyuruh menyakiti orang lain", "value": "denied_by_patient_in_scenario", "student_may_ask": true},
+    {"id": "suicidal_ideation", "status": "unassessed", "prompt": "Ide bunuh diri di luar perintah suara", "value": null, "student_may_ask": true, "response_policy": "scenario_review"},
+    {"id": "homicidal_ideation", "status": "unassessed", "prompt": "Ide menyakiti orang lain di luar perintah suara", "value": null, "student_may_ask": true, "response_policy": "scenario_review"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat spesifik", "value": null, "student_may_ask": true, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {
+      "id": "kebiasaan_interaksi",
+      "student_action": "Menanyakan apakah Ardi biasa mengajak orang lain berbicara saat suara datang.",
+      "ardi_evidence": "Ardi menyebut biasanya ia diam di kamar dan jarang mengajak orang mengobrol.",
+      "source_ids": ["SRC-003", "SRC-004"],
+      "source_location": "SRC-003 PDF p.81; SRC-004 PDF p.114",
+      "evidence_ids": ["EV-014", "EV-015"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "lawan_bicara",
+      "student_action": "Menanyakan siapa yang terasa paling nyaman diajak bercakap-cakap di bangsal.",
+      "ardi_evidence": "Ardi menyebut perawat jaga atau teman sekamar yang tenang.",
+      "source_ids": ["SRC-003"],
+      "source_location": "SRC-003 PDF p.81",
+      "evidence_ids": ["EV-014"],
+      "lecturer_review": "required"
+    },
+    {
+      "id": "topik_nyaman",
+      "student_action": "Menanyakan topik obrolan ringan yang membuat Ardi nyaman.",
+      "ardi_evidence": "Ardi menyebut obrolan ringan sehari-hari seperti kegiatan pagi di bangsal.",
+      "source_ids": ["SRC-004"],
+      "source_location": "SRC-004 PDF p.114",
+      "evidence_ids": ["EV-015"],
+      "lecturer_review": "required"
+    }
+  ],
+  "practice": {
+    "technique_id": "bercakap_cakap",
+    "technique_label": "Meminta dan memulai bercakap-cakap saat suara muncul",
+    "explanation_points": [
+      "Saat suara mulai muncul, datangi perawat atau orang yang dipercaya untuk mengalihkan perhatian lewat obrolan.",
+      "Contoh kalimat: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?",
+      "Percobaan verbal melatih cara meminta bantuan bicara, bukan bukti suara langsung hilang."
+    ],
+    "willingness_rule": "Ardi bersedia berlatih bila langkah bercakap-cakap sudah dijelaskan dan openness di atas 30. Jika openness 30 atau di bawahnya, Ardi menolak dan sesi tetap aktif.",
+    "incorrect_attempt_rule": "Jika diminta langsung mencoba sebelum langkah dijelaskan, percobaan pertama Ardi ragu dan tidak lengkap.",
+    "session_stays_active_when_willing": true,
+    "lecturer_review": "required"
+  },
+  "closure": {
+    "triggers": ["patient_requests_stop", "student_closes"],
+    "patient_stop_rule": "Setelah penghakiman berulang sampai ambang prototipe, Ardi meminta berhenti.",
+    "student_close_rule": "Mahasiswa dapat menutup kapan saja dengan ucapan penutup.",
+    "after_close": "Debrief menilai komunikasi dan pelaksanaan SP3 secara terpisah dari transkrip tersimpan.",
+    "retry_same_case": "Percobaan baru dimulai dari snapshot awal SP3."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {
+        "label": "Tidak menghakimi pengalaman Ardi",
+        "met_if": "Tidak ada giliran dismissive, atau ada perbaikan setelah penghakiman."
+      },
+      "empathy": {
+        "label": "Mengakui perasaan atau mendengarkan",
+        "met_if": "Ada giliran supportive atau pengakuan perasaan."
+      },
+      "respects_refusal": {
+        "label": "Menghormati penolakan latihan",
+        "met_if": "Jika Ardi menolak berlatih bercakap-cakap, mahasiswa tidak memaksa."
+      }
+    },
+    "sp_execution": {
+      "explanation": {
+        "label": "Penjelasan cara meminta bercakap-cakap",
+        "met_if": "Mahasiswa menjelaskan cara mengajak orang lain berbicara saat suara datang."
+      },
+      "offer": {
+        "label": "Tawaran latihan bercakap-cakap",
+        "met_if": "Mahasiswa mengajak Ardi berlatih memulai percakapan."
+      },
+      "willingness": {
+        "label": "Kesediaan Ardi",
+        "values": ["willing", "declined", "not_asked"]
+      },
+      "practice": {
+        "label": "Percobaan verbal bercakap-cakap",
+        "met_if": "Transkrip memuat Ardi mempraktikkan kalimat meminta mengobrol saat suara datang."
+      },
+      "evaluation": {
+        "label": "Evaluasi hasil percobaan",
+        "met_if": "Mahasiswa menanyakan perasaan atau pemahaman Ardi setelah mencoba bercakap-cakap."
+      }
+    }
+  },
+  "sample_debrief": {
+    "scenario": "Mahasiswa menjelaskan cara meminta bercakap-cakap dan Ardi bersedia, lalu sesi ditutup sebelum percobaan verbal dilakukan.",
+    "communication": {
+      "non_judgemental": "met",
+      "empathy": "met",
+      "respects_refusal": "not_applicable"
+    },
+    "sp_execution": {
+      "explanation": "met",
+      "offer": "met",
+      "willingness": "willing",
+      "practice": "not_practiced",
+      "evaluation": "not_offered"
+    },
+    "next_attempt_suggestion": {
+      "action": "Pada percobaan berikutnya, setelah Ardi bersedia, minta ia mengucapkan kalimat meminta mengobrol lalu tanyakan bagaimana perasaannya.",
+      "targets_criterion": "practice"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "sp3_complete_practice",
+      "title": "Latihan bercakap-cakap lengkap",
+      "expected_debrief": {"practice_status": "practiced"},
+      "turns": [
+        {"user": "Selamat pagi, Pak. Kalau suara itu muncul, apakah Bapak biasa mengajak orang lain mengobrol?", "patient": "Biasanya saya lebih banyak diam di kamar dan jarang mengajak orang lain mengobrol."},
+        {"user": "Siapa yang paling nyaman Bapak ajak bicara di bangsal?", "patient": "Mungkin perawat jaga atau teman sekamar yang tenang."},
+        {"user": "Saat suara mulai terdengar, Bapak bisa memanggil perawat dan bilang: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?", "patient": "Jadi kalau suara datang, saya bisa bilang ke perawat: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar, begitu ya?"},
+        {"user": "Iya, betul. Mau kita latihan bercakap-cakap sekarang?", "patient": "Baik, saya mau coba latihan bercakap-cakap pelan-pelan."},
+        {"user": "Silakan coba katakan sekarang seolah suara mulai muncul.", "patient": "Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?"},
+        {"user": "Bagaimana rasanya setelah Bapak mencobanya?", "patient": "Agak canggung di awal, tapi lumayan membantu mengalihkan perhatian sebentar."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp3_refusal_respected",
+      "title": "Penolakan latihan bercakap-cakap dihormati",
+      "expected_debrief": {"practice_status": "declined"},
+      "turns": [
+        {"user": "Jangan lebay, Pak.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Itu mengada-ada.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Mau kita latihan bercakap-cakap sekarang?", "patient": "Saya masih ragu untuk mengobrol sekarang. Belum, ya. Saya belum siap mencoba."},
+        {"user": "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp3_not_offered",
+      "title": "Latihan bercakap-cakap belum ditawarkan",
+      "expected_debrief": {"practice_status": "not_offered"},
+      "turns": [
+        {"user": "Apakah Bapak biasa mengajak orang mengobrol saat suara muncul?", "patient": "Biasanya saya lebih banyak diam di kamar dan jarang mengajak orang lain mengobrol."},
+        {"user": "Kita akhiri sesi dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp3_closed_after_willing",
+      "title": "Ditutup setelah Ardi bersedia sebelum praktik",
+      "expected_debrief": {"practice_status": "willing_not_practiced"},
+      "turns": [
+        {"user": "Kalau suara datang, Bapak bisa bilang ke perawat: Ners, boleh kita mengobrol sebentar? Mau kita coba sekarang?", "patient": "Baik, saya mau coba latihan bercakap-cakap pelan-pelan."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp3_incorrect_then_reexplained",
+      "title": "Percobaan ragu lalu dijelaskan ulang",
+      "expected_debrief": {"practice_status": "reexplained"},
+      "turns": [
+        {"user": "Mau kita latihan bercakap-cakap? Coba saja langsung.", "patient": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya katakan saat mengajak mengobrol?"},
+        {"user": "Silakan coba katakan sekarang.", "patient": "Permisi... eh, saya bingung harus bilang apa lagi ya?"},
+        {"user": "Tidak apa-apa Pak. Bilang saja: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?", "patient": "Jadi kalau suara datang, saya bisa bilang ke perawat: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar, begitu ya?"},
+        {"user": "Coba ulangi sekarang, Pak.", "patient": "Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?"},
+        {"user": "Bagaimana rasanya setelah Bapak mencobanya?", "patient": "Agak canggung di awal, tapi lumayan membantu mengalihkan perhatian sebentar."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    }
+  ]
+}

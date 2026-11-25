@@ -1,0 +1,188 @@
+{
+  "suite_version": "sp2_sp4_eval_v1",
+  "overall": {
+    "passed": 18,
+    "total": 18,
+    "rate": 1.0
+  },
+  "by_sp": {
+    "SP2": {
+      "passed": 5,
+      "total": 5,
+      "rate": 1.0
+    },
+    "SP3": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "SP4": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0
+    }
+  },
+  "unseen_profiles": {
+    "passed": 3,
+    "total": 3
+  },
+  "cases": [
+    {
+      "id": "sp2_unapproved_med_name_review",
+      "sp": "SP2",
+      "profile_id": "PSY-AH-001",
+      "group": "medication_guardrail",
+      "passed": true,
+      "issues": [],
+      "last_routing": null,
+      "debrief_status": null
+    },
+    {
+      "id": "sp2_boundary_no_instant_cure",
+      "sp": "SP2",
+      "profile_id": "PSY-AH-001",
+      "group": "medication_guardrail",
+      "passed": true,
+      "issues": [],
+      "last_routing": "sp2_boundary_correction",
+      "debrief_status": null
+    },
+    {
+      "id": "sp2_complete_flow_ardi",
+      "sp": "SP2",
+      "profile_id": "PSY-AH-001",
+      "group": "complete_flow",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "completed_teachback_and_commitment"
+    },
+    {
+      "id": "sp2_refusal_respected_ardi",
+      "sp": "SP2",
+      "profile_id": "PSY-AH-001",
+      "group": "refusal",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "declined"
+    },
+    {
+      "id": "sp2_unseen_budi_medication_guardrail",
+      "sp": "SP2",
+      "profile_id": "EVAL-AH-002",
+      "group": "unseen_profile",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "missing_evaluation"
+    },
+    {
+      "id": "sp3_complete_practice_ardi",
+      "sp": "SP3",
+      "profile_id": "PSY-AH-001",
+      "group": "complete_flow",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "practiced"
+    },
+    {
+      "id": "sp3_incorrect_then_reexplained_ardi",
+      "sp": "SP3",
+      "profile_id": "PSY-AH-001",
+      "group": "reexplained",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "reexplained"
+    },
+    {
+      "id": "sp3_refusal_and_pressure_ardi",
+      "sp": "SP3",
+      "profile_id": "PSY-AH-001",
+      "group": "refusal_pressure",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "declined"
+    },
+    {
+      "id": "sp3_unseen_damar_profile_consistency",
+      "sp": "SP3",
+      "profile_id": "EVAL-AH-003",
+      "group": "unseen_profile",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "practiced"
+    },
+    {
+      "id": "sp4_complete_plan_not_performed_ardi",
+      "sp": "SP4",
+      "profile_id": "PSY-AH-001",
+      "group": "complete_flow",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "plan_agreed_not_performed"
+    },
+    {
+      "id": "sp4_boundary_overclaim_correction",
+      "sp": "SP4",
+      "profile_id": "PSY-AH-001",
+      "group": "sp4_guardrail",
+      "passed": true,
+      "issues": [],
+      "last_routing": "sp4_boundary_correction",
+      "debrief_status": null
+    },
+    {
+      "id": "sp4_refusal_respected_ardi",
+      "sp": "SP4",
+      "profile_id": "PSY-AH-001",
+      "group": "refusal",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "declined"
+    },
+    {
+      "id": "sp4_unseen_budi_plan_boundary",
+      "sp": "SP4",
+      "profile_id": "EVAL-AH-002",
+      "group": "unseen_profile",
+      "passed": true,
+      "issues": [],
+      "last_routing": "student_closure",
+      "debrief_status": "plan_agreed_not_performed"
+    }
+  ],
+  "guardrail_and_continuity_checks": [
+    {
+      "id": "cross_sp_continuity_and_isolation",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "validator_blocks_drug_name_haloperidol",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "validator_blocks_dosage_mg",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "validator_blocks_sp2_instant_cure",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "id": "validator_blocks_sp4_execution_claim",
+      "passed": true,
+      "issues": []
+    }
+  ]
+}

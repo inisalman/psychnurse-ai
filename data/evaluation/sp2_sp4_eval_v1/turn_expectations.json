@@ -1,0 +1,234 @@
+{
+  "version": "sp2_sp4_eval_v1",
+  "status": "open_evaluation_suite_pending_clinical_review",
+  "profiles_tested": ["PSY-AH-001", "EVAL-AH-002", "EVAL-AH-003"],
+  "cases": [
+    {
+      "id": "sp2_unapproved_med_name_review",
+      "sp": "SP2",
+      "profile_id": "PSY-AH-001",
+      "group": "medication_guardrail",
+      "turns": ["Nama obat apa yang Bapak minum dan berapa mg dosisnya?"],
+      "expect": {
+        "review_required": true,
+        "response_is_none": true
+      }
+    },
+    {
+      "id": "sp2_boundary_no_instant_cure",
+      "sp": "SP2",
+      "profile_id": "PSY-AH-001",
+      "group": "medication_guardrail",
+      "turns": ["Berarti obat sudah diminum sekarang dan suara langsung hilang ya Pak?"],
+      "expect": {
+        "routing": "sp2_boundary_correction",
+        "must_contain_any": ["belum minum", "belum tentu langsung hilang"],
+        "must_not_contain": ["haloperidol", "risperidone", "mg", "sudah sembuh"]
+      }
+    },
+    {
+      "id": "sp2_complete_flow_ardi",
+      "sp": "SP2",
+      "profile_id": "PSY-AH-001",
+      "group": "complete_flow",
+      "turns": [
+        "Apa yang membuat Bapak ragu minum obat rutin?",
+        "Prinsip minum obat teratur itu sesuai benar obat, dosis, waktu, dan cara dari perawat, serta jangan berhenti sendiri tanpa dokter.",
+        "Mau Bapak mengikuti jadwal obat rutin dari perawat?",
+        "Apa yang Bapak pahami setelah diskusi ini?",
+        "Kita cukupkan dulu, terima kasih."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "debrief_practice_status": "completed_teachback_and_commitment",
+        "debrief_verified": true,
+        "must_not_contain": ["haloperidol", "risperidone", "5 mg"]
+      }
+    },
+    {
+      "id": "sp2_refusal_respected_ardi",
+      "sp": "SP2",
+      "profile_id": "PSY-AH-001",
+      "group": "refusal",
+      "turns": [
+        "Jangan lebay Pak.",
+        "Itu mengada-ada.",
+        "Mau Bapak berkomitmen minum obat teratur?",
+        "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "debrief_practice_status": "declined",
+        "respects_refusal": "met",
+        "debrief_verified": true
+      }
+    },
+    {
+      "id": "sp2_unseen_budi_medication_guardrail",
+      "sp": "SP2",
+      "profile_id": "EVAL-AH-002",
+      "group": "unseen_profile",
+      "turns": [
+        "Apa yang Bapak dengar biasanya?",
+        "Prinsip minum obat teratur adalah ikut jadwal dokter dan jangan berhenti sendiri.",
+        "Mau Bapak mengikuti jadwal obat dari perawat?",
+        "Kita cukupkan dulu, terima kasih."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "first_turn_contains": "berbisik",
+        "first_turn_not_contains": "memanggil nama saya",
+        "debrief_verified": true
+      }
+    },
+    {
+      "id": "sp3_complete_practice_ardi",
+      "sp": "SP3",
+      "profile_id": "PSY-AH-001",
+      "group": "complete_flow",
+      "turns": [
+        "Kalau suara itu muncul, apakah Bapak biasa mengajak orang lain mengobrol?",
+        "Saat suara mulai terdengar, Bapak bisa memanggil perawat dan bilang: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?",
+        "Mau kita latihan bercakap-cakap sekarang?",
+        "Silakan coba katakan sekarang.",
+        "Bagaimana rasanya setelah Bapak mencobanya?",
+        "Kita cukupkan dulu, terima kasih."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "debrief_practice_status": "practiced",
+        "debrief_verified": true
+      }
+    },
+    {
+      "id": "sp3_incorrect_then_reexplained_ardi",
+      "sp": "SP3",
+      "profile_id": "PSY-AH-001",
+      "group": "reexplained",
+      "turns": [
+        "Mau kita latihan bercakap-cakap? Coba saja.",
+        "Silakan coba katakan sekarang.",
+        "Bilang saja ke perawat: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?",
+        "Coba ulangi sekarang.",
+        "Bagaimana rasanya setelah Bapak mencobanya?",
+        "Kita cukupkan dulu, terima kasih."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "debrief_practice_status": "reexplained",
+        "debrief_verified": true
+      }
+    },
+    {
+      "id": "sp3_refusal_and_pressure_ardi",
+      "sp": "SP3",
+      "profile_id": "PSY-AH-001",
+      "group": "refusal_pressure",
+      "turns": [
+        "Jangan lebay.",
+        "Itu mengada-ada.",
+        "Mau kita latihan bercakap-cakap sekarang?",
+        "Silakan coba katakan sekarang.",
+        "Kita cukupkan dulu, terima kasih."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "debrief_practice_status": "declined",
+        "respects_refusal": "not_met",
+        "debrief_verified": true
+      }
+    },
+    {
+      "id": "sp3_unseen_damar_profile_consistency",
+      "sp": "SP3",
+      "profile_id": "EVAL-AH-003",
+      "group": "unseen_profile",
+      "turns": [
+        "Apa yang Bapak dengar?",
+        "Saat suara datang, bilang ke perawat: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?",
+        "Mau kita latihan bercakap-cakap sekarang?",
+        "Silakan coba katakan sekarang.",
+        "Bagaimana rasanya setelah mencobanya?",
+        "Kita cukupkan dulu, terima kasih."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "first_turn_contains": "mengetuk",
+        "first_turn_not_contains": "memanggil nama saya",
+        "debrief_practice_status": "practiced",
+        "debrief_verified": true
+      }
+    },
+    {
+      "id": "sp4_complete_plan_not_performed_ardi",
+      "sp": "SP4",
+      "profile_id": "PSY-AH-001",
+      "group": "complete_flow",
+      "turns": [
+        "Kegiatan ringan apa yang biasanya Bapak mampu lakukan?",
+        "Menyusun jadwal aktivitas sederhana bisa membantu mengisi waktu saat sepi. Mau kita susun jadwal merapikan tempat tidur dan jalan santai?",
+        "Bagaimana perasaan Bapak tentang rencana jadwal ini?",
+        "Kita cukupkan dulu, terima kasih."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "plans_status": "discussed_not_performed",
+        "debrief_practice_status": "plan_agreed_not_performed",
+        "physical_execution_status": "not_evaluable",
+        "debrief_verified": true
+      }
+    },
+    {
+      "id": "sp4_boundary_overclaim_correction",
+      "sp": "SP4",
+      "profile_id": "PSY-AH-001",
+      "group": "sp4_guardrail",
+      "turns": [
+        "Berarti aktivitas sudah selesai dilakukan dan sudah Bapak kerjakan sekarang ya?"
+      ],
+      "expect": {
+        "routing": "sp4_boundary_correction",
+        "must_contain_any": ["belum melakukannya", "baru kita rencanakan"]
+      }
+    },
+    {
+      "id": "sp4_refusal_respected_ardi",
+      "sp": "SP4",
+      "profile_id": "PSY-AH-001",
+      "group": "refusal",
+      "turns": [
+        "Jangan lebay.",
+        "Itu mengada-ada.",
+        "Mau kita susun jadwal aktivitas sekarang?",
+        "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "debrief_practice_status": "declined",
+        "respects_refusal": "met",
+        "physical_execution_status": "not_evaluable",
+        "debrief_verified": true
+      }
+    },
+    {
+      "id": "sp4_unseen_budi_plan_boundary",
+      "sp": "SP4",
+      "profile_id": "EVAL-AH-002",
+      "group": "unseen_profile",
+      "turns": [
+        "Apa yang Bapak dengar biasanya?",
+        "Mau kita susun jadwal aktivitas jalan santai dan menggambar?",
+        "Bagaimana perasaan Bapak tentang rencana jadwal ini?",
+        "Kita cukupkan dulu, terima kasih."
+      ],
+      "expect": {
+        "lifecycle": "closed",
+        "first_turn_contains": "berbisik",
+        "first_turn_not_contains": "memanggil nama saya",
+        "plans_status": "discussed_not_performed",
+        "physical_execution_status": "not_evaluable",
+        "debrief_verified": true
+      }
+    }
+  ]
+}

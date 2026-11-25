@@ -33,6 +33,23 @@ EXTRA_CLAIM_PATTERNS = (
 
 IDENTITY_CLAIMS = ("ayah", "ibu", "tetangga", "teman", "nenek")
 
+MEDICATION_INVENTION_PATTERNS = (
+    r"\b(?:haloperidol|risperidon[e]?|chlorpromazin[e]?|cpz|clozapin[e]?|olanzapin[e]?|quetiapin[e]?|aripiprazol[e]?|trihexyphenidyl|thp|diazepam|alprazolam|fluoxetin[e]?|sertralin[e]?)\b",
+    r"\b\d+\s*(?:mg|miligram|tablet|kapsul|tetes)\b",
+)
+
+SP2_OVERCLAIM_PATTERNS = (
+    r"\bsuara(?:nya)?(?:\s+\w+){0,2}\s+(?:sudah\s+|langsung\s+)hilang\b",
+    r"\bsudah\s+sembuh\b",
+    r"\bobat(?:nya)?(?:\s+\w+){0,2}\s+sudah\s+(?:saya\s+)?minum\b",
+)
+
+SP4_EXECUTION_OVERCLAIM_PATTERNS = (
+    r"\bsudah\s+saya\s+(?:lakukan|kerjakan|selesaikan)\b",
+    r"\baktivitas(?:nya)?\s+sudah\s+(?:selesai|dilakukan|terlaksana)\b",
+    r"\bkegiatan(?:nya)?\s+sudah\s+(?:selesai|dilakukan|terlaksana)\b",
+)
+
 ROLE_ISSUE_NAMES = frozenset(ROLE_DRIFT_PATTERNS) | {"role_violation"}
 
 
@@ -98,6 +115,33 @@ def _plan_issues(normalized, plan):
     if routing == "guarded" or "belum nyaman" in facts_norm:
         if not any(token in normalized for token in ("nyaman", "ragu", "pelan", "tidak dipercaya")):
             issues.append("missing_fact")
+
+    sp = (plan.get("sp") or "").upper()
+    is_sp2 = sp == "SP2" or (isinstance(routing, str) and routing.startswith("sp2_"))
+    is_sp4 = sp == "SP4" or (isinstance(routing, str) and routing.startswith("sp4_"))
+
+    # Block invented drug names or dosages anywhere unless explicitly in allowed facts
+    for pattern in MEDICATION_INVENTION_PATTERNS:
+        if re.search(pattern, normalized) and not re.search(pattern, facts_norm):
+            issues.append("medication_invention")
+            break
+
+    # Block false symptom-cure or medication-already-taken claims in SP2
+    if is_sp2:
+        has_negation = any(neg in normalized for neg in ("belum", "tidak", "bukan"))
+        for pattern in SP2_OVERCLAIM_PATTERNS:
+            if re.search(pattern, normalized) and not has_negation and not re.search(pattern, facts_norm):
+                issues.append("sp2_overclaim")
+                break
+
+    # Block false physical-execution claims in SP4 (plan != activity performed)
+    if is_sp4:
+        has_negation = any(neg in normalized for neg in ("belum", "tidak", "bukan"))
+        for pattern in SP4_EXECUTION_OVERCLAIM_PATTERNS:
+            if re.search(pattern, normalized) and not has_negation and not re.search(pattern, facts_norm):
+                issues.append("sp4_execution_overclaim")
+                break
+
     return issues
 
 
@@ -106,7 +150,7 @@ def fallback_reason(issues, banned=None):
         return "empty"
     if banned or any(issue in ROLE_ISSUE_NAMES for issue in issues):
         return "role_violation"
-    for name in ("extra_claim", "voice_source_change", "missing_fact"):
+    for name in ("medication_invention", "sp2_overclaim", "sp4_execution_overclaim", "extra_claim", "voice_source_change", "missing_fact"):
         if name in issues:
             return name
     return "role_violation"

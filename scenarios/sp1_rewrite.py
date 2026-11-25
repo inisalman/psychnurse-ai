@@ -46,6 +46,25 @@ INTENT_BY_ROUTING = {
     "sp1_attempt_incorrect": "Tunjukkan percobaan masih ragu.",
     "sp1_draft": "Minta penjelasan pelan sebelum mencoba.",
     "sp1_student_evaluation": "Sampaikan evaluasi singkat sesuai fakta.",
+    "sp2_assessment": "Sampaikan pemahaman atau kekhawatiran obat secara singkat tanpa menyebut nama atau dosis obat.",
+    "sp2_teachback": "Ulangi prinsip minum obat teratur sesuai program dokter dengan bahasa sendiri tanpa mengarang nama/dosis obat.",
+    "sp2_willing": "Setuju mencoba mengikuti jadwal obat dari perawat tanpa mengklaim suara langsung hilang.",
+    "sp2_declined": "Tolak komitmen obat karena masih ragu dan belum siap.",
+    "sp2_boundary_correction": "Luruskan dengan tenang bahwa obat baru dibahas, belum diminum, dan suara belum tentu langsung hilang.",
+    "sp2_student_evaluation": "Sampaikan pemahaman singkat tentang kepatuhan obat sesuai fakta.",
+    "sp3_assessment": "Sampaikan kebiasaan interaksi atau orang yang nyaman diajak bicara sesuai profil.",
+    "sp3_teachback": "Ulangi cara meminta bercakap-cakap dengan kata-kata sendiri.",
+    "sp3_willing": "Setuju mencoba latihan bercakap-cakap pelan-pelan.",
+    "sp3_declined": "Tolak latihan bercakap-cakap karena belum siap.",
+    "sp3_attempt_correct": "Ucapkan kalimat meminta bercakap-cakap sesuai fakta.",
+    "sp3_attempt_incorrect": "Tunjukkan percobaan masih ragu atau bingung.",
+    "sp3_student_evaluation": "Sampaikan evaluasi singkat setelah mencoba bercakap-cakap.",
+    "sp4_assessment": "Sampaikan aktivitas ringan yang mampu dilakukan atau waktu luang sesuai profil.",
+    "sp4_explanation_ack": "Konfirmasi pemahaman manfaat jadwal aktivitas secara singkat.",
+    "sp4_plan": "Sepakati rencana jadwal aktivitas dan tegaskan belum dilakukan sekarang.",
+    "sp4_declined": "Tolak penyusunan jadwal karena belum siap.",
+    "sp4_boundary_correction": "Tegaskan bahwa jadwal baru direncanakan dan belum dilakukan sekarang.",
+    "sp4_student_evaluation": "Sampaikan pendapat singkat tentang rencana jadwal tanpa mengklaim sudah dilakukan.",
     "student_closure": "Tutup percakapan dengan singkat.",
     "closure": "Minta obrolan diakhiri dengan singkat.",
     "closing_acknowledged": "Ucapkan terima kasih penutup.",
@@ -195,6 +214,9 @@ RETRY_FEEDBACK_BY_REASON = {
     "voice_source_change": "Jawaban sebelumnya menyebut suara berasal dari diri sendiri atau lawan bicara. Ulangi bahwa suara itu terdengar seperti ada yang memanggil namamu, tanpa mengubah sumber suara.",
     "missing_fact": "Jawaban sebelumnya melewatkan poin inti dari tugas/fakta yang diberikan. Ulangi dengan menyertakan poin inti tersebut secara singkat dan alami.",
     "practice_after_refusal": "Kamu sudah menolak latihan. Jangan ucapkan kalimat latihan menghardik; nyatakan saja bahwa kamu belum siap.",
+    "medication_invention": "Jangan menyebut atau mengarang nama obat maupun dosis (mg/tablet). Sampaikan hanya sesuai program dokter yang diberikan.",
+    "sp2_overclaim": "Jangan menyatakan obat sudah diminum atau suara sudah hilang. Diskusi ini hanya membahas rencana kepatuhan obat.",
+    "sp4_execution_overclaim": "Jangan menyatakan aktivitas sudah dilakukan atau selesai dikerjakan. Tegaskan bahwa ini baru rencana jadwal.",
     "empty": "Jawaban sebelumnya kosong. Tulis 1 kalimat lisan singkat sebagai Ardi sesuai fakta yang diberikan.",
 }
 
@@ -277,11 +299,13 @@ def plan_from_store_result(result):
     session = result.get("session") or {}
     state = session.get("state") or {}
     profile_id = session.get("profile_id") or "PSY-AH-001"
+    sp = session.get("sp") or "SP1"
     if result.get("review_required"):
         return {
             "call_model": False,
             "reason": "scenario_review",
             "profile_id": profile_id,
+            "sp": sp,
             "routing": result.get("routing") or result.get("notice"),
             "rule_response": None,
             "intent": None,
@@ -295,6 +319,7 @@ def plan_from_store_result(result):
             "call_model": False,
             "reason": "session_closed",
             "profile_id": profile_id,
+            "sp": sp,
             "routing": result.get("routing"),
             "rule_response": None,
             "intent": None,
@@ -309,6 +334,7 @@ def plan_from_store_result(result):
         "call_model": True,
         "reason": None,
         "profile_id": profile_id,
+        "sp": sp,
         "routing": routing,
         "rule_response": rule_response,
         "intent": INTENT_BY_ROUTING.get(routing, "Sampaikan isi yang diberi sebagai pasien."),
