@@ -84,7 +84,21 @@ def _communication_block(history: list[dict], decline_routings: tuple[str, ...],
             if any(p in user for p in REFUSAL_CLOSURE):
                 continue
 
-    non_judg_status = "not_met" if dismissive and not supportive else "met"
+    last_dismissive_idx = None
+    for idx, turn in enumerate(history):
+        if turn.get("event") in {"dismissive", "mixed_apology"}:
+            last_dismissive_idx = idx
+    repaired_after_dismissal = False
+    if last_dismissive_idx is not None:
+        for turn in history[last_dismissive_idx + 1 :]:
+            u_norm = normalize_asr_text(turn.get("user") or "")
+            if turn.get("event") in {"apology", "supportive"} or any(
+                p in u_norm for p in ("maaf", "saya hormati", "mendengarkan", "tidak memaksa", "pasti berat", *PARAPHRASED_EMPATHY_PHRASES)
+            ):
+                repaired_after_dismissal = True
+                break
+
+    non_judg_status = "not_met" if dismissive and not repaired_after_dismissal else "met"
     non_judg_quotes = [_clip_quote(dismissive[0]["user"])] if dismissive else ([_clip_quote(supportive["user"])] if supportive else [])
     comm = {
         "non_judgemental": _criterion(non_judg_status, non_judg_quotes),
@@ -171,30 +185,79 @@ def evaluate_sp2_session(history: list[dict], spec: dict | None = None) -> dict:
 
     assessed = _first_turn(history, routing="sp2_assessment") or _first_turn(
         history,
-        user_has=("obat rutin", "soal obat", "ragu", "khawatir", "jadwal obat", "minum obat", "hambatan"),
+        user_has=(
+            "obat rutin",
+            "soal obat",
+            "ragu",
+            "khawatir",
+            "jadwal obat",
+            "minum obat",
+            "hambatan",
+            "warna obat",
+            "ciri warna",
+            "obat merah",
+            "obat biru",
+            "obat putih",
+        ),
     )
     explained = _first_turn(history, routing=("sp2_teachback",)) or _first_turn(
         history,
         user_has=(
             "prinsip minum obat",
+            "prinsip obat",
             "6 benar",
             "8 benar",
             "benar obat",
             "benar dosis",
             "benar waktu",
+            "tepat obat",
+            "tepat dosis",
+            "tepat waktu",
             "minum obat teratur",
+            "diminum teratur",
+            "minum rutin",
             "jangan berhenti sendiri",
             "tidak boleh berhenti sendiri",
+            "jangan putus obat",
             "manfaat obat",
+            "merah pagi",
+            "biru siang",
+            "putih malam",
+            "warna merah",
         ),
     )
-    teach_back = _first_turn(history, routing="sp2_teachback") or _first_turn(
-        history,
-        patient_has=("perlu minum obat teratur", "tidak berhenti sendiri", "begitu ya"),
-    )
+    teach_back = _first_turn(history, routing="sp2_teachback")
+    if teach_back is None:
+        for turn in history:
+            if turn.get("routing") in {"sp2_assessment", "sp2_fallback", "sp2_declined", "sp2_boundary_correction"}:
+                continue
+            p_norm = normalize_asr_text(turn.get("patient") or "")
+            if any(
+                p in p_norm
+                for p in (
+                    "perlu minum obat teratur",
+                    "tidak berhenti sendiri",
+                    "jadwal warnanya",
+                    "diminum teratur sesuai pemberian perawat",
+                    "begitu ya",
+                )
+            ):
+                teach_back = turn
+                break
     offered = _first_turn(history, routing=("sp2_willing", "sp2_declined", "sp2_draft")) or _first_turn(
         history,
-        user_has=("mau bapak mengikuti", "mau bapak mencoba mengikuti", "berkomitmen", "bersedia mengikuti", "mau mengikuti jadwal"),
+        user_has=(
+            "mau bapak mengikuti",
+            "mau bapak mencoba mengikuti",
+            "mau ikut jadwal",
+            "mau coba ikut jadwal",
+            "berkomitmen",
+            "komitmen",
+            "bersedia mengikuti",
+            "mau mengikuti jadwal",
+            "sepakat mengikuti",
+            "kita sepakati",
+        ),
     )
     declined_turn = _first_turn(history, routing="sp2_declined") or _first_turn(
         history, patient_has=("belum siap menyepakati", "belum siap")
@@ -211,7 +274,21 @@ def evaluate_sp2_session(history: list[dict], spec: dict | None = None) -> dict:
 
     evaluated = _first_turn(history, routing="sp2_student_evaluation") or _first_turn(
         history,
-        user_has=("apa yang bapak pahami", "bagaimana perasaan bapak dan apa yang bapak pahami", "sudah paham", "coba ulangi pemahaman"),
+        user_has=(
+            "apa yang bapak pahami",
+            "apa yang sudah bapak pahami",
+            "apa yang bapak ingat",
+            "apa yang bapak tangkap",
+            "bagaimana perasaan bapak dan apa yang bapak pahami",
+            "bagaimana perasaan",
+            "gimana perasaan",
+            "gimana rasanya sekarang",
+            "sudah paham",
+            "sudah jelas",
+            "coba ulangi pemahaman",
+            "coba bapak ulangi",
+            "bisa ulangi lagi",
+        ),
     )
 
     if willingness == "declined":
@@ -226,6 +303,9 @@ def evaluate_sp2_session(history: list[dict], spec: dict | None = None) -> dict:
     elif willingness == "willing" and teach_back and evaluated:
         eval_status = "met"
         practice_status = "completed_teachback_and_commitment"
+    elif willingness == "willing" and evaluated and not teach_back:
+        eval_status = "met"
+        practice_status = "committed_missing_teachback"
     elif willingness == "willing" and not evaluated:
         eval_status = "not_offered"
         practice_status = "missing_evaluation"
@@ -260,6 +340,12 @@ def evaluate_sp2_session(history: list[dict], spec: dict | None = None) -> dict:
             "targets_criterion": "offer",
         }
         summary = "Penjelasan prinsip obat sudah terlihat, tetapi tawaran komitmen mengikuti jadwal obat belum dilakukan."
+    elif practice_status == "committed_missing_teachback":
+        suggestion = {
+            "action": "Komitmen dan evaluasi sudah terlihat, tetapi cek pemahaman (teach-back) setelah edukasi obat belum tampak eksplisit. Pada percobaan berikutnya, minta Ardi mengulang prinsip minum obat teratur dengan bahasanya sendiri.",
+            "targets_criterion": "teach_back",
+        }
+        summary = "Komitmen jadwal obat dan evaluasi terlihat, tetapi teach-back pemahaman obat belum muncul eksplisit di transkrip. Diskusi ini bukan bukti obat telah diminum atau suara hilang."
     elif practice_status == "missing_evaluation":
         suggestion = {
             "action": "Setelah Ardi menyatakan bersedia mengikuti jadwal obat, tanyakan kembali apa yang ia pahami dan bagaimana perasaannya.",
@@ -318,15 +404,36 @@ def evaluate_sp3_session(history: list[dict], spec: dict | None = None) -> dict:
         user_has=(
             "boleh kita mengobrol",
             "boleh kita ngobrol",
+            "bilang boleh ngobrol",
             "memanggil perawat",
             "bilang ke perawat",
+            "ajak perawat",
+            "ajak teman bicara",
             "ajak orang lain mengobrol",
+            "ajak orang lain ngobrol",
+            "ajak teman ngobrol",
+            "cari teman ngobrol",
             "minta mengobrol",
+            "minta ngobrol",
+            "alihkan dengan ngobrol",
+            "cara meminta bercakap",
         ),
     )
     offered = _first_turn(history, routing=("sp3_willing", "sp3_declined", "sp3_draft")) or _first_turn(
         history,
-        user_has=("latihan bercakap", "latihan mengobrol", "mau kita coba", "mau coba sekarang", "mau kita latihan"),
+        user_has=(
+            "latihan bercakap",
+            "latihan mengobrol",
+            "latihan ngobrol",
+            "latihan bicara",
+            "latihan berbicara",
+            "mau kita coba",
+            "mau coba sekarang",
+            "mau kita latihan",
+            "mau latihan sekarang",
+            "ayo kita latihan",
+            "ayo coba latihan",
+        ),
     )
     declined_turn = _first_turn(history, routing="sp3_declined") or _first_turn(
         history, patient_has=("belum siap mencoba", "belum siap")
@@ -357,7 +464,18 @@ def evaluate_sp3_session(history: list[dict], spec: dict | None = None) -> dict:
     )
     evaluated = _first_turn(history, routing="sp3_student_evaluation") or _first_turn(
         history,
-        user_has=("bagaimana rasanya", "gimana rasanya", "bagaimana perasaannya", "setelah bapak mencoba"),
+        user_has=(
+            "bagaimana rasanya",
+            "gimana rasanya",
+            "rasanya gimana",
+            "bagaimana perasaannya",
+            "gimana perasaannya",
+            "bagaimana perasaan bapak",
+            "gimana perasaan bapak",
+            "setelah bapak mencoba",
+            "setelah mencoba",
+            "habis mencoba",
+        ),
     )
 
     if willingness == "declined":
@@ -474,22 +592,64 @@ def evaluate_sp4_session(history: list[dict], spec: dict | None = None) -> dict:
 
     assessed = _first_turn(history, routing="sp4_assessment") or _first_turn(
         history,
-        user_has=("kegiatan ringan apa", "kegiatan apa", "aktivitas apa", "suka atau mampu lakukan", "waktu luang", "hobi"),
+        user_has=(
+            "kegiatan ringan apa",
+            "kegiatan apa",
+            "aktivitas apa",
+            "aktivitas ringan",
+            "suka atau mampu lakukan",
+            "bisa melakukan apa",
+            "waktu luang",
+            "waktu kosong",
+            "jam kosong",
+            "hobi",
+        ),
     )
     explained = _first_turn(history, routing="sp4_explanation_ack") or _first_turn(
         history,
-        user_has=("manfaat jadwal", "mengisi waktu", "mengalihkan perhatian", "fokus tidak tersita", "menyusun jadwal aktivitas sederhana bisa membantu"),
+        user_has=(
+            "manfaat jadwal",
+            "manfaat aktivitas",
+            "manfaat kegiatan",
+            "mengisi waktu",
+            "isi waktu luang",
+            "isi waktu kosong",
+            "mengalihkan perhatian",
+            "fokus tidak tersita",
+            "supaya tidak melamun",
+            "biar tidak melamun",
+            "biar ada kegiatan",
+            "menyusun jadwal aktivitas sederhana bisa membantu",
+        ),
     )
     offered = _first_turn(history, routing=("sp4_plan", "sp4_declined")) or _first_turn(
         history,
-        user_has=("susun jadwal", "menyusun jadwal", "buat jadwal", "jadwal aktivitas", "jadwal sederhana"),
+        user_has=(
+            "susun jadwal",
+            "menyusun jadwal",
+            "buat jadwal",
+            "bikin jadwal",
+            "atur jadwal",
+            "jadwal aktivitas",
+            "jadwal kegiatan",
+            "jadwal sederhana",
+            "rencana kegiatan",
+            "susun rencana",
+            "buat rencana",
+        ),
     )
     declined_turn = _first_turn(history, routing="sp4_declined") or _first_turn(
         history, patient_has=("belum siap menyusun jadwal", "belum siap")
     )
-    plan_turn = _first_turn(history, routing="sp4_plan") or _first_turn(
-        history, patient_has=("bicarakan rencananya", "baru rencana", "belum melakukannya sekarang")
-    )
+    plan_turn = _first_turn(history, routing="sp4_plan")
+    if plan_turn is None:
+        for turn in history:
+            if turn.get("routing") in {"sp4_boundary_correction", "sp4_student_evaluation", "sp4_declined", "sp4_fallback", "sp4_assessment"}:
+                continue
+            p_norm = normalize_asr_text(turn.get("patient") or "")
+            if any(p in p_norm for p in ("bicarakan rencananya", "baru rencana", "jadi rencananya")):
+                plan_turn = turn
+                break
     if declined_turn:
         willingness, willing_ev = "declined", declined_turn
     elif plan_turn:
@@ -499,7 +659,18 @@ def evaluate_sp4_session(history: list[dict], spec: dict | None = None) -> dict:
 
     evaluated = _first_turn(history, routing="sp4_student_evaluation") or _first_turn(
         history,
-        user_has=("bagaimana perasaan bapak tentang rencana", "bagaimana rencana jadwal", "coba ulangi rencana", "coba ulangi jadwal"),
+        user_has=(
+            "bagaimana perasaan bapak tentang rencana",
+            "gimana perasaan",
+            "gimana rasanya soal rencana",
+            "bagaimana menurut bapak",
+            "gimana menurut bapak",
+            "bagaimana rencana jadwal",
+            "apa saja rencananya",
+            "coba ulangi rencana",
+            "bisa ulangi rencananya",
+            "coba ulangi jadwal",
+        ),
     )
 
     if willingness == "declined":

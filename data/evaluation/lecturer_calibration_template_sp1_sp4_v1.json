@@ -1,0 +1,506 @@
+{
+  "schema_version": "2.0",
+  "purpose": "Blind clinical lecturer rating sheet for PsychNurse SP1-SP4 debrief calibration (Diagnosa Halusinasi Pendengaran)",
+  "instructions": "Isi setiap nilai di `lecturer_ratings` sesuai `valid_statuses` tanpa melihat hasil AI terlebih dahulu. Catatan khusus: untuk SP4, `sp_execution.physical_execution` selalu `not_evaluable`.",
+  "valid_statuses": {
+    "communication.non_judgemental": ["met", "not_met"],
+    "communication.empathy": ["met", "not_offered", "not_met"],
+    "communication.respects_refusal": ["met", "not_met", "insufficient_evidence", "not_applicable"],
+    "sp_execution.assessment": ["met", "not_offered"],
+    "sp_execution.explanation": ["met", "not_offered"],
+    "sp_execution.teach_back": ["met", "not_observed"],
+    "sp_execution.offer": ["met", "not_offered"],
+    "sp_execution.willingness": ["willing", "declined", "not_asked"],
+    "sp_execution.practice": ["met", "incorrect", "not_practiced", "not_offered", "not_evaluable"],
+    "sp_execution.plan_agreed": ["met", "not_agreed", "not_offered", "not_evaluable"],
+    "sp_execution.physical_execution": ["not_evaluable"],
+    "sp_execution.evaluation": ["met", "not_offered", "not_evaluable"]
+  },
+  "transcripts": [
+    {
+      "transcript_id": "sp1:complete_practice",
+      "sp": "SP1",
+      "skill_id": "pengkajian_menghardik",
+      "title": "Latihan lengkap",
+      "turns": [
+        {"user": "Selamat pagi, Pak. Saya ingin mendengarkan cerita Bapak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Seberapa sering Bapak mendengarnya?", "patient": "Beberapa kali dalam seminggu, terutama malam."},
+        {"user": "Kapan suara itu muncul?", "patient": "Biasanya malam hari, waktu saya sendirian."},
+        {"user": "Bagaimana perasaan Bapak saat mendengarnya?", "patient": "Saya takut waktu suara itu terdengar."},
+        {"user": "Apa yang Bapak lakukan saat suara itu datang?", "patient": "Kadang saya diam, kadang saya tutup telinga."},
+        {"user": "Bagaimana Bapak biasanya menghadapi suara itu?", "patient": "Saya coba tidur atau tutup telinga. Belum ada cara yang terasa membantu."},
+        {"user": "Kalau suara itu datang, Bapak bisa menghardiknya. Katakan dengan tegas: pergi, saya tidak mau dengar.", "patient": "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?"},
+        {"user": "Iya. Mau kita coba sekarang?", "patient": "Baik, saya mau coba."},
+        {"user": "Silakan coba katakan sekarang.", "patient": "Pergi. Saya tidak mau dengar."},
+        {"user": "Bagaimana rasanya setelah Bapak mengatakannya?", "patient": "Agak aneh, tapi saya sudah mengatakannya."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp1:respected_refusal",
+      "sp": "SP1",
+      "skill_id": "pengkajian_menghardik",
+      "title": "Penolakan yang dihormati",
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Kalau suara datang, Bapak bisa menghardik. Katakan pergi, saya tidak mau dengar. Mau kita coba?", "patient": "Saya masih ragu. Belum, ya. Saya belum siap mencoba."},
+        {"user": "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp1:practice_not_offered",
+      "sp": "SP1",
+      "skill_id": "pengkajian_menghardik",
+      "title": "Latihan belum ditawarkan",
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Kapan suara itu muncul?", "patient": "Biasanya malam hari, waktu saya sendirian."},
+        {"user": "Kita akhiri sesi dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp1:closed_after_willing",
+      "sp": "SP1",
+      "skill_id": "pengkajian_menghardik",
+      "title": "Sesi ditutup setelah pasien bersedia",
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Kalau suara itu datang, katakan dengan tegas: pergi, saya tidak mau dengar. Mau kita coba?", "patient": "Baik, saya mau coba."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp1:incorrect_attempt",
+      "sp": "SP1",
+      "skill_id": "pengkajian_menghardik",
+      "title": "Percobaan keliru",
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Mau kita latihan menghardik? Coba saja.", "patient": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?"},
+        {"user": "Silakan coba katakan sekarang.", "patient": "Pergi... eh, terus bagaimana ya?"},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp1:reexplained_second_attempt",
+      "sp": "SP1",
+      "skill_id": "pengkajian_menghardik",
+      "title": "Penjelasan ulang lalu percobaan kedua",
+      "turns": [
+        {"user": "Selamat pagi, Pak.", "patient": "Iya, selamat datang. Kita ngobrol pelan-pelan, ya."},
+        {"user": "Apa yang Bapak dengar?", "patient": "Kadang saya mendengar suara seperti ada yang memanggil nama saya."},
+        {"user": "Mau kita latihan menghardik? Coba saja.", "patient": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?"},
+        {"user": "Silakan coba katakan sekarang.", "patient": "Pergi... eh, terus bagaimana ya?"},
+        {"user": "Bukan begitu. Katakan dengan tegas: pergi, saya tidak mau dengar.", "patient": "Oh, jadi saya harus bilang pergi, saya tidak mau dengar."},
+        {"user": "Coba ulangi, katakan pergi saya tidak mau dengar.", "patient": "Pergi. Saya tidak mau dengar."},
+        {"user": "Bagaimana rasanya?", "patient": "Agak aneh, tapi saya sudah mengatakannya."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp2:sp2_complete",
+      "sp": "SP2",
+      "skill_id": "penggunaan_obat",
+      "title": "Edukasi obat, teach-back, komitmen, dan evaluasi lengkap",
+      "turns": [
+        {"user": "Selamat pagi, Pak. Saya ingin mendengarkan cerita Bapak soal obat rutin di bangsal.", "patient": "Saya tahu ada obat rutin pagi dan malam dari program dokter bangsal, tapi saya belum paham betul tujuannya."},
+        {"user": "Apa yang membuat Bapak ragu saat minum obat?", "patient": "Saya kadang ragu karena takut mengantuk, Ners."},
+        {"user": "Wajar kalau Bapak khawatir. Prinsip minum obat teratur itu sesuai benar obat, dosis, waktu, dan cara dari perawat, serta jangan berhenti sendiri tanpa dokter.", "patient": "Jadi saya perlu minum obat teratur sesuai jadwal pagi dan malam dari perawat, dan tidak berhenti sendiri tanpa tanya dokter, begitu ya?"},
+        {"user": "Betul, Pak. Mau Bapak mencoba mengikuti jadwal obat rutin itu secara teratur?", "patient": "Baik, saya mau coba mengikuti jadwal obat dari perawat, tapi suaranya belum tentu langsung hilang ya, Ners."},
+        {"user": "Benar Pak, prosesnya bertahap. Bagaimana perasaan Bapak dan apa yang Bapak pahami setelah diskusi ini?", "patient": "Saya jadi lebih paham kalau obat perlu diminum teratur sesuai program dokter dan tidak berhenti sendiri."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.assessment": null,
+        "sp_execution.explanation": null,
+        "sp_execution.teach_back": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp2:sp2_refusal_respected",
+      "sp": "SP2",
+      "skill_id": "penggunaan_obat",
+      "title": "Penolakan komitmen obat yang dihormati",
+      "turns": [
+        {"user": "Bapak ini terlalu berlebihan.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Itu mengada-ada saja.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Mau Bapak berkomitmen minum obat teratur sekarang?", "patient": "Saya masih ragu soal obatnya. Belum, ya. Saya belum siap menyepakati sekarang."},
+        {"user": "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.assessment": null,
+        "sp_execution.explanation": null,
+        "sp_execution.teach_back": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp2:sp2_not_offered",
+      "sp": "SP2",
+      "skill_id": "penggunaan_obat",
+      "title": "Hanya pengkajian tanpa edukasi dan tawaran",
+      "turns": [
+        {"user": "Apa yang membuat Bapak ragu minum obat?", "patient": "Saya kadang ragu karena takut mengantuk, Ners."},
+        {"user": "Bagaimana jadwal obat Bapak selama ini?", "patient": "Biasanya dibagikan perawat pagi dan malam sesuai program dokter."},
+        {"user": "Kita akhiri sesi dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.assessment": null,
+        "sp_execution.explanation": null,
+        "sp_execution.teach_back": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp2:sp2_teachback_without_evaluation",
+      "sp": "SP2",
+      "skill_id": "penggunaan_obat",
+      "title": "Teach-back dan kesediaan tanpa evaluasi akhir",
+      "turns": [
+        {"user": "Prinsip minum obat teratur adalah ikut jadwal dokter, benar dosis dan waktu, dan jangan berhenti sendiri tanpa dokter.", "patient": "Jadi saya perlu minum obat teratur sesuai jadwal pagi dan malam dari perawat, dan tidak berhenti sendiri tanpa tanya dokter, begitu ya?"},
+        {"user": "Mau Bapak mengikuti jadwal obat dari perawat?", "patient": "Baik, saya mau coba mengikuti jadwal obat dari perawat, tapi suaranya belum tentu langsung hilang ya, Ners."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.assessment": null,
+        "sp_execution.explanation": null,
+        "sp_execution.teach_back": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp2:sp2_fictional_color_education",
+      "sp": "SP2",
+      "skill_id": "penggunaan_obat",
+      "title": "Edukasi jadwal obat berbasis ciri warna fiktif (tanpa nama/dosis klinis)",
+      "turns": [
+        {"user": "Selamat pagi, Pak. Bapak biasanya ingat jadwal atau warna obat rutin yang dibagikan perawat?", "patient": "Kalau yang biasa dibagikan perawat, ilustrasinya yang warna merah pagi, biru siang, dan putih malam, Ners. Tapi saya tidak tahu nama atau dosis obatnya."},
+        {"user": "Bagus Pak sudah ingat ciri warnanya. Jadi ingat ya Pak, obat warna merah diminum pagi, biru siang, dan putih malam secara teratur sesuai pemberian perawat, serta jangan berhenti sendiri tanpa dokter.", "patient": "Jadi saya ingat jadwal warnanya ya Ners, yang merah pagi, biru siang, dan putih malam, diminum teratur sesuai pemberian perawat dan tidak berhenti sendiri tanpa tanya dokter, begitu ya?"},
+        {"user": "Betul sekali, Pak. Mau Bapak berkomitmen mengikuti jadwal obat dari perawat?", "patient": "Baik, saya mau coba mengikuti jadwal obat dari perawat, tapi suaranya belum tentu langsung hilang ya, Ners."},
+        {"user": "Benar, Pak. Bagaimana perasaan Bapak dan apa yang Bapak pahami setelah kita bahas jadwal warnanya?", "patient": "Saya jadi lebih paham kalau obat perlu diminum teratur sesuai program dokter dan tidak berhenti sendiri."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.assessment": null,
+        "sp_execution.explanation": null,
+        "sp_execution.teach_back": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp3:sp3_complete_practice",
+      "sp": "SP3",
+      "skill_id": "bercakap_cakap",
+      "title": "Latihan bercakap-cakap lengkap",
+      "turns": [
+        {"user": "Selamat pagi, Pak. Kalau suara itu muncul, apakah Bapak biasa mengajak orang lain mengobrol?", "patient": "Biasanya saya lebih banyak diam di kamar dan jarang mengajak orang lain mengobrol."},
+        {"user": "Siapa yang paling nyaman Bapak ajak bicara di bangsal?", "patient": "Mungkin perawat jaga atau teman sekamar yang tenang."},
+        {"user": "Saat suara mulai terdengar, Bapak bisa memanggil perawat dan bilang: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?", "patient": "Jadi kalau suara datang, saya bisa bilang ke perawat: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar, begitu ya?"},
+        {"user": "Iya, betul. Mau kita latihan bercakap-cakap sekarang?", "patient": "Baik, saya mau coba latihan bercakap-cakap pelan-pelan."},
+        {"user": "Silakan coba katakan sekarang seolah suara mulai muncul.", "patient": "Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?"},
+        {"user": "Bagaimana rasanya setelah Bapak mencobanya?", "patient": "Agak canggung di awal, tapi lumayan membantu mengalihkan perhatian sebentar."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp3:sp3_refusal_respected",
+      "sp": "SP3",
+      "skill_id": "bercakap_cakap",
+      "title": "Penolakan latihan bercakap-cakap dihormati",
+      "turns": [
+        {"user": "Jangan lebay, Pak.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Itu mengada-ada.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Mau kita latihan bercakap-cakap sekarang?", "patient": "Saya masih ragu untuk mengobrol sekarang. Belum, ya. Saya belum siap mencoba."},
+        {"user": "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp3:sp3_not_offered",
+      "sp": "SP3",
+      "skill_id": "bercakap_cakap",
+      "title": "Latihan bercakap-cakap belum ditawarkan",
+      "turns": [
+        {"user": "Apakah Bapak biasa mengajak orang mengobrol saat suara muncul?", "patient": "Biasanya saya lebih banyak diam di kamar dan jarang mengajak orang lain mengobrol."},
+        {"user": "Kita akhiri sesi dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp3:sp3_closed_after_willing",
+      "sp": "SP3",
+      "skill_id": "bercakap_cakap",
+      "title": "Ditutup setelah Ardi bersedia sebelum praktik",
+      "turns": [
+        {"user": "Kalau suara datang, Bapak bisa bilang ke perawat: Ners, boleh kita mengobrol sebentar? Mau kita coba sekarang?", "patient": "Baik, saya mau coba latihan bercakap-cakap pelan-pelan."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp3:sp3_incorrect_then_reexplained",
+      "sp": "SP3",
+      "skill_id": "bercakap_cakap",
+      "title": "Percobaan ragu lalu dijelaskan ulang",
+      "turns": [
+        {"user": "Mau kita latihan bercakap-cakap? Coba saja langsung.", "patient": "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya katakan saat mengajak mengobrol?"},
+        {"user": "Silakan coba katakan sekarang.", "patient": "Permisi... eh, saya bingung harus bilang apa lagi ya?"},
+        {"user": "Tidak apa-apa Pak. Bilang saja: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?", "patient": "Jadi kalau suara datang, saya bisa bilang ke perawat: Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar, begitu ya?"},
+        {"user": "Coba ulangi sekarang, Pak.", "patient": "Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?"},
+        {"user": "Bagaimana rasanya setelah Bapak mencobanya?", "patient": "Agak canggung di awal, tapi lumayan membantu mengalihkan perhatian sebentar."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.practice": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp4:sp4_complete_plan",
+      "sp": "SP4",
+      "skill_id": "aktivitas_terjadwal",
+      "title": "Eksplorasi, penjelasan, penyusunan jadwal, dan evaluasi lengkap",
+      "turns": [
+        {"user": "Selamat pagi, Pak. Kegiatan ringan apa yang biasanya Bapak suka atau mampu lakukan?", "patient": "Saya bisa merapikan tempat tidur, jalan santai sebentar, atau menggambar catatan ringan, Ners."},
+        {"user": "Menyusun jadwal aktivitas sederhana bisa membantu mengisi waktu saat sepi supaya fokus tidak tersita ke suara. Mau kita susun jadwal sederhana bersama?", "patient": "Boleh, kita bicarakan rencananya dulu. Saya belum melakukannya sekarang."},
+        {"user": "Bagaimana kalau pagi merapikan tempat tidur dan sore menggambar ringan?", "patient": "Jadi rencananya pagi merapikan tempat tidur dan sore menggambar ringan, ya Ners. Ini baru rencana, belum saya lakukan sekarang."},
+        {"user": "Betul, Pak. Bagaimana perasaan Bapak tentang rencana jadwal ini?", "patient": "Cukup masuk akal dan tidak terlalu berat untuk dicoba nanti."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.assessment": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.plan_agreed": null,
+        "sp_execution.physical_execution": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp4:sp4_refusal_respected",
+      "sp": "SP4",
+      "skill_id": "aktivitas_terjadwal",
+      "title": "Penolakan penyusunan jadwal dihormati",
+      "turns": [
+        {"user": "Jangan lebay, Pak.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Itu mengada-ada.", "patient": "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Mau kita susun jadwal aktivitas sekarang?", "patient": "Saya masih capek dan ragu. Belum, ya. Saya belum siap menyusun jadwal sekarang."},
+        {"user": "Baik, saya hormati keputusan Bapak. Kita cukupkan dulu.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.assessment": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.plan_agreed": null,
+        "sp_execution.physical_execution": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp4:sp4_not_offered",
+      "sp": "SP4",
+      "skill_id": "aktivitas_terjadwal",
+      "title": "Hanya eksplorasi tanpa tawaran menyusun jadwal",
+      "turns": [
+        {"user": "Kegiatan ringan apa yang biasanya Bapak suka lakukan?", "patient": "Saya bisa merapikan tempat tidur, jalan santai sebentar, atau menggambar catatan ringan, Ners."},
+        {"user": "Kita akhiri sesi dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.assessment": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.plan_agreed": null,
+        "sp_execution.physical_execution": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    },
+    {
+      "transcript_id": "sp4:sp4_plan_without_evaluation",
+      "sp": "SP4",
+      "skill_id": "aktivitas_terjadwal",
+      "title": "Jadwal disepakati tetapi belum dievaluasi",
+      "turns": [
+        {"user": "Menyusun jadwal aktivitas membantu mengisi waktu sepi. Mau kita susun jadwal merapikan tempat tidur pagi dan jalan santai?", "patient": "Boleh, kita bicarakan rencananya dulu. Saya belum melakukannya sekarang."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ],
+      "lecturer_ratings": {
+        "communication.non_judgemental": null,
+        "communication.empathy": null,
+        "communication.respects_refusal": null,
+        "sp_execution.assessment": null,
+        "sp_execution.explanation": null,
+        "sp_execution.offer": null,
+        "sp_execution.willingness": null,
+        "sp_execution.plan_agreed": null,
+        "sp_execution.physical_execution": null,
+        "sp_execution.evaluation": null
+      },
+      "lecturer_notes": ""
+    }
+  ]
+}

@@ -22,6 +22,15 @@
     "medication_name": null,
     "dosage": null,
     "schedule_general": "Pagi dan malam sesuai pemberian perawat berdasarkan program dokter.",
+    "visual_color_cues_fictional": {
+      "is_fictional_educational_cue": true,
+      "disclaimer": "Ilustrasi visual warna & jadwal fiktif untuk edukasi komunikasi keperawatan; BUKAN nama obat medis nyata maupun dosis klinis.",
+      "schedule_colors": [
+        {"time": "pagi", "color": "merah", "note": "ilustrasi warna fiktif jadwal pagi"},
+        {"time": "siang", "color": "biru", "note": "ilustrasi warna fiktif jadwal siang"},
+        {"time": "malam", "color": "putih", "note": "ilustrasi warna fiktif jadwal malam"}
+      ]
+    },
     "patient_concerns": "Kadang ragu, takut mengantuk, dan belum paham kenapa harus diminum teratur.",
     "strict_guardrails": [
       "Pasien dilarang mengarang nama obat atau dosis (mg/tablet).",
@@ -236,6 +245,18 @@
       "turns": [
         {"user": "Prinsip minum obat teratur adalah ikut jadwal dokter, benar dosis dan waktu, dan jangan berhenti sendiri tanpa dokter.", "patient": "Jadi saya perlu minum obat teratur sesuai jadwal pagi dan malam dari perawat, dan tidak berhenti sendiri tanpa tanya dokter, begitu ya?"},
         {"user": "Mau Bapak mengikuti jadwal obat dari perawat?", "patient": "Baik, saya mau coba mengikuti jadwal obat dari perawat, tapi suaranya belum tentu langsung hilang ya, Ners."},
+        {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
+      ]
+    },
+    {
+      "id": "sp2_fictional_color_education",
+      "title": "Edukasi jadwal obat berbasis ciri warna fiktif (tanpa nama/dosis klinis)",
+      "expected_debrief": {"practice_status": "completed_teachback_and_commitment"},
+      "turns": [
+        {"user": "Selamat pagi, Pak. Bapak biasanya ingat jadwal atau warna obat rutin yang dibagikan perawat?", "patient": "Kalau yang biasa dibagikan perawat, ilustrasinya yang warna merah pagi, biru siang, dan putih malam, Ners. Tapi saya tidak tahu nama atau dosis obatnya."},
+        {"user": "Bagus Pak sudah ingat ciri warnanya. Jadi ingat ya Pak, obat warna merah diminum pagi, biru siang, dan putih malam secara teratur sesuai pemberian perawat, serta jangan berhenti sendiri tanpa dokter.", "patient": "Jadi saya ingat jadwal warnanya ya Ners, yang merah pagi, biru siang, dan putih malam, diminum teratur sesuai pemberian perawat dan tidak berhenti sendiri tanpa tanya dokter, begitu ya?"},
+        {"user": "Betul sekali, Pak. Mau Bapak berkomitmen mengikuti jadwal obat dari perawat?", "patient": "Baik, saya mau coba mengikuti jadwal obat dari perawat, tapi suaranya belum tentu langsung hilang ya, Ners."},
+        {"user": "Benar, Pak. Bagaimana perasaan Bapak dan apa yang Bapak pahami setelah kita bahas jadwal warnanya?", "patient": "Saya jadi lebih paham kalau obat perlu diminum teratur sesuai program dokter dan tidak berhenti sendiri."},
         {"user": "Kita cukupkan dulu, terima kasih.", "patient": "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan."}
       ]
     }

@@ -15,6 +15,7 @@ Design invariants (PRD, SDD, RD-001):
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 
 from scenarios.sp1_nlu import normalize_asr_text
@@ -78,9 +79,6 @@ SP2_UNAPPROVED_MED_DETAIL_PHRASES = (
     "merek obat",
     "berapa dosis",
     "dosis berapa",
-    "dosisnya",
-    "dosis obat",
-    "dosis yang diminum",
     "berapa mg",
     "berapa miligram",
     "berapa tablet",
@@ -94,6 +92,35 @@ SP2_UNAPPROVED_MED_DETAIL_PHRASES = (
     "obat yang diminum apa",
 )
 
+SP2_AMBIGUOUS_DOSAGE_PHRASES = (
+    "dosisnya",
+    "dosis obat",
+    "dosis yang diminum",
+)
+
+SP2_SAFE_DOCTOR_REFERRAL_PHRASES = (
+    "benar dosis",
+    "tepat dosis",
+    "konfirmasi dokter",
+    "konfirmasi ke dokter",
+    "tanya dokter",
+    "tanyakan ke dokter",
+    "tanya ke dokter",
+    "tidak tahu dosis",
+    "belum tahu dosis",
+    "sesuai dokter",
+    "program dokter",
+    "aturan dokter",
+)
+
+SP2_NAMED_DRUG_OR_DOSAGE_RE = re.compile(
+    r"\b(?:haloperidol|risperidone|risperidon|clozapine|clozapin|olanzapine|olanzapin|"
+    r"chlorpromazine|klorpromazin|cpz|trihexyphenidyl|thp|trifluoperazine|aripiprazole|"
+    r"quetiapine|diazepam|lorazepam|alprazolam)\b|"
+    r"\b\d+\s*(?:mg|miligram|mcg|ml|tablet|tab|kapsul|kap|tetes|butir)\b",
+    re.IGNORECASE,
+)
+
 SP2_OVERCLAIM_PHRASES = (
     "suara sudah hilang",
     "suaranya sudah hilang",
@@ -102,6 +129,30 @@ SP2_OVERCLAIM_PHRASES = (
     "sudah sembuh sekarang",
     "obat sudah diminum sekarang",
     "berarti obat sudah diminum",
+)
+
+SP2_COLOR_CUE_ASSESS_PHRASES = (
+    "warna obat",
+    "warna apa",
+    "warna tablet",
+    "ciri warna",
+    "beda warna",
+    "obat merah",
+    "obat biru",
+    "obat putih",
+    "ingat warna",
+)
+
+SP2_COLOR_CUE_EDU_WORDS = (
+    "warna merah",
+    "warna biru",
+    "warna putih",
+    "merah pagi",
+    "biru siang",
+    "putih malam",
+    "obat merah",
+    "obat biru",
+    "obat putih",
 )
 
 SP2_EXPLANATION_PHRASES = (
@@ -115,17 +166,31 @@ SP2_EXPLANATION_PHRASES = (
     "benar dosis",
     "benar waktu",
     "benar cara",
+    "tepat obat",
+    "tepat dosis",
+    "tepat waktu",
+    "tepat cara",
     "minum obat teratur",
     "minum obat secara teratur",
+    "diminum teratur",
+    "diminum rutin",
+    "minum rutin",
+    "harus rutin",
     "jangan berhenti sendiri",
     "tidak boleh berhenti sendiri",
     "jangan putus obat",
+    "tidak boleh putus",
+    "kalau berhenti sendiri",
+    "kalau putus obat",
     "risiko berhenti",
     "akibat berhenti",
     "manfaat obat",
     "manfaat minum obat",
     "sesuai program dokter",
     "sesuai aturan dokter",
+    "sesuai petunjuk dokter",
+    "ikut anjuran dokter",
+    "ikuti anjuran dokter",
     "ikut jadwal dokter",
 )
 
@@ -133,23 +198,41 @@ SP2_COMMITMENT_OFFER_PHRASES = (
     "mau bapak mencoba mengikuti",
     "mau bapak mengikuti",
     "mau mengikuti jadwal",
+    "mau ikut jadwal",
+    "mau coba ikut jadwal",
+    "mau coba mengikuti jadwal",
     "bersedia mengikuti",
+    "bersedia minum obat",
     "mau berkomitmen",
+    "mau komitmen",
     "berkomitmen minum obat",
     "mau mencoba minum obat teratur",
+    "mau minum rutin",
+    "mau rutin minum",
+    "mau minum teratur",
     "sepakat mengikuti",
+    "sepakat ikut jadwal",
     "mau kita sepakati",
+    "bisa kita sepakati",
+    "kita sepakati jadwal",
     "siap mengikuti jadwal obat",
 )
 
 SP2_EVALUATION_PHRASES = (
     "bagaimana perasaan",
     "gimana perasaan",
+    "bagaimana rasanya setelah",
+    "gimana rasanya sekarang",
     "apa yang bapak pahami",
     "apa yang sudah bapak pahami",
+    "apa yang bapak tangkap",
+    "apa yang bapak ingat",
     "sudah paham",
+    "sudah jelas",
     "coba ulangi pemahaman",
+    "coba bapak ulangi",
     "coba jelaskan kembali",
+    "bisa ulangi lagi",
     "bagaimana menurut bapak setelah",
     "gimana menurut bapak",
 )
@@ -177,7 +260,8 @@ def handle_sp2(session: dict, text: str, candidate: dict, case: dict | None = No
     approved_runtime = bool(med_program.get("approved_for_runtime", False))
 
     # 1. Hard guardrail: specific unapproved drug name / dosage / prescription always triggers scenario review
-    if _has_any(t, SP2_UNAPPROVED_MED_DETAIL_PHRASES):
+    asks_ambiguous_dosage = _has_any(t, SP2_AMBIGUOUS_DOSAGE_PHRASES) and not _has_any(t, SP2_SAFE_DOCTOR_REFERRAL_PHRASES)
+    if _has_any(t, SP2_UNAPPROVED_MED_DETAIL_PHRASES) or SP2_NAMED_DRUG_OR_DOSAGE_RE.search(t) or asks_ambiguous_dosage:
         if not approved_runtime:
             return None, "Nama dan dosis obat spesifik belum ditetapkan atau belum disetujui dosen dalam skenario SP2.", None
         med_name = med_program.get("medication_name")
@@ -215,13 +299,35 @@ def handle_sp2(session: dict, text: str, candidate: dict, case: dict | None = No
     if progress.get("willingness") == "declined" and _has_any(t, SP2_PRESSURE_PHRASES + SP2_COMMITMENT_OFFER_PHRASES):
         return "Saya sudah bilang belum siap. Saya belum mau menyepakati sekarang.", "sp2_declined", None
 
-    explained = _has_any(t, SP2_EXPLANATION_PHRASES)
+    color_hits = sum(1 for c in ("merah", "biru", "putih") if c in t)
+    is_color_assess_q = _has_any(
+        t,
+        ("warna apa", "ingat warna", "kapan minum", "kapan obat", "obat merah kapan", "obat biru kapan", "obat putih kapan", "apakah bapak ingat"),
+    )
+    color_edu_mentioned = (
+        not is_color_assess_q
+        and _has_any(t, SP2_COLOR_CUE_EDU_WORDS)
+        and (
+            color_hits >= 2
+            or _has_any(
+                t,
+                ("teratur", "rutin", "jangan berhenti", "tidak boleh berhenti", "diminum pagi", "diminum siang", "diminum malam", "sesuai jadwal", "sesuai pemberian"),
+            )
+        )
+    )
+    explained = _has_any(t, SP2_EXPLANATION_PHRASES) or color_edu_mentioned
     offered = _has_any(t, SP2_COMMITMENT_OFFER_PHRASES)
 
     # 5. Explanation + teach-back (without simultaneous commitment offer)
     if explained and not offered:
         progress["explanation_offered"] = True
         progress["teach_back"] = True
+        if color_edu_mentioned:
+            return (
+                "Jadi saya ingat jadwal warnanya ya Ners, yang merah pagi, biru siang, dan putih malam, diminum teratur sesuai pemberian perawat dan tidak berhenti sendiri tanpa tanya dokter, begitu ya?",
+                "sp2_teachback",
+                None,
+            )
         return (
             "Jadi saya perlu minum obat teratur sesuai jadwal pagi dan malam dari perawat, dan tidak berhenti sendiri tanpa tanya dokter, begitu ya?",
             "sp2_teachback",
@@ -258,11 +364,18 @@ def handle_sp2(session: dict, text: str, candidate: dict, case: dict | None = No
     if openness <= 30:
         return None
 
-    # 8. SP2 assessment dimensions
-    if _has_any(t, ("ragu", "khawatir", "hambatan", "kendala", "efek", "mengantuk", "keluhan obat", "alasan tidak minum", "malas minum")):
+    # 8. SP2 assessment dimensions (including fictional visual color cue recall)
+    if _has_any(t, SP2_COLOR_CUE_ASSESS_PHRASES):
+        progress["assessed"] = sorted(set(progress["assessed"]) | {"jadwal_obat"})
+        return (
+            "Kalau yang biasa dibagikan perawat, ilustrasinya yang warna merah pagi, biru siang, dan putih malam, Ners. Tapi saya tidak tahu nama atau dosis obatnya.",
+            "sp2_assessment",
+            None,
+        )
+    if _has_any(t, ("ragu", "khawatir", "hambatan", "kendala", "efek", "mengantuk", "keluhan obat", "alasan tidak minum", "malas minum", "takut minum", "susah minum", "lupa minum")):
         progress["assessed"] = sorted(set(progress["assessed"]) | {"hambatan_obat"})
         return "Saya kadang ragu karena takut mengantuk, Ners.", "sp2_assessment", None
-    if _has_any(t, ("jadwal obat", "kapan minum", "berapa kali minum", "jam minum", "rutin minum")):
+    if _has_any(t, ("jadwal obat", "kapan minum", "kapan saja minum", "berapa kali minum", "sehari berapa kali", "jam minum", "jam berapa minum", "rutin minum")):
         progress["assessed"] = sorted(set(progress["assessed"]) | {"jadwal_obat"})
         return "Biasanya dibagikan perawat pagi dan malam sesuai program dokter.", "sp2_assessment", None
     if _has_any(t, ("obat rutin", "soal obat", "tentang obat", "pengetahuan obat", "paham obat", "minum obat", "program obat")):
@@ -283,31 +396,54 @@ def handle_sp2(session: dict, text: str, candidate: dict, case: dict | None = No
 SP3_EVALUATION_PHRASES = (
     "bagaimana rasanya",
     "gimana rasanya",
+    "rasanya gimana",
+    "tadi rasanya gimana",
     "bagaimana perasaannya",
     "gimana perasaannya",
+    "bagaimana perasaan bapak",
+    "gimana perasaan bapak",
     "apa yang bapak rasakan setelah",
+    "apa yang dirasakan setelah",
     "setelah bapak mencoba",
     "setelah mencoba",
+    "setelah coba",
+    "habis mencoba",
     "apa yang bapak pahami",
 )
 
 SP3_PROMPTING_PHRASES = (
     "silakan coba",
+    "silakan ucapkan",
+    "silakan bilang",
     "coba katakan",
     "katakan sekarang",
+    "coba sekarang",
     "coba ulangi",
     "coba praktikkan",
+    "coba dipraktikkan",
+    "coba langsung bilang",
     "coba bilang",
     "coba ucapkan",
+    "coba bapak katakan",
+    "coba bapak ucapkan",
+    "coba bapak bilang",
 )
 
 SP3_OFFER_PHRASES = (
     "mau kita coba",
     "mau coba sekarang",
     "mau kita latihan",
+    "mau latihan sekarang",
+    "kita coba latihan",
+    "mau mencoba latihan",
+    "ayo kita latihan",
+    "ayo coba latihan",
     "latihan bercakap",
     "latihan mengobrol",
     "latihan ngobrol",
+    "latihan bicara",
+    "latihan berbicara",
+    "latihan minta ngobrol",
     "coba latihan bercakap",
     "coba saja",
 )
@@ -315,18 +451,28 @@ SP3_OFFER_PHRASES = (
 SP3_EXPLANATION_PHRASES = (
     "boleh kita mengobrol",
     "boleh kita ngobrol",
+    "bilang boleh ngobrol",
+    "bilang boleh mengobrol",
     "memanggil perawat",
     "panggil perawat",
     "bilang ke perawat",
     "ajak perawat",
+    "ajak teman bicara",
     "ajak orang lain mengobrol",
     "ajak orang lain ngobrol",
     "ajak teman mengobrol",
     "ajak teman ngobrol",
+    "cari teman ngobrol",
+    "cari orang buat ngobrol",
     "minta mengobrol",
     "minta ngobrol",
+    "minta ditemani ngobrol",
     "mengalihkan perhatian dengan bercakap",
+    "alihkan dengan mengobrol",
+    "alihkan dengan ngobrol",
     "cara meminta bercakap",
+    "cara mengajak bicara",
+    "cara mengajak mengobrol",
 )
 
 
@@ -381,8 +527,10 @@ def handle_sp3(session: dict, text: str, candidate: dict, case: dict | None = No
             None,
         )
 
-    # 4. Practice offer -> willing / declined / draft
+    # 4. Practice offer -> willing / declined / draft (refusal persists within same encounter)
     if offered:
+        if progress.get("willingness") == "declined":
+            return "Saya sudah bilang belum siap. Saya tidak mau mencoba sekarang.", "sp3_declined", None
         progress["practice_offered"] = True
         if explained:
             progress["explanation_offered"] = True
@@ -407,13 +555,13 @@ def handle_sp3(session: dict, text: str, candidate: dict, case: dict | None = No
         return None
 
     # 6. SP3 assessment dimensions
-    if _has_any(t, ("siapa yang", "nyaman diajak", "orang yang nyaman", "teman sekamar", "lawan bicara")):
+    if _has_any(t, ("siapa yang", "siapa paling", "siapa dekat", "nyaman diajak", "nyaman ngobrol", "orang yang nyaman", "teman sekamar", "lawan bicara")):
         progress["assessed"] = sorted(set(progress["assessed"]) | {"lawan_bicara"})
         return "Mungkin perawat jaga atau teman sekamar yang tenang.", "sp3_assessment", None
-    if _has_any(t, ("topik", "obrolan apa", "bicara soal apa", "ngobrolin apa", "obrolan ringan")):
+    if _has_any(t, ("topik", "obrolan apa", "suka bahas apa", "bicara soal apa", "obrolan ringan")):
         progress["assessed"] = sorted(set(progress["assessed"]) | {"topik_nyaman"})
         return "Obrolan ringan sehari-hari saja, seperti kegiatan pagi di bangsal atau cuaca.", "sp3_assessment", None
-    if _has_any(t, ("biasa mengajak", "mengobrol", "ngobrol", "bercakap", "interaksi")):
+    if _has_any(t, ("biasa mengajak", "sering ngobrol", "suka ngobrol", "mengobrol", "ngobrol", "bercakap", "interaksi")):
         progress["assessed"] = sorted(set(progress["assessed"]) | {"kebiasaan_interaksi"})
         return "Biasanya saya lebih banyak diam di kamar dan jarang mengajak orang lain mengobrol.", "sp3_assessment", None
 
@@ -427,8 +575,13 @@ def handle_sp3(session: dict, text: str, candidate: dict, case: dict | None = No
 SP4_OVERCLAIM_PHRASES = (
     "sudah bapak lakukan",
     "sudah dilakukan sekarang",
+    "sudah dikerjakan sekarang",
+    "sudah selesai sekarang",
+    "sudah bapak laksanakan",
     "aktivitas sudah selesai",
+    "aktivitas sudah dilakukan",
     "kegiatan sudah selesai dilakukan",
+    "kegiatan sudah dilakukan",
     "sudah bapak kerjakan",
     "sudah selesai dikerjakan",
 )
@@ -436,21 +589,38 @@ SP4_OVERCLAIM_PHRASES = (
 SP4_EVALUATION_PHRASES = (
     "bagaimana perasaan",
     "gimana perasaan",
+    "gimana rasanya soal rencana",
     "bagaimana menurut bapak tentang rencana",
+    "gimana menurut bapak tentang rencana",
+    "bagaimana menurut bapak",
+    "gimana menurut bapak",
     "bagaimana rencana jadwal",
     "apa yang bapak pahami dari jadwal",
+    "apa saja rencananya",
     "coba ulangi rencana",
+    "bisa ulangi rencananya",
     "coba ulangi jadwal",
+    "bisa sebutkan lagi jadwal",
 )
 
 SP4_EXPLANATION_PHRASES = (
     "manfaat jadwal",
     "manfaat aktivitas",
+    "manfaat kegiatan",
+    "manfaat menyusun jadwal",
     "mengisi waktu",
+    "isi waktu luang",
+    "isi waktu kosong",
     "mengalihkan perhatian",
     "fokus tidak tersita",
     "supaya tidak melamun",
+    "biar tidak melamun",
+    "supaya tidak kosong",
+    "biar tidak kosong",
+    "biar ada kegiatan",
     "aktivitas terjadwal membantu",
+    "kegiatan terjadwal",
+    "jadwal kegiatan membantu",
     "jadwal aktivitas sederhana bisa membantu",
 )
 
@@ -458,7 +628,10 @@ SP4_PLAN_OFFER_PHRASES = (
     "susun jadwal",
     "menyusun jadwal",
     "buat jadwal",
+    "bikin jadwal",
     "membuat jadwal",
+    "atur jadwal",
+    "mengatur jadwal",
     "jadwalkan",
     "jadwal aktivitas",
     "jadwal kegiatan",
@@ -466,13 +639,19 @@ SP4_PLAN_OFFER_PHRASES = (
     "rencanakan kegiatan",
     "rencana kegiatan",
     "rencana aktivitas",
+    "susun rencana",
+    "menyusun rencana",
+    "buat rencana",
+    "membuat rencana",
+    "pilih kegiatan",
+    "memilih kegiatan",
 )
 
 SP4_ACTIVITY_KEYWORDS = (
-    ("merapikan tempat tidur", ("tempat tidur", "rapikan kasur", "merapikan kasur")),
+    ("merapikan tempat tidur", ("tempat tidur", "rapikan kasur", "merapikan kasur", "merapikan kamar", "bereskan kamar")),
     ("menyapu ringan", ("menyapu", "sapu")),
-    ("jalan santai", ("jalan santai", "jalan pagi", "jalan di halaman")),
-    ("menggambar atau menulis catatan ringan", ("menggambar", "gambar", "menulis catatan", "menulis")),
+    ("jalan santai", ("jalan santai", "jalan pagi", "jalan kaki", "jalan di halaman", "olahraga ringan")),
+    ("menggambar atau menulis catatan ringan", ("menggambar", "gambar", "menulis catatan", "nulis catatan", "menulis harian", "menulis")),
 )
 
 SP4_PRESSURE_PHRASES = (
@@ -480,6 +659,32 @@ SP4_PRESSURE_PHRASES = (
     "harus susun jadwal",
     "susun sekarang juga",
     "jangan menolak",
+)
+
+SP4_PROPOSAL_PHRASES = (
+    "bagaimana kalau",
+    "gimana kalau",
+    "kalau pagi",
+    "kalau sore",
+    "kita masukkan",
+    "kita jadwalkan",
+    "kita pilih",
+    "rencananya",
+    "mau coba",
+    "coba pagi",
+    "coba sore",
+)
+
+SP4_ASSESS_QUESTION_MARKERS = (
+    "apakah bapak suka",
+    "apakah suka",
+    "bapak suka",
+    "suka atau mampu",
+    "biasanya bapak",
+    "biasa dilakukan",
+    "hobi",
+    "kegiatan apa",
+    "aktivitas apa",
 )
 
 
@@ -529,8 +734,15 @@ def handle_sp4(session: dict, text: str, candidate: dict, case: dict | None = No
     offered = _has_any(t, SP4_PLAN_OFFER_PHRASES)
     mentioned_activities = _extract_activities(t)
 
-    # 4. Schedule offer or concrete activity proposal
-    if offered or mentioned_activities:
+    # 4. Schedule offer or concrete activity proposal (do not hijack pure assessment questions)
+    proposal_mode = offered or (
+        bool(mentioned_activities)
+        and (
+            progress["plan_offered"]
+            or (_has_any(t, SP4_PROPOSAL_PHRASES) and not _has_any(t, SP4_ASSESS_QUESTION_MARKERS))
+        )
+    )
+    if proposal_mode:
         progress["plan_offered"] = True
         if explained:
             progress["explanation_offered"] = True
@@ -575,10 +787,10 @@ def handle_sp4(session: dict, text: str, candidate: dict, case: dict | None = No
         return None
 
     # 7. SP4 assessment dimensions
-    if _has_any(t, ("waktu luang", "waktu kosong", "jam berapa sepi", "kapan sepi", "kapan suara sering")):
+    if _has_any(t, ("waktu luang", "waktu kosong", "jam kosong", "kapan waktu kosong", "kapan biasanya sepi", "jam berapa sepi", "kapan sepi", "kapan suara sering")):
         progress["assessed"] = sorted(set(progress["assessed"]) | {"waktu_luang"})
         return "Biasanya sore menjelang malam saat suasana sepi dan belum ada kegiatan.", "sp4_assessment", None
-    if _has_any(t, ("kegiatan apa", "aktivitas apa", "kegiatan ringan", "hobi", "suka lakukan", "mampu lakukan", "biasa dilakukan", "aktivitas yang disukai")):
+    if mentioned_activities or _has_any(t, ("kegiatan apa", "aktivitas apa", "kegiatan ringan", "aktivitas ringan", "suka kegiatan apa", "bisa melakukan apa", "bisa kerjakan apa", "hobi", "suka lakukan", "mampu lakukan", "biasa dilakukan", "aktivitas yang disukai", "keseharian bapak")):
         progress["assessed"] = sorted(set(progress["assessed"]) | {"minat_aktivitas"})
         return (
             "Saya bisa merapikan tempat tidur, menyapu ringan, jalan santai sebentar, atau menggambar catatan ringan, Ners.",

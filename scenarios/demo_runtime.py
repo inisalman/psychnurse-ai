@@ -11,11 +11,12 @@ from pathlib import Path
 from scenarios.clinical_fact_guard import check_clinical_fact, normalize_text
 from scenarios.contextual_behavior import new_encounter, transition
 from scenarios.debrief_sp2_sp4 import evaluate_sp_session
-from scenarios.sp1_nlu import classify_communication, parse_student_utterance
+from scenarios.sp1_nlu import classify_communication, normalize_asr_text, parse_student_utterance
 from scenarios.sp_handlers import (
     EMPTY_SP2_PROGRESS,
     EMPTY_SP3_PROGRESS,
     EMPTY_SP4_PROGRESS,
+    SP2_NAMED_DRUG_OR_DOSAGE_RE,
     handle_sp2,
     handle_sp3,
     handle_sp4,
@@ -189,6 +190,8 @@ def response_for(case, session, text, candidate, event):
         sp4 = handle_sp4(session, text, candidate, case)
         if sp4:
             return sp4
+    if SP2_NAMED_DRUG_OR_DOSAGE_RE.search(normalize_asr_text(text)):
+        return None, "Nama dan dosis obat spesifik belum ditetapkan atau belum disetujui dosen dalam skenario.", None
     if any(p in t for p in ("berapa lama", "berapa menit", "dosis", "nama obat", "obat apa", "diagnosis")):
         return None, "Detail yang ditanyakan belum ditetapkan dalam profil Ardi.", None
     if candidate["candidate_state"]["openness"] <= 30:
@@ -233,11 +236,11 @@ def response_for(case, session, text, candidate, event):
     if any(p in t for p in ("halo", "selamat", "pagi", "siang", "sore")):
         return "Iya, selamat datang. Kita ngobrol pelan-pelan, ya.", "greeting", None
     if session["sp"] == "SP2":
-        return "Saya mau mendengarkan penjelasannya. Untuk obatnya, saya perlu mengikuti program dokter yang sudah ditetapkan, ya?", "sp2_draft", None
+        return "Saya mau mendengarkan penjelasannya. Untuk obatnya, saya perlu mengikuti program dokter yang sudah ditetapkan, ya?", "sp2_fallback", None
     if session["sp"] == "SP3":
-        return "Iya, saya mau coba mengobrol. Kita mulai pelan-pelan, ya.", "sp3_draft", None
+        return "Iya, saya mau coba mengobrol. Kita mulai pelan-pelan, ya.", "sp3_fallback", None
     if session["sp"] == "SP4":
-        return "Kegiatan ringan seperti apa yang mau kita rencanakan?", "sp4_draft", None
+        return "Kegiatan ringan seperti apa yang mau kita rencanakan?", "sp4_fallback", None
     return "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?", "clarification", None
 
 
@@ -347,6 +350,55 @@ class DemoStore:
                     "openness": session["state"]["openness"],
                 })
                 response, routing = None, "sp_changed_without_claiming_success"
+            elif kind == "continue_next_sp":
+                if session["state"]["lifecycle"] != "closed":
+                    raise ValueError("Tutup sesi terlebih dahulu sebelum melanjutkan ke SP berikutnya")
+                sp_order = ("SP1", "SP2", "SP3", "SP4")
+                prev_sp = session.get("sp", "SP1")
+                if sp is not None:
+                    if sp not in sp_order:
+                        raise ValueError("Sesi SP tujuan tidak dikenal")
+                    target_sp = sp
+                else:
+                    cur_idx = sp_order.index(prev_sp) if prev_sp in sp_order else 0
+                    if cur_idx + 1 >= len(sp_order):
+                        raise ValueError("Sudah berada di stasiun SP terakhir (SP4)")
+                    target_sp = sp_order[cur_idx + 1]
+                previous_id = session["id"]
+                prev_state = deepcopy(session["state"])
+                prev_transitions = deepcopy(session.get("sp_transitions") or [])
+                session = self._new_session(
+                    learner,
+                    target_sp,
+                    session["profile_id"],
+                    variation=session.get("variation", "standard"),
+                )
+                # Carry over relationship state WITHOUT claiming prior SP was achieved
+                session["state"]["trust"] = prev_state.get("trust", session["state"]["trust"])
+                session["state"]["distress"] = prev_state.get("distress", session["state"]["distress"])
+                session["state"]["openness"] = prev_state.get("openness", session["state"]["openness"])
+                if "relationship_memory" in prev_state:
+                    session["state"]["relationship_memory"] = deepcopy(prev_state["relationship_memory"])
+                session["state"]["lifecycle"] = "active"
+                session["state"]["dismissals"] = 0
+                session["state"]["repair_steps"] = 0
+                session["entry_mode"] = "continued_from_session"
+                session["continued_from"] = {
+                    "session_id": previous_id,
+                    "from_sp": prev_sp,
+                    "to_sp": target_sp,
+                    "prior_sp_assumed_achieved": False,
+                }
+                session["sp_transitions"] = prev_transitions + [{
+                    "from": prev_sp,
+                    "to": target_sp,
+                    "from_session_id": previous_id,
+                    "prior_sp_assumed_achieved": False,
+                    "trust": session["state"]["trust"],
+                    "openness": session["state"]["openness"],
+                }]
+                db.execute("INSERT INTO sessions VALUES (?,?,?)", (session["id"], session["learner"], json.dumps(session)))
+                response, routing = None, "continued_to_next_sp"
             elif kind == "retry_same":
                 if session["state"]["lifecycle"] != "closed":
                     raise ValueError("Tutup sesi sebelum mengulang kasus yang sama")

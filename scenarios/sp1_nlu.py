@@ -70,6 +70,26 @@ ASR_TOKEN_MAP = {
     "beneran": "nyata",
     "khayalan": "halusinasi",
     "ngada": "mengada",
+    # SP2-SP4 spoken & Web Speech API variants
+    "ngantuk": "mengantuk",
+    "berenti": "berhenti",
+    "brenti": "berhenti",
+    "obatnya": "obat",
+    "minumnya": "minum",
+    "jadwalnya": "jadwal",
+    "latian": "latihan",
+    "praktekin": "praktikkan",
+    "praktekan": "praktikkan",
+    "ngajak": "mengajak",
+    "ngobrolin": "ngobrol",
+    "ngobrolnya": "ngobrol",
+    "nyusun": "menyusun",
+    "nyapu": "menyapu",
+    "rapihin": "merapikan",
+    "beresin": "merapikan",
+    "ngelakuin": "melakukan",
+    "kegiatannya": "kegiatan",
+    "aktivitasnya": "aktivitas",
 }
 
 DISMISSIVE_PHRASES = (

@@ -1,0 +1,323 @@
+"""PsychNurse AI Full-Stack Server (Student & Lecturer Dashboard, SP1–SP4).
+
+Run locally:
+  python3 app_fullstack.py
+  python3 app_fullstack.py --seed-demo
+  python3 app_fullstack.py --llm-url http://127.0.0.1:8081 --llm-model student-qwen3-1.7b-sp1-v1
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from scenarios.demo_runtime import CASE_VARIATIONS, DemoStore, ROOT, SP_SPECS
+from scenarios.fullstack_store import AuthError, ConflictError, FullStackStore
+from scenarios.live_rewrite import LiveRewriteAdapter
+
+COOKIE_NAME = "psychnurse_token"
+MAX_BODY_BYTES = 32_768
+
+
+def _extract_token(headers) -> str | None:
+    auth = headers.get("Authorization") or ""
+    if auth.lower().startswith("bearer "):
+        tok = auth[7:].strip()
+        if tok:
+            return tok
+    cookie_header = headers.get("Cookie")
+    if cookie_header:
+        cookie = SimpleCookie()
+        try:
+            cookie.load(cookie_header)
+        except Exception:
+            return None
+        morsel = cookie.get(COOKIE_NAME)
+        if morsel and morsel.value:
+            return morsel.value
+    return None
+
+
+def make_fullstack_handler(store: FullStackStore, *, mode_label: str = "DETERMINISTIC RULES BASELINE", demo_seeded: bool = False):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            # Keep test output clean while still usable in server mode if overridden
+            return
+
+        def send_json(self, status: int, data: dict, *, set_cookie: str | None = None):
+            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            if set_cookie is not None:
+                self.send_header("Set-Cookie", set_cookie)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def send_html(self, status: int, path: Path):
+            body = path.read_bytes()
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _read_json_body(self) -> dict:
+            raw_len = self.headers.get("Content-Length", "0")
+            try:
+                length = int(raw_len)
+            except ValueError as exc:
+                raise ValueError("Header Content-Length tidak valid.") from exc
+            if length == 0:
+                return {}
+            if not 0 < length <= MAX_BODY_BYTES:
+                raise ValueError("Ukuran permintaan melebihi batas.")
+            raw = self.rfile.read(length)
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise ValueError("Format JSON tidak valid.") from exc
+            if not isinstance(data, dict):
+                raise ValueError("Permintaan harus berupa objek JSON.")
+            return data
+
+        def _require_user(self) -> dict:
+            return store.authenticate_token(_extract_token(self.headers))
+
+        def _cookie_value(self, token: str) -> str:
+            return f"{COOKIE_NAME}={token}; HttpOnly; SameSite=Lax; Path=/"
+
+        def _clear_cookie_value(self) -> str:
+            return f"{COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"
+
+        def _handle_exception(self, exc: Exception):
+            if isinstance(exc, AuthError):
+                return self.send_json(401, {"error": str(exc)})
+            if isinstance(exc, PermissionError):
+                return self.send_json(403, {"error": str(exc)})
+            if isinstance(exc, LookupError):
+                return self.send_json(404, {"error": str(exc)})
+            if isinstance(exc, ConflictError):
+                return self.send_json(409, {"error": str(exc)})
+            if isinstance(exc, (ValueError, KeyError, TypeError)):
+                return self.send_json(400, {"error": str(exc)})
+            return self.send_json(500, {"error": "Terjadi kesalahan internal server."})
+
+        def do_GET(self):
+            parsed = urlparse(self.path)
+            path = parsed.path.rstrip("/") or "/"
+            query = parse_qs(parsed.query)
+            try:
+                if path == "/":
+                    return self.send_html(200, ROOT / "web/app.html")
+                if path == "/demo":
+                    return self.send_html(200, ROOT / "web/demo.html")
+                if path == "/api/meta":
+                    sps = [
+                        {
+                            "id": sp_id,
+                            "skill_id": spec.get("skill_id"),
+                            "title": spec.get("title") or sp_id,
+                            "briefing": spec.get("briefing"),
+                        }
+                        for sp_id, spec in SP_SPECS.items()
+                    ]
+                    return self.send_json(
+                        200,
+                        {
+                            "sps": sps,
+                            "variations": list(CASE_VARIATIONS.values()),
+                            "mode": mode_label,
+                            "demo_seeded": demo_seeded,
+                        },
+                    )
+                if path == "/api/auth/me":
+                    user = self._require_user()
+                    return self.send_json(200, {"user": user})
+                if path == "/api/attempts":
+                    user = self._require_user()
+                    ctx = (query.get("context_type") or [None])[0]
+                    sp = (query.get("sp") or [None])[0]
+                    return self.send_json(200, {"attempts": store.list_my_attempts(user, context_type=ctx, sp=sp)})
+                if path.startswith("/api/attempts/"):
+                    parts = path.split("/")
+                    if len(parts) == 4 and parts[3]:
+                        user = self._require_user()
+                        return self.send_json(200, store.get_attempt(user, parts[3]))
+                if path == "/api/student/classes":
+                    user = self._require_user()
+                    return self.send_json(200, {"classes": store.list_student_classes(user)})
+                if path == "/api/lecturer/classes":
+                    user = self._require_user()
+                    return self.send_json(200, {"classes": store.list_lecturer_classes(user)})
+                if path.startswith("/api/lecturer/classes/"):
+                    parts = path.split("/")
+                    if len(parts) == 5 and parts[4]:
+                        user = self._require_user()
+                        return self.send_json(200, store.get_lecturer_class_overview(user, parts[4]))
+                return self.send_json(404, {"error": "Endpoint tidak ditemukan."})
+            except Exception as exc:
+                return self._handle_exception(exc)
+
+        def do_POST(self):
+            origin = self.headers.get("Origin")
+            if origin and urlparse(origin).netloc != self.headers.get("Host"):
+                return self.send_json(403, {"error": "Asal permintaan tidak sesuai."})
+            parsed = urlparse(self.path)
+            path = parsed.path.rstrip("/") or "/"
+            try:
+                data = self._read_json_body()
+
+                if path == "/api/auth/register":
+                    user = store.register_user(
+                        data.get("username", ""),
+                        data.get("display_name", ""),
+                        data.get("password", ""),
+                        role=data.get("role", "student"),
+                    )
+                    login_res = store.login(data.get("username", ""), data.get("password", ""))
+                    return self.send_json(
+                        201,
+                        {"user": user, "token": login_res["token"]},
+                        set_cookie=self._cookie_value(login_res["token"]),
+                    )
+
+                if path == "/api/auth/login":
+                    login_res = store.login(data.get("username", ""), data.get("password", ""))
+                    return self.send_json(
+                        200,
+                        {"user": login_res["user"], "token": login_res["token"]},
+                        set_cookie=self._cookie_value(login_res["token"]),
+                    )
+
+                if path == "/api/auth/logout":
+                    store.logout(_extract_token(self.headers))
+                    return self.send_json(200, {"ok": True}, set_cookie=self._clear_cookie_value())
+
+                user = self._require_user()
+
+                if path == "/api/attempts":
+                    res = store.create_attempt(
+                        user,
+                        sp=data.get("sp", "SP1"),
+                        variation=data.get("variation", "standard"),
+                        profile_id=data.get("profile_id", "PSY-AH-001"),
+                        assignment_id=data.get("assignment_id"),
+                    )
+                    return self.send_json(201, res)
+
+                if path.startswith("/api/attempts/") and path.endswith("/action"):
+                    parts = path.split("/")
+                    if len(parts) == 5 and parts[3]:
+                        res = store.act_on_attempt(
+                            user,
+                            parts[3],
+                            revision=int(data["revision"]),
+                            request_id=data["request_id"],
+                            kind=data["kind"],
+                            message=data.get("message", ""),
+                            sp=data.get("sp"),
+                        )
+                        return self.send_json(200, res)
+
+                if path == "/api/student/classes/join":
+                    cls = store.join_class(user, data.get("join_code", ""))
+                    return self.send_json(200, {"class": cls})
+
+                if path == "/api/lecturer/classes":
+                    cls = store.create_class(user, data.get("name", ""), data.get("description", ""))
+                    return self.send_json(201, {"class": cls})
+
+                if path.startswith("/api/lecturer/classes/") and path.endswith("/assignments"):
+                    parts = path.split("/")
+                    if len(parts) == 6 and parts[4]:
+                        asg = store.create_assignment(
+                            user,
+                            parts[4],
+                            title=data.get("title", ""),
+                            sp=data.get("sp", "SP1"),
+                            variation=data.get("variation", "standard"),
+                            instructions=data.get("instructions", ""),
+                            profile_id=data.get("profile_id", "PSY-AH-001"),
+                        )
+                        return self.send_json(201, {"assignment": asg})
+
+                return self.send_json(404, {"error": "Endpoint tidak ditemukan."})
+            except Exception as exc:
+                return self._handle_exception(exc)
+
+    return Handler
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="PsychNurse AI Full-Stack Server (Student & Lecturer Dashboard)")
+    parser.add_argument("--port", type=int, default=8780)
+    parser.add_argument("--db", default=str(ROOT / "data/local_demo/fullstack.sqlite3"))
+    parser.add_argument("--seed-demo", action="store_true", help="Isi akun & kelas contoh lokal secara idempoten.")
+    parser.add_argument(
+        "--llm-url",
+        default=None,
+        help="Opsional: URL server OpenAI-compatible (mis. http://127.0.0.1:8081) untuk mode rewrite student/teacher.",
+    )
+    parser.add_argument("--llm-model", default="student-qwen3-1.7b-sp1-v1")
+    parser.add_argument("--llm-max-retries", type=int, default=1, choices=[0, 1])
+    return parser
+
+
+def create_server(
+    *,
+    db_path: str | Path,
+    host: str = "127.0.0.1",
+    port: int = 8780,
+    seed_demo: bool = False,
+    llm_url: str | None = None,
+    llm_model: str = "student-qwen3-1.7b-sp1-v1",
+    llm_max_retries: int = 1,
+) -> tuple[ThreadingHTTPServer, FullStackStore]:
+    base_demo = DemoStore(db_path)
+    sim_store = (
+        LiveRewriteAdapter(
+            base_demo,
+            llm_url=llm_url,
+            llm_model=llm_model,
+            max_retries=llm_max_retries,
+        )
+        if llm_url
+        else base_demo
+    )
+    store = FullStackStore(db_path, sim_store=sim_store)
+    if seed_demo:
+        store.seed_demo_data()
+    mode = f"LLM REWRITE ({llm_model} @ {llm_url})" if llm_url else "DETERMINISTIC RULES BASELINE"
+    server = ThreadingHTTPServer((host, port), make_fullstack_handler(store, mode_label=mode, demo_seeded=seed_demo))
+    return server, store
+
+
+if __name__ == "__main__":
+    args = build_parser().parse_args()
+    server, store = create_server(
+        db_path=args.db,
+        port=args.port,
+        seed_demo=args.seed_demo,
+        llm_url=args.llm_url,
+        llm_model=args.llm_model,
+        llm_max_retries=args.llm_max_retries,
+    )
+    mode = f"LLM REWRITE ({args.llm_model} @ {args.llm_url})" if args.llm_url else "DETERMINISTIC RULES BASELINE"
+    print(f"PsychNurse Full-Stack: http://127.0.0.1:{args.port} [{mode}]", flush=True)
+    if args.seed_demo:
+        print("Akun demo aktif: dosen.salman / demo1234 | mhs.ayu / demo1234 | mhs.bima / demo1234", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.server_close()

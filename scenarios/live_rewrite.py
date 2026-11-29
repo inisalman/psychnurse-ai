@@ -70,12 +70,14 @@ class LiveRewriteAdapter:
         llm_url: str | None = None,
         llm_model: str = "qwen3-4b-q4",
         max_retries: int = 1,
+        allowed_sps: tuple[str, ...] | set[str] | frozenset[str] = ("SP1",),
         generate_fn=None,
     ):
         self.store = store
         self.llm_url = llm_url
         self.llm_model = llm_model
         self.max_retries = max(0, min(1, int(max_retries)))
+        self.allowed_sps = frozenset(sp.upper() for sp in allowed_sps)
         self._generate_fn = generate_fn
 
     def create(self, learner, sp="SP1", profile_id="PSY-AH-001", variation="standard"):
@@ -108,14 +110,36 @@ class LiveRewriteAdapter:
         if kind != "message" or result.get("review_required") or not result.get("response"):
             return result
 
+        active_sp = (result["session"].get("sp") or "SP1").upper()
+        if active_sp not in self.allowed_sps:
+            meta_locked = {
+                "mode": "rules_locked",
+                "reason": "sp_rules_only",
+                "sp": active_sp,
+                "routing": result.get("routing"),
+                "fallback": None,
+                "retries": 0,
+            }
+            history = result["session"].get("history") or []
+            if history:
+                history[-1]["rewrite_meta"] = meta_locked
+            result["rewrite_meta"] = meta_locked
+            return result
+
         plan = plan_from_store_result(result)
         if not plan.get("call_model") or plan.get("routing") not in CONVERSATION_ROUTINGS:
-            result["rewrite_meta"] = {
+            meta_locked = {
                 "mode": "rules_locked",
+                "reason": "guardrail_or_sp_state",
+                "sp": active_sp,
                 "routing": plan.get("routing"),
                 "fallback": None,
                 "retries": 0,
             }
+            history = result["session"].get("history") or []
+            if history:
+                history[-1]["rewrite_meta"] = meta_locked
+            result["rewrite_meta"] = meta_locked
             return result
 
         active_pid = result["session"].get("profile_id") or "PSY-AH-001"
@@ -141,20 +165,25 @@ class LiveRewriteAdapter:
                 else:
                     displayed, meta = apply_model_text(plan, retry_gen.get("response"))
 
-        # Update displayed response and last history item text (simulator state/debrief routing stays untouched)
-        if displayed and displayed != result["response"]:
-            result["response"] = displayed
-            history = result["session"].get("history") or []
-            if history:
-                history[-1]["patient"] = displayed
-                history[-1]["rule_response"] = plan["rule_response"]
-
-        result["rewrite_meta"] = {
+        rewrite_meta = {
             "mode": "llm_rewrite" if not meta.get("fallback") else "fallback_to_rules",
             "model": self.llm_model,
+            "sp": active_sp,
             "routing": plan.get("routing"),
             "fallback": meta.get("fallback"),
             "retries": retries,
             "latency_s": round(gen.get("latency_s") or 0.0, 3),
         }
+
+        # Update displayed response and last history item text (simulator state/debrief routing stays untouched)
+        history = result["session"].get("history") or []
+        if displayed and displayed != result["response"]:
+            result["response"] = displayed
+            if history:
+                history[-1]["patient"] = displayed
+                history[-1]["rule_response"] = plan["rule_response"]
+        if history:
+            history[-1]["rewrite_meta"] = rewrite_meta
+
+        result["rewrite_meta"] = rewrite_meta
         return result
