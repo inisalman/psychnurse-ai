@@ -1,0 +1,16 @@
+{
+  "name": "psychnurse-playground",
+  "version": "0.1.0",
+  "private": true,
+  "description": "2D Pixel Art Semi-MMORPG Playground (Taman & Ruang Diskusi) untuk latihan mahasiswa dan evaluasi dosen",
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c cyan,green \"pnpm --filter @playground/server dev\" \"pnpm --filter @playground/client dev\"",
+    "dev:server": "pnpm --filter @playground/server dev",
+    "dev:client": "pnpm --filter @playground/client dev",
+    "build": "pnpm --filter @playground/shared build && pnpm --filter @playground/server build && pnpm --filter @playground/client build",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
