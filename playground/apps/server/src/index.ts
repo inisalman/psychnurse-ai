@@ -7,6 +7,12 @@ import wsTransportPkg from "@colyseus/ws-transport";
 import { WorldRoom } from "./rooms/WorldRoom.js";
 import { createLiveKitToken } from "./services/livekit.js";
 import { sessionLogger } from "./services/sessionLogger.js";
+import {
+  ElevenLabsError,
+  getElevenLabsStatus,
+  synthesizeElevenLabsSpeech,
+  type TtsCharacter,
+} from "./services/elevenlabs.js";
 
 const { Server } = colyseus;
 const { WebSocketTransport } = wsTransportPkg;
@@ -15,7 +21,22 @@ const PORT = Number(process.env.PORT || 2567);
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "*";
 
 const app = express();
-app.use(cors({ origin: CLIENT_ORIGIN === "*" ? true : CLIENT_ORIGIN }));
+const allowedOrigins =
+  CLIENT_ORIGIN === "*"
+    ? true
+    : Array.from(
+        new Set([
+          CLIENT_ORIGIN,
+          "http://localhost:5173",
+          "http://127.0.0.1:5173",
+        ]),
+      );
+app.use(
+  cors({
+    origin: allowedOrigins,
+    exposedHeaders: ["X-TTS-Provider", "X-TTS-Cache", "X-TTS-Model"],
+  }),
+);
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
@@ -24,6 +45,47 @@ app.get("/health", (_req, res) => {
     service: "psychnurse-playground-server",
     timestamp: new Date().toISOString(),
   });
+});
+
+app.get("/api/tts/status", (_req, res) => {
+  res.json(getElevenLabsStatus());
+});
+
+app.post("/api/tts", async (req, res) => {
+  const { text, character } = req.body ?? {};
+  const normalizedChar: TtsCharacter =
+    character === "patient" ? "patient" : "preceptor";
+
+  if (typeof text !== "string" || !text.trim()) {
+    res.status(400).json({ error: "Field text wajib diisi." });
+    return;
+  }
+
+  try {
+    const result = await synthesizeElevenLabsSpeech({
+      text,
+      character: normalizedChar,
+    });
+    res.setHeader("Content-Type", result.contentType);
+    res.setHeader("Cache-Control", "private, max-age=3600");
+    res.setHeader("X-TTS-Provider", "elevenlabs");
+    res.setHeader("X-TTS-Cache", result.cached ? "HIT" : "MISS");
+    res.setHeader("X-TTS-Model", result.modelId);
+    res.send(result.audio);
+  } catch (error) {
+    if (error instanceof ElevenLabsError) {
+      res.status(error.statusCode).json({
+        error: error.message,
+        code: error.code,
+      });
+      return;
+    }
+    console.error("[ElevenLabs] Unexpected TTS error:", error);
+    res.status(500).json({
+      error: "Terjadi kendala saat membuat audio ElevenLabs.",
+      code: "internal_error",
+    });
+  }
 });
 
 app.post("/api/livekit-token", async (req, res) => {

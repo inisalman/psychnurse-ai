@@ -10,7 +10,7 @@ import {
   type ShiftStoryStep,
 } from "@playground/shared";
 import type { SessionTranscriptTurn } from "../services/sessionAdapter";
-import { stopSpeaking } from "../services/voiceService";
+import { stopSpeaking, type TtsProvider } from "../services/voiceService";
 
 export interface StudentProfile {
   name: string;
@@ -95,6 +95,9 @@ interface GameStoreState {
 
   // Audio & Live Voice Session
   audioEnabled: boolean;
+  ttsProvider: TtsProvider;
+  elevenLabsConfigured: boolean | null;
+  ttsNotice: string | null;
   voiceSession: ActiveVoiceSession | null;
   transcriptDrawerOpen: boolean;
 
@@ -132,6 +135,9 @@ interface GameStoreState {
   setDialogueAnchor: (anchor: DialogueAnchor | null) => void;
 
   toggleAudioEnabled: () => void;
+  selectTtsProvider: (provider: TtsProvider) => void;
+  setElevenLabsStatus: (configured: boolean, warning?: string | null) => void;
+  setTtsNotice: (notice: string | null) => void;
   startVoiceSession: (params: {
     caseId: string;
     patientName: string;
@@ -185,6 +191,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   replayNonce: 0,
 
   audioEnabled: true,
+  ttsProvider: "browser",
+  elevenLabsConfigured: null,
+  ttsNotice: null,
   voiceSession: null,
   transcriptDrawerOpen: false,
 
@@ -279,8 +288,27 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set((s) => {
       const next = !s.audioEnabled;
       if (!next) stopSpeaking();
-      return { audioEnabled: next };
+      return { audioEnabled: next, ttsNotice: next ? s.ttsNotice : null };
     }),
+
+  selectTtsProvider: (provider) =>
+    set({
+      ttsProvider: provider,
+      audioEnabled: true,
+      ttsNotice: null,
+    }),
+
+  setElevenLabsStatus: (configured, warning = null) =>
+    set((s) => ({
+      elevenLabsConfigured: configured,
+      ttsProvider:
+        s.elevenLabsConfigured === null && configured
+          ? "elevenlabs"
+          : s.ttsProvider,
+      ttsNotice: warning ?? s.ttsNotice,
+    })),
+
+  setTtsNotice: (ttsNotice) => set({ ttsNotice }),
 
   startVoiceSession: ({
     caseId,

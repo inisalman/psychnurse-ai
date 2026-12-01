@@ -12,6 +12,7 @@ import { ShiftChapterBanner } from "./components/ShiftChapterBanner";
 import { WaypointIndicator } from "./components/WaypointIndicator";
 import { ShiftSummaryModal } from "./components/ShiftSummaryModal";
 import { useGameStore } from "./store/useGameStore";
+import { fetchTtsStatus } from "./services/voiceService";
 import {
   triggerPatientInteraction,
   triggerPreceptorInteraction,
@@ -25,6 +26,19 @@ export function App() {
   const voiceSession = useGameStore((s) => s.voiceSession);
 
   const inConversation = Boolean(activeDialogue || voiceSession);
+
+  useEffect(() => {
+    let active = true;
+    void fetchTtsStatus().then((status) => {
+      if (!active) return;
+      useGameStore
+        .getState()
+        .setElevenLabsStatus(status.configured, status.keyFormatWarning);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current || gameRef.current) return;

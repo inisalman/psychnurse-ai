@@ -8,6 +8,7 @@ import {
   speakIndonesian,
   stopSpeaking,
   type SttController,
+  type TtsProvider,
 } from "../services/voiceService";
 import { finishVoiceSessionWithClosingBeat } from "../story/shiftDialogues";
 import {
@@ -31,8 +32,12 @@ export function VoiceSessionOverlay() {
   const voiceSession = useGameStore((s) => s.voiceSession);
   const profile = useGameStore((s) => s.profile);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
+  const ttsProvider = useGameStore((s) => s.ttsProvider);
+  const ttsNotice = useGameStore((s) => s.ttsNotice);
   const transcriptDrawerOpen = useGameStore((s) => s.transcriptDrawerOpen);
   const toggleAudioEnabled = useGameStore((s) => s.toggleAudioEnabled);
+  const selectTtsProvider = useGameStore((s) => s.selectTtsProvider);
+  const setTtsNotice = useGameStore((s) => s.setTtsNotice);
   const toggleTranscriptDrawer = useGameStore((s) => s.toggleTranscriptDrawer);
   const appendVoiceTurn = useGameStore((s) => s.appendVoiceTurn);
 
@@ -40,6 +45,7 @@ export function VoiceSessionOverlay() {
   const [draftFromVoice, setDraftFromVoice] = useState(false);
   const [phase, setPhase] = useState<VoiceTurnPhase>("patient_speaking");
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [isSpeakingAudio, setIsSpeakingAudio] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
 
@@ -63,20 +69,35 @@ export function VoiceSessionOverlay() {
 
     if (audioEnabled) {
       setPhase("patient_speaking");
+      setTtsNotice(null);
       speakIndonesian(latestPatientTurn.text, "patient", {
-        onStart: () => setIsSpeakingAudio(true),
+        provider: ttsProvider,
+        onLoading: () => {
+          setIsLoadingAudio(true);
+          setIsSpeakingAudio(false);
+        },
+        onStart: () => {
+          setIsLoadingAudio(false);
+          setIsSpeakingAudio(true);
+        },
         onEnd: () => {
+          setIsLoadingAudio(false);
           setIsSpeakingAudio(false);
           setPhase((prev) =>
             prev === "patient_speaking" ? "student_turn" : prev,
           );
         },
+        onFallback: (reason) => {
+          setIsLoadingAudio(false);
+          setTtsNotice(reason);
+        },
       });
     } else {
+      setIsLoadingAudio(false);
       setIsSpeakingAudio(false);
       setPhase("patient_speaking");
     }
-  }, [voiceSession, latestPatientTurn, audioEnabled]);
+  }, [voiceSession, latestPatientTurn, audioEnabled, ttsProvider, setTtsNotice]);
 
   useEffect(() => {
     return () => {
@@ -184,16 +205,38 @@ export function VoiceSessionOverlay() {
     });
   };
 
-  const handleReplayPatientAudio = () => {
+  const handleReplayPatientAudio = (overrideProvider?: TtsProvider) => {
     if (!latestPatientTurn) return;
+    const activeProvider = overrideProvider ?? ttsProvider;
     setPhase("patient_speaking");
+    setTtsNotice(null);
     speakIndonesian(latestPatientTurn.text, "patient", {
-      onStart: () => setIsSpeakingAudio(true),
+      provider: activeProvider,
+      onLoading: () => {
+        setIsLoadingAudio(true);
+        setIsSpeakingAudio(false);
+      },
+      onStart: () => {
+        setIsLoadingAudio(false);
+        setIsSpeakingAudio(true);
+      },
       onEnd: () => {
+        setIsLoadingAudio(false);
         setIsSpeakingAudio(false);
         setPhase("student_turn");
       },
+      onFallback: (reason) => {
+        setIsLoadingAudio(false);
+        setTtsNotice(reason);
+      },
     });
+  };
+
+  const handleSelectProvider = (nextProvider: TtsProvider) => {
+    selectTtsProvider(nextProvider);
+    if (latestPatientTurn && phase !== "patient_thinking") {
+      handleReplayPatientAudio(nextProvider);
+    }
   };
 
   const handleCloseSession = () => {
@@ -325,6 +368,37 @@ export function VoiceSessionOverlay() {
                   </span>
                 </button>
 
+                <div
+                  role="group"
+                  aria-label="Pilih mesin suara pasien"
+                  className="inline-flex min-h-9 overflow-hidden rounded-md border border-[#CBD9E2] bg-white"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSelectProvider("elevenlabs")}
+                    aria-pressed={ttsProvider === "elevenlabs"}
+                    className={`px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      ttsProvider === "elevenlabs"
+                        ? "bg-[#0D7377] text-white"
+                        : "bg-white text-[#415A6B] hover:bg-[#F4F8FA] hover:text-[#0F2430]"
+                    }`}
+                  >
+                    ElevenLabs
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectProvider("browser")}
+                    aria-pressed={ttsProvider === "browser"}
+                    className={`border-l border-[#CBD9E2] px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      ttsProvider === "browser"
+                        ? "bg-[#0D7377] text-white"
+                        : "bg-white text-[#415A6B] hover:bg-[#F4F8FA] hover:text-[#0F2430]"
+                    }`}
+                  >
+                    Browser
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={toggleTranscriptDrawer}
@@ -363,7 +437,7 @@ export function VoiceSessionOverlay() {
                   </p>
                   <button
                     type="button"
-                    onClick={handleReplayPatientAudio}
+                    onClick={() => handleReplayPatientAudio()}
                     aria-label="Putar ulang suara pasien"
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#CBD9E2] bg-[#F4F8FA] text-[#0D7377] transition-colors hover:bg-[#E6F4F4]"
                   >
@@ -371,9 +445,23 @@ export function VoiceSessionOverlay() {
                   </button>
                 </div>
               )}
-              {isSpeakingAudio && (
+              {isLoadingAudio && (
                 <p className="mt-1 text-[11px] font-semibold text-[#0A5B5E]">
-                  Memutar suara {voiceSession.patientName} (id-ID)...
+                  Memuat suara {voiceSession.patientName} (ElevenLabs)...
+                </p>
+              )}
+              {!isLoadingAudio && isSpeakingAudio && (
+                <p className="mt-1 text-[11px] font-semibold text-[#0A5B5E]">
+                  Memutar suara {voiceSession.patientName} (
+                  {ttsProvider === "elevenlabs" ? "ElevenLabs" : "Browser"})...
+                </p>
+              )}
+              {ttsNotice && (
+                <p
+                  role="status"
+                  className="mt-1.5 rounded-md border border-[#F59E0B]/40 bg-[#FEF3C7] px-2.5 py-1 text-[11px] font-medium text-[#92400E]"
+                >
+                  {ttsNotice}
                 </p>
               )}
             </div>

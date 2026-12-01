@@ -4,6 +4,7 @@ import { useGameStore } from "../store/useGameStore";
 import {
   speakIndonesian,
   stopSpeaking,
+  type TtsProvider,
   type VoiceCharacter,
 } from "../services/voiceService";
 import {
@@ -28,10 +29,15 @@ export function DialogueBox() {
   const activeDialogue = useGameStore((s) => s.activeDialogue);
   const profile = useGameStore((s) => s.profile);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
+  const ttsProvider = useGameStore((s) => s.ttsProvider);
+  const ttsNotice = useGameStore((s) => s.ttsNotice);
   const toggleAudioEnabled = useGameStore((s) => s.toggleAudioEnabled);
+  const selectTtsProvider = useGameStore((s) => s.selectTtsProvider);
+  const setTtsNotice = useGameStore((s) => s.setTtsNotice);
   const advanceDialogue = useGameStore((s) => s.advanceDialogue);
   const closeDialogue = useGameStore((s) => s.closeDialogue);
 
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [isSpeakingAudio, setIsSpeakingAudio] = useState(false);
 
   const studentPreset =
@@ -39,29 +45,54 @@ export function DialogueBox() {
 
   const frame = activeDialogue?.frames[activeDialogue.frameIndex] ?? null;
 
-  // Bacakan dialog Ns. Rina / Ardi lewat TTS id-ID bila Audio aktif
+  // Bacakan dialog Ns. Rina / Ardi lewat mesin TTS terpilih bila Audio aktif
   useEffect(() => {
     if (!frame || !audioEnabled) {
       stopSpeaking();
+      setIsLoadingAudio(false);
       setIsSpeakingAudio(false);
       return;
     }
 
     if (frame.speakerKind === "preceptor" || frame.speakerKind === "patient") {
       const voiceChar: VoiceCharacter = frame.speakerKind;
+      setTtsNotice(null);
       speakIndonesian(frame.text, voiceChar, {
-        onStart: () => setIsSpeakingAudio(true),
-        onEnd: () => setIsSpeakingAudio(false),
+        provider: ttsProvider,
+        onLoading: () => {
+          setIsLoadingAudio(true);
+          setIsSpeakingAudio(false);
+        },
+        onStart: () => {
+          setIsLoadingAudio(false);
+          setIsSpeakingAudio(true);
+        },
+        onEnd: () => {
+          setIsLoadingAudio(false);
+          setIsSpeakingAudio(false);
+        },
+        onFallback: (reason) => {
+          setIsLoadingAudio(false);
+          setTtsNotice(reason);
+        },
       });
     } else {
       stopSpeaking();
+      setIsLoadingAudio(false);
       setIsSpeakingAudio(false);
     }
 
     return () => {
       stopSpeaking();
     };
-  }, [activeDialogue?.id, activeDialogue?.frameIndex, frame, audioEnabled]);
+  }, [
+    activeDialogue?.id,
+    activeDialogue?.frameIndex,
+    frame,
+    audioEnabled,
+    ttsProvider,
+    setTtsNotice,
+  ]);
 
   useEffect(() => {
     if (!activeDialogue) return;
@@ -120,12 +151,37 @@ export function DialogueBox() {
   const canReplayAudio =
     frame.speakerKind === "preceptor" || frame.speakerKind === "patient";
 
-  const handleReplay = () => {
+  const handleReplay = (overrideProvider?: TtsProvider) => {
     if (!canReplayAudio) return;
+    const activeProvider = overrideProvider ?? ttsProvider;
+    setTtsNotice(null);
     speakIndonesian(frame.text, frame.speakerKind as VoiceCharacter, {
-      onStart: () => setIsSpeakingAudio(true),
-      onEnd: () => setIsSpeakingAudio(false),
+      provider: activeProvider,
+      onLoading: () => {
+        setIsLoadingAudio(true);
+        setIsSpeakingAudio(false);
+      },
+      onStart: () => {
+        setIsLoadingAudio(false);
+        setIsSpeakingAudio(true);
+      },
+      onEnd: () => {
+        setIsLoadingAudio(false);
+        setIsSpeakingAudio(false);
+      },
+      onFallback: (reason) => {
+        setIsLoadingAudio(false);
+        setTtsNotice(reason);
+      },
     });
+  };
+
+  const handleSelectProvider = (nextProvider: TtsProvider) => {
+    if (nextProvider === ttsProvider && audioEnabled) {
+      handleReplay(nextProvider);
+      return;
+    }
+    selectTtsProvider(nextProvider);
   };
 
   const ribbonOnLeft = studentActive || frame.speakerKind === "narrator";
@@ -257,7 +313,7 @@ export function DialogueBox() {
               onClick={(e) => e.stopPropagation()}
               className="mb-1.5 flex flex-wrap items-center justify-between gap-2"
             >
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={toggleAudioEnabled}
@@ -276,14 +332,51 @@ export function DialogueBox() {
                   <span>{audioEnabled ? "Audio ON" : "Audio OFF"}</span>
                 </button>
 
+                <div
+                  role="group"
+                  aria-label="Pilih mesin suara"
+                  className="inline-flex min-h-8 overflow-hidden rounded-md border border-[#CBD9E2] bg-white"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSelectProvider("elevenlabs")}
+                    aria-pressed={ttsProvider === "elevenlabs"}
+                    className={`px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      ttsProvider === "elevenlabs"
+                        ? "bg-[#0D7377] text-white"
+                        : "bg-white text-[#415A6B] hover:bg-[#F4F8FA] hover:text-[#0F2430]"
+                    }`}
+                  >
+                    ElevenLabs
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectProvider("browser")}
+                    aria-pressed={ttsProvider === "browser"}
+                    className={`border-l border-[#CBD9E2] px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      ttsProvider === "browser"
+                        ? "bg-[#0D7377] text-white"
+                        : "bg-white text-[#415A6B] hover:bg-[#F4F8FA] hover:text-[#0F2430]"
+                    }`}
+                  >
+                    Browser
+                  </button>
+                </div>
+
                 {canReplayAudio && (
                   <button
                     type="button"
-                    onClick={handleReplay}
+                    onClick={() => handleReplay()}
                     className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#CBD9E2] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F2430] transition-colors hover:bg-[#F4F8FA]"
                   >
                     <ReplayAudioIcon className="h-3.5 w-3.5 text-[#0D7377]" />
-                    <span>{isSpeakingAudio ? "Memutar..." : "Putar Ulang"}</span>
+                    <span>
+                      {isLoadingAudio
+                        ? "Memuat suara..."
+                        : isSpeakingAudio
+                          ? "Memutar..."
+                          : "Putar Ulang"}
+                    </span>
                   </button>
                 )}
               </div>
@@ -305,6 +398,16 @@ export function DialogueBox() {
                 </button>
               </div>
             </div>
+
+            {ttsNotice && (
+              <p
+                onClick={(e) => e.stopPropagation()}
+                role="status"
+                className="mb-1.5 rounded-md border border-[#F59E0B]/40 bg-[#FEF3C7] px-2.5 py-1 text-[11px] font-medium text-[#92400E]"
+              >
+                {ttsNotice}
+              </p>
+            )}
 
             {/* Teks Dialog */}
             <p className="min-h-[2.75rem] text-[14.5px] font-medium leading-relaxed text-[#0F2430] sm:text-base">
