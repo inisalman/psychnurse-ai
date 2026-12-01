@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import time
 import urllib.error
@@ -17,7 +18,22 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_LLAMA_BIN = ROOT / ".tools/llama-cpp/llama-server.exe"
+
+
+def _default_llama_bin() -> Path:
+    for candidate in (
+        ROOT / ".tools/llama-cpp/llama-server",
+        ROOT / ".tools/llama-cpp/llama-server.exe",
+    ):
+        if candidate.is_file():
+            return candidate
+    found = shutil.which("llama-server")
+    if found:
+        return Path(found)
+    return ROOT / (".tools/llama-cpp/llama-server.exe" if os.name == "nt" else ".tools/llama-cpp/llama-server")
+
+
+DEFAULT_LLAMA_BIN = _default_llama_bin()
 DEFAULT_STUDENT_GGUF = ROOT / "models/student-qwen3-1.7b-sp1-v1/student-qwen3-1.7b-sp1-v1-Q4_K_M.gguf"
 DEFAULT_STUDENT_MODEL_ALIAS = "student-qwen3-1.7b-sp1-v1"
 

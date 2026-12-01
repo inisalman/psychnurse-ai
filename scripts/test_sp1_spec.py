@@ -40,8 +40,10 @@ class Sp1SpecTests(unittest.TestCase):
         self.assertEqual(self.spec["sp_id"], "SP1")
         self.assertEqual(self.spec["skill_id"], "pengkajian_menghardik")
         self.assertEqual(self.spec["profile_id"], "PSY-AH-001")
-        self.assertEqual(self.spec["review_status"], "pending_lecturer_review")
+        self.assertEqual(self.spec["review_status"], "approved_by_clinical_reviewer")
         self.assertTrue(self.spec["lecturer_review_required"])
+        self.assertEqual(self.spec["clinical_review"]["reviewed_by"], "Ns. Salman Al Farisi, S.Kep")
+        self.assertEqual(self.spec["clinical_review"]["decision_id"], "RD-002")
 
     def test_briefing_has_demo_content(self):
         briefing = self.spec["briefing"]

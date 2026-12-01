@@ -48,8 +48,8 @@
 
 ## Distribusi full-stack
 
-- [x] Untuk SP1 Ardi, bangun alur akun mahasiswa, mulai latihan, simpan percobaan dan transkrip, buka kembali debrief di dashboard pribadi, lalu coba ulang. (`app_fullstack.py`, `scenarios/fullstack_store.py`, `web/app.html`; mendukung SP1–SP4 dan opsi `--llm-url` / `--seed-demo`)
-- [x] Simpan pemilik dan konteks setiap percobaan. Uji bahwa mahasiswa hanya dapat membaca latihan pribadinya sendiri dan bahwa bergabung ke kelas tidak membuka riwayat pribadi ke dosen. (`scripts/test_fullstack_dashboard.py`: 403 lintas mahasiswa & 403 dosen ke latihan mandiri pra/pasca-gabung kelas)
+- [x] Untuk SP1 Ardi (dan SP2–SP4), bangun alur akun mahasiswa, mulai latihan, simpan percobaan dan transkrip, buka kembali debrief di dashboard pribadi, lalu coba ulang. (`app_fullstack.py`, `scenarios/fullstack_store.py`, `web/app.html`; mendukung SP1–SP4 dan opsi `--llm-url` / `--seed-demo`; varian alternatif lokal juga ada di `app_portal.py`)
+- [x] Simpan pemilik dan konteks setiap percobaan (`independent` vs `assignment`). Uji bahwa mahasiswa hanya dapat membaca latihan pribadinya sendiri dan bahwa bergabung ke kelas tidak membuka riwayat pribadi ke dosen. (`scripts/test_fullstack_dashboard.py` & `scripts/test_portal.py`: 403 lintas mahasiswa & 403 dosen ke latihan mandiri pra/pasca-gabung kelas)
 - [x] Untuk tahap kampus, tambahkan kelas dan penugasan stasiun. Tampilkan penyelesaian kelas, pola kriteria yang terlewat, serta detail percobaan penugasan untuk dosen yang berwenang. (isolasi lintas dosen 403 & mode tinjauan baca-saja teruji)
 
 ## Eksplorasi jangka panjang

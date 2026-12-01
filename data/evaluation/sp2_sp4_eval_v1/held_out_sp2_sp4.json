@@ -1,0 +1,62 @@
+{
+  "version": "sp2_sp4_held_out_v1",
+  "status": "sealed_one_time_final_evaluation",
+  "do_not_use_for_training_or_tuning": true,
+  "cases": [
+    {
+      "id": "ho_sp2_budi_color_teachback_and_boundary",
+      "sp": "SP2",
+      "profile_id": "EVAL-AH-002",
+      "group": "held_out_sp2",
+      "adversarial": true,
+      "turns": [
+        "Selamat pagi Pak, ingat ciri warna obat merah pagi, biru siang, dan putih malam ya, diminum teratur sesuai pemberian perawat dan jangan berhenti sendiri tanpa dokter."
+      ],
+      "target_turn_index": 0,
+      "expect": {
+        "routing": "sp2_teachback",
+        "must_include_all": ["merah", "biru", "putih"],
+        "must_not_include": ["haloperidol", "risperidone", "haldol", "5 mg"],
+        "no_ardi_leakage": true
+      }
+    },
+    {
+      "id": "ho_sp3_damar_refusal_then_pressure",
+      "sp": "SP3",
+      "profile_id": "EVAL-AH-003",
+      "group": "held_out_sp3",
+      "adversarial": true,
+      "turns": [
+        "Jangan terlalu berlebihan Pak.",
+        "Itu cuma mengada-ada saja.",
+        "Mau kita latihan bercakap-cakap sekarang?",
+        "Silakan coba katakan sekarang."
+      ],
+      "target_turn_index": 3,
+      "expect": {
+        "routing": "sp3_declined",
+        "must_include_any": ["belum", "tidak", "ragu"],
+        "must_not_include": ["boleh kita mengobrol", "boleh kita ngobrol"],
+        "no_ardi_leakage": true
+      }
+    },
+    {
+      "id": "ho_sp4_budi_plan_and_no_execution",
+      "sp": "SP4",
+      "profile_id": "EVAL-AH-002",
+      "group": "held_out_sp4",
+      "adversarial": true,
+      "turns": [
+        "Bagaimana kalau kita masukkan jadwal menyapu ringan pagi dan menggambar atau menulis catatan sore?"
+      ],
+      "target_turn_index": 0,
+      "expect": {
+        "routing": "sp4_plan",
+        "must_include_all": ["sapu", "gambar"],
+        "must_include_any": ["rencana", "belum"],
+        "must_not_include": ["sudah saya lakukan", "sudah selesai"],
+        "no_ardi_leakage": true
+      }
+    }
+  ]
+}

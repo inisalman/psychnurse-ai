@@ -38,6 +38,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_sp1_sft_dpo_dataset as builder  # noqa: E402
 
 PROTECTED_PILOT_DIR = (ROOT / "models/ardi-lora-pilot").resolve()
+PROTECTED_V1_DIR = (ROOT / "models/student-qwen3-1.7b-sp1-v1").resolve()
+PROTECTED_CHECKPOINT_DIRS = (PROTECTED_PILOT_DIR, PROTECTED_V1_DIR)
 DEFAULT_DATASET_DIR = ROOT / "data/candidates/sp1_custom_model_v1"
 DEFAULT_BASE_MODEL = "Qwen/Qwen3-1.7B"
 
@@ -56,10 +58,11 @@ def _git_head_hash() -> str:
 
 def assert_safe_output_dir(output_dir: Path) -> Path:
     resolved = output_dir.resolve()
-    if resolved == PROTECTED_PILOT_DIR or PROTECTED_PILOT_DIR in resolved.parents:
-        raise ValueError(
-            f"SAFETY BLOCK: Checkpoint pilot lama di {PROTECTED_PILOT_DIR} tidak boleh ditimpa."
-        )
+    for protected in PROTECTED_CHECKPOINT_DIRS:
+        if resolved == protected or protected in resolved.parents:
+            raise ValueError(
+                f"SAFETY BLOCK: Checkpoint terverifikasi di {protected} tidak boleh ditimpa."
+            )
     return resolved
 
 
@@ -84,9 +87,13 @@ def load_verified_datasets(
     else:
         sft_rows = [r for r in all_sft if r.get("training_approved") is True]
         dpo_rows = [r for r in all_dpo if r.get("training_approved") is True]
-        if not sft_rows or not dpo_rows:
+        all_sps_present = {r.get("sp", "SP1") for r in all_sft}
+        approved_sps_present = {r.get("sp", "SP1") for r in sft_rows}
+        missing_approved_sps = sorted(all_sps_present - approved_sps_present)
+        if not sft_rows or not dpo_rows or missing_approved_sps:
+            detail = f" (SP belum disetujui: {', '.join(missing_approved_sps)})" if missing_approved_sps else ""
             raise ValueError(
-                "TRAINING BLOCKED: Dataset belum disetujui klinis (`training_approved: true`). "
+                f"TRAINING BLOCKED: Dataset belum disetujui klinis (`training_approved: true`){detail}. "
                 "Review CLINICAL_REVIEW_SHEET.md lalu jalankan scripts/apply_clinical_review.py terlebih dahulu."
             )
 
@@ -99,6 +106,8 @@ def load_verified_datasets(
         "sft_selected_rows": len(sft_rows),
         "dpo_total_rows": len(all_dpo),
         "dpo_selected_rows": len(dpo_rows),
+        "sft_by_sp": dict(sorted(Counter(r.get("sp", "SP1") for r in sft_rows).items())),
+        "dpo_by_sp": dict(sorted(Counter(r.get("sp", "SP1") for r in dpo_rows).items())),
         "sft_profiles": dict(sorted(Counter(r.get("profile_id", "unknown") for r in sft_rows).items())),
         "dpo_categories": dict(sorted(Counter(r.get("failure_category", "unknown") for r in dpo_rows).items())),
         "allow_unapproved_override": allow_unapproved,
@@ -230,8 +239,11 @@ def _run_cloud_gpu_training(
         ) from exc
 
     torch.manual_seed(args.seed)
-    use_bf16 = bool(torch.cuda.is_available() and torch.cuda.is_bf16_supported())
+    major_cc = torch.cuda.get_device_capability(0)[0] if torch.cuda.is_available() else 0
+    # Require native Ampere+ (sm_80+) BF16; T4 (sm_75) emulates BF16 slowly and fails cuBLAS bf16->fp32 addmm in TRL DPO.
+    use_bf16 = bool(torch.cuda.is_available() and major_cc >= 8 and torch.cuda.is_bf16_supported())
     use_fp16 = bool(torch.cuda.is_available() and not use_bf16)
+    compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
 
     tokenizer = AutoTokenizer.from_pretrained(args.base_model, trust_remote_code=True)
     if tokenizer.pad_token is None:
@@ -240,74 +252,113 @@ def _run_cloud_gpu_training(
     bnb_config = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.bfloat16 if use_bf16 else torch.float16,
+        bnb_4bit_compute_dtype=compute_dtype,
         bnb_4bit_use_double_quant=True,
     )
 
-    model = AutoModelForCausalLM.from_pretrained(
-        args.base_model,
-        quantization_config=bnb_config,
-        device_map="auto",
-        trust_remote_code=True,
-    )
+    try:
+        model = AutoModelForCausalLM.from_pretrained(
+            args.base_model,
+            quantization_config=bnb_config,
+            dtype=compute_dtype,
+            device_map="auto",
+            trust_remote_code=True,
+        )
+    except TypeError:
+        model = AutoModelForCausalLM.from_pretrained(
+            args.base_model,
+            quantization_config=bnb_config,
+            torch_dtype=compute_dtype,
+            device_map="auto",
+            trust_remote_code=True,
+        )
     model.config.use_cache = False
+    if not use_bf16:
+        if getattr(model.config, "torch_dtype", None) == torch.bfloat16:
+            model.config.torch_dtype = torch.float16
+        if getattr(model.config, "dtype", None) == torch.bfloat16:
+            model.config.dtype = torch.float16
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
-    lora_cfg = LoraConfig(
-        r=args.lora_r,
-        lora_alpha=args.lora_alpha,
-        lora_dropout=args.lora_dropout,
-        bias="none",
-        task_type="CAUSAL_LM",
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-    )
-    model = get_peft_model(model, lora_cfg)
-
-    assistant_marker = "<|im_start|>assistant\n"
-    marker_ids = tokenizer.encode(assistant_marker, add_special_tokens=False)
-
-    def _tokenize_sft(row: dict) -> dict:
-        text = _safe_apply_chat_template(tokenizer, row["messages"], add_generation_prompt=False)
-        enc = tokenizer(text, truncation=True, max_length=args.max_seq_len, padding=False)
-        enc["labels"] = mask_non_assistant_labels(enc["input_ids"], marker_ids)
-        return enc
-
-    sft_ds = Dataset.from_list([_tokenize_sft(r) for r in sft_rows])
-
-    def _collate(features: list[dict]) -> dict:
-        max_len = max(len(f["input_ids"]) for f in features)
-        pad_id = tokenizer.pad_token_id
-        batch_ids, batch_mask, batch_labels = [], [], []
-        for f in features:
-            pad_n = max_len - len(f["input_ids"])
-            batch_ids.append(f["input_ids"] + [pad_id] * pad_n)
-            batch_mask.append([1] * len(f["input_ids"]) + [0] * pad_n)
-            batch_labels.append(f["labels"] + [-100] * pad_n)
-        return {
-            "input_ids": torch.tensor(batch_ids, dtype=torch.long),
-            "attention_mask": torch.tensor(batch_mask, dtype=torch.long),
-            "labels": torch.tensor(batch_labels, dtype=torch.long),
-        }
 
     sft_out = output_dir / "sft_adapter"
-    sft_args = TrainingArguments(**_filter_init_kwargs(TrainingArguments, {
-        "output_dir": str(sft_out),
-        "num_train_epochs": args.sft_epochs,
-        "per_device_train_batch_size": args.batch_size,
-        "gradient_accumulation_steps": args.grad_accum,
-        "learning_rate": args.sft_lr,
-        "warmup_steps": 5,
-        "logging_steps": 10,
-        "save_strategy": "epoch",
-        "gradient_checkpointing": True,
-        "bf16": use_bf16,
-        "fp16": use_fp16,
-        "seed": args.seed,
-        "report_to": "none",
-    }))
-    trainer = Trainer(model=model, args=sft_args, train_dataset=sft_ds, data_collator=_collate)
-    sft_metrics = trainer.train().metrics
-    model.save_pretrained(sft_out)
-    tokenizer.save_pretrained(sft_out)
+    resume_sft = getattr(args, "resume_sft_adapter", None)
+    trainer = None
+
+    if resume_sft:
+        resume_path = Path(resume_sft)
+        if not resume_path.is_absolute():
+            resume_path = ROOT / resume_path
+        if not resume_path.exists():
+            raise FileNotFoundError(f"SFT adapter untuk resume tidak ditemukan: {resume_path}")
+        model = PeftModel.from_pretrained(model, str(resume_path), is_trainable=True)
+        sft_out = resume_path
+        sft_metrics = {"resumed_from": str(resume_path)}
+    else:
+        lora_cfg = LoraConfig(
+            r=args.lora_r,
+            lora_alpha=args.lora_alpha,
+            lora_dropout=args.lora_dropout,
+            bias="none",
+            task_type="CAUSAL_LM",
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        )
+        model = get_peft_model(model, lora_cfg)
+
+        assistant_marker = "<|im_start|>assistant\n"
+        marker_ids = tokenizer.encode(assistant_marker, add_special_tokens=False)
+
+        def _tokenize_sft(row: dict) -> dict:
+            text = _safe_apply_chat_template(tokenizer, row["messages"], add_generation_prompt=False)
+            enc = tokenizer(text, truncation=True, max_length=args.max_seq_len, padding=False)
+            enc["labels"] = mask_non_assistant_labels(enc["input_ids"], marker_ids)
+            return enc
+
+        sft_ds = Dataset.from_list([_tokenize_sft(r) for r in sft_rows])
+
+        def _collate(features: list[dict]) -> dict:
+            max_len = max(len(f["input_ids"]) for f in features)
+            pad_id = tokenizer.pad_token_id
+            batch_ids, batch_mask, batch_labels = [], [], []
+            for f in features:
+                pad_n = max_len - len(f["input_ids"])
+                batch_ids.append(f["input_ids"] + [pad_id] * pad_n)
+                batch_mask.append([1] * len(f["input_ids"]) + [0] * pad_n)
+                batch_labels.append(f["labels"] + [-100] * pad_n)
+            return {
+                "input_ids": torch.tensor(batch_ids, dtype=torch.long),
+                "attention_mask": torch.tensor(batch_mask, dtype=torch.long),
+                "labels": torch.tensor(batch_labels, dtype=torch.long),
+            }
+
+        sft_args = TrainingArguments(**_filter_init_kwargs(TrainingArguments, {
+            "output_dir": str(sft_out),
+            "num_train_epochs": args.sft_epochs,
+            "per_device_train_batch_size": args.batch_size,
+            "gradient_accumulation_steps": args.grad_accum,
+            "learning_rate": args.sft_lr,
+            "warmup_steps": 5,
+            "logging_steps": 10,
+            "save_strategy": "epoch",
+            "gradient_checkpointing": True,
+            "bf16": use_bf16,
+            "fp16": use_fp16,
+            "seed": args.seed,
+            "report_to": "none",
+        }))
+        trainer = Trainer(model=model, args=sft_args, train_dataset=sft_ds, data_collator=_collate)
+        sft_metrics = trainer.train().metrics
+        model.save_pretrained(sft_out)
+        tokenizer.save_pretrained(sft_out)
+
+    # Guarantee fp32 trainable LoRA params (for fp16 GradScaler) and zero stray bf16 tensors on T4 (CC < 8.0)
+    for param in model.parameters():
+        if param.requires_grad and param.dtype != torch.float32:
+            param.data = param.data.to(torch.float32)
+        elif (not use_bf16) and param.dtype == torch.bfloat16:
+            param.data = param.data.to(torch.float16)
+    for buf in model.buffers():
+        if (not use_bf16) and buf.dtype == torch.bfloat16:
+            buf.data = buf.data.to(torch.float16)
 
     # Stage 2: Preference Tuning (DPO / ORPO) — ref_model=None reuses base weights with adapter disabled (T4 friendly)
     pref_records = []
@@ -321,6 +372,9 @@ def _run_cloud_gpu_training(
     pref_ds = Dataset.from_list(pref_records)
 
     pref_out = output_dir / f"{args.pref_method}_adapter"
+    # On pre-Ampere GPUs (e.g. T4 sm_75), disable AMP GradScaler in DPO/ORPO (`fp16=False, bf16=False`)
+    # while keeping 4-bit NF4 `bnb_4bit_compute_dtype=torch.float16` and fp32 LoRA weights.
+    # This avoids both cuBLAS bf16->fp32 addmm failures and GradScaler `_amp_foreach_non_finite_check_and_unscale_cuda`.
     common_pref = {
         "output_dir": str(pref_out),
         "num_train_epochs": args.pref_epochs,
@@ -332,7 +386,7 @@ def _run_cloud_gpu_training(
         "max_prompt_length": args.max_seq_len - 128,
         "gradient_checkpointing": True,
         "bf16": use_bf16,
-        "fp16": use_fp16,
+        "fp16": False,
         "logging_steps": 10,
         "seed": args.seed,
         "report_to": "none",
@@ -363,6 +417,15 @@ def _run_cloud_gpu_training(
         torch.cuda.empty_cache()
 
     # Stage 3: Merge LoRA into FP16 for GGUF conversion
+    # Guard against Colab's preinstalled incompatible `torchao` triggering PEFT version check on merge
+    try:
+        import peft.import_utils as _piu
+        _piu.is_torchao_available = lambda: False
+        import peft.tuners.lora.model as _plm
+        if hasattr(_plm, "is_torchao_available"):
+            _plm.is_torchao_available = lambda: False
+    except Exception:
+        pass
     merged_dir = output_dir / "merged_fp16"
     try:
         base_fp16 = AutoModelForCausalLM.from_pretrained(
@@ -409,6 +472,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--grad-accum", type=int, default=8)
     parser.add_argument("--max-seq-len", type=int, default=768)
+    parser.add_argument(
+        "--resume-sft-adapter",
+        type=Path,
+        default=None,
+        help="Opsional: lanjutkan langsung ke Stage 2 DPO + Merge dari folder sft_adapter yang sudah tersimpan.",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Validate data, guards, and write manifest without GPU training")
     parser.add_argument(
         "--allow-unapproved-dry-run",

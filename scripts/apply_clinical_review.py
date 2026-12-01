@@ -76,6 +76,10 @@ def apply_review(
         manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
         manifest["training_approved_sft"] = sum(1 for r in sft_rows if r.get("training_approved"))
         manifest["training_approved_dpo"] = sum(1 for r in dpo_rows if r.get("training_approved"))
+        if manifest["training_approved_sft"] == len(sft_rows) and manifest["training_approved_dpo"] == len(dpo_rows):
+            manifest["review_status"] = "approved_for_training"
+        elif manifest["training_approved_sft"] > 0 or manifest["training_approved_dpo"] > 0:
+            manifest["review_status"] = "partially_approved_for_training"
         manifest["last_review"] = {
             "reviewer": reviewer.strip(),
             "reviewed_at": timestamp,

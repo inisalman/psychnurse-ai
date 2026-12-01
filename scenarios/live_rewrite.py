@@ -17,6 +17,7 @@ import urllib.request
 from scenarios.demo_runtime import get_profile
 from scenarios.sp1_rewrite import (
     CONVERSATION_ROUTINGS,
+    SP2_SP4_REWRITE_ROUTINGS,
     apply_model_text,
     build_retry_messages,
     plan_from_store_result,
@@ -24,7 +25,18 @@ from scenarios.sp1_rewrite import (
 )
 
 
-def call_openai_compatible(base_url: str, model_name: str, messages: list[dict], *, max_tokens: int = 80, timeout: float = 30.0) -> dict:
+def call_openai_compatible(
+    base_url: str,
+    model_name: str,
+    messages: list[dict],
+    *,
+    max_tokens: int = 80,
+    timeout: float = 30.0,
+    temperature: float = 0.0,
+    top_p: float | None = None,
+    presence_penalty: float | None = None,
+    seed: int | None = None,
+) -> dict:
     url = f"{base_url.rstrip('/')}/v1/chat/completions"
     send_messages = [dict(m) for m in messages]
     if "qwen3" in (model_name or "").casefold():
@@ -36,9 +48,15 @@ def call_openai_compatible(base_url: str, model_name: str, messages: list[dict],
     body = {
         "model": model_name,
         "messages": send_messages,
-        "temperature": 0.0,
+        "temperature": float(temperature),
         "max_tokens": max_tokens,
     }
+    if top_p is not None:
+        body["top_p"] = float(top_p)
+    if presence_penalty is not None:
+        body["presence_penalty"] = float(presence_penalty)
+    if seed is not None:
+        body["seed"] = int(seed)
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
@@ -71,6 +89,11 @@ class LiveRewriteAdapter:
         llm_model: str = "qwen3-4b-q4",
         max_retries: int = 1,
         allowed_sps: tuple[str, ...] | set[str] | frozenset[str] = ("SP1",),
+        rewrite_sp_core: bool = False,
+        temperature: float = 0.0,
+        top_p: float | None = None,
+        presence_penalty: float | None = None,
+        seed: int | None = None,
         generate_fn=None,
     ):
         self.store = store
@@ -78,6 +101,11 @@ class LiveRewriteAdapter:
         self.llm_model = llm_model
         self.max_retries = max(0, min(1, int(max_retries)))
         self.allowed_sps = frozenset(sp.upper() for sp in allowed_sps)
+        self.rewrite_sp_core = bool(rewrite_sp_core)
+        self.temperature = float(temperature)
+        self.top_p = top_p
+        self.presence_penalty = presence_penalty
+        self.seed = seed
         self._generate_fn = generate_fn
 
     def create(self, learner, sp="SP1", profile_id="PSY-AH-001", variation="standard"):
@@ -89,7 +117,15 @@ class LiveRewriteAdapter:
     def _generate(self, messages: list[dict]) -> dict:
         if self._generate_fn is not None:
             return self._generate_fn(messages)
-        return call_openai_compatible(self.llm_url, self.llm_model, messages)
+        return call_openai_compatible(
+            self.llm_url,
+            self.llm_model,
+            messages,
+            temperature=self.temperature,
+            top_p=self.top_p,
+            presence_penalty=self.presence_penalty,
+            seed=self.seed,
+        )
 
     def _history_for_prompt(self, session: dict) -> list[dict]:
         history = session.get("history") or []
@@ -127,7 +163,12 @@ class LiveRewriteAdapter:
             return result
 
         plan = plan_from_store_result(result)
-        if not plan.get("call_model") or plan.get("routing") not in CONVERSATION_ROUTINGS:
+        eligible_routings = (
+            SP2_SP4_REWRITE_ROUTINGS
+            if (self.rewrite_sp_core and active_sp in {"SP2", "SP3", "SP4"})
+            else CONVERSATION_ROUTINGS
+        )
+        if not plan.get("call_model") or plan.get("routing") not in eligible_routings:
             meta_locked = {
                 "mode": "rules_locked",
                 "reason": "guardrail_or_sp_state",

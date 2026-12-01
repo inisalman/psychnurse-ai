@@ -34,8 +34,10 @@ class Sp2Sp4SpecsTests(unittest.TestCase):
         for sp_id, spec in specs.items():
             validated = validate_sp_spec(spec)
             self.assertEqual(validated["sp_id"], sp_id)
-            self.assertEqual(validated["review_status"], "pending_lecturer_review")
+            self.assertEqual(validated["review_status"], "approved_by_clinical_reviewer")
             self.assertTrue(validated["lecturer_review_required"])
+            self.assertEqual(validated["clinical_review"]["reviewed_by"], "Ns. Salman Al Farisi, S.Kep")
+            self.assertEqual(validated["clinical_review"]["decision_id"], "RD-002")
 
     def test_sp2_validator_rejects_unapproved_concrete_drug_name(self):
         broken = deepcopy(load_sp_spec("SP2"))

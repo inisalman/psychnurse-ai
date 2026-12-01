@@ -31,6 +31,28 @@ Jangan menyebut obat.
 Jangan menyapa atau menolak sebagai asisten.
 {clarification_rule}"""
 
+SP_RULES_BY_SP = {
+    "SP1": "Jangan menyebut obat.",
+    "SP2": (
+        "Jangan menyebut atau mengarang nama obat medis atau dosis (mg/tablet/butir).\n"
+        "Jangan mengubah program obat.\n"
+        "Jangan menyatakan obat sudah diminum sekarang atau suara langsung hilang."
+    ),
+    "SP3": (
+        "Jangan menyebut obat.\n"
+        "Jangan menyatakan suara langsung hilang."
+    ),
+    "SP4": (
+        "Jangan menyebut obat.\n"
+        "Jangan menyatakan aktivitas sudah dilakukan atau selesai dikerjakan; tegaskan ini baru rencana jadwal."
+    ),
+}
+
+
+def sp_rule_for(sp: str | None) -> str:
+    return SP_RULES_BY_SP.get((sp or "SP1").upper(), SP_RULES_BY_SP["SP1"])
+
+
 INTENT_BY_ROUTING = {
     "profile": "Sampaikan fakta yang diberi, dengan kata-kata sendiri.",
     "profile_negation_correction": "Luruskan dengan tenang bahwa suara itu masih kadang terdengar, tanpa menyetujui peniadaan.",
@@ -50,12 +72,14 @@ INTENT_BY_ROUTING = {
     "sp2_teachback": "Ulangi prinsip minum obat teratur sesuai program dokter dengan bahasa sendiri tanpa mengarang nama/dosis obat.",
     "sp2_willing": "Setuju mencoba mengikuti jadwal obat dari perawat tanpa mengklaim suara langsung hilang.",
     "sp2_declined": "Tolak komitmen obat karena masih ragu dan belum siap.",
+    "sp2_draft": "Tunjukkan masih ragu dan minta penjelasan pelan kenapa obat harus diminum teratur.",
     "sp2_boundary_correction": "Luruskan dengan tenang bahwa obat baru dibahas, belum diminum, dan suara belum tentu langsung hilang.",
     "sp2_student_evaluation": "Sampaikan pemahaman singkat tentang kepatuhan obat sesuai fakta.",
     "sp3_assessment": "Sampaikan kebiasaan interaksi atau orang yang nyaman diajak bicara sesuai profil.",
     "sp3_teachback": "Ulangi cara meminta bercakap-cakap dengan kata-kata sendiri.",
     "sp3_willing": "Setuju mencoba latihan bercakap-cakap pelan-pelan.",
     "sp3_declined": "Tolak latihan bercakap-cakap karena belum siap.",
+    "sp3_draft": "Tunjukkan masih ragu dan minta penjelasan pelan apa yang perlu dikatakan saat mengajak mengobrol.",
     "sp3_attempt_correct": "Ucapkan kalimat meminta bercakap-cakap sesuai fakta.",
     "sp3_attempt_incorrect": "Tunjukkan percobaan masih ragu atau bingung.",
     "sp3_student_evaluation": "Sampaikan evaluasi singkat setelah mencoba bercakap-cakap.",
@@ -84,6 +108,39 @@ CONVERSATION_ROUTINGS = frozenset({
     "greeting",
     "clarification",
 })
+
+SP2_CORE_ROUTINGS = frozenset({
+    "sp2_assessment",
+    "sp2_teachback",
+    "sp2_willing",
+    "sp2_declined",
+    "sp2_draft",
+    "sp2_boundary_correction",
+    "sp2_student_evaluation",
+})
+
+SP3_CORE_ROUTINGS = frozenset({
+    "sp3_assessment",
+    "sp3_teachback",
+    "sp3_willing",
+    "sp3_declined",
+    "sp3_draft",
+    "sp3_attempt_correct",
+    "sp3_attempt_incorrect",
+    "sp3_student_evaluation",
+})
+
+SP4_CORE_ROUTINGS = frozenset({
+    "sp4_assessment",
+    "sp4_explanation_ack",
+    "sp4_plan",
+    "sp4_declined",
+    "sp4_boundary_correction",
+    "sp4_student_evaluation",
+})
+
+SP2_SP4_CORE_ROUTINGS = SP2_CORE_ROUTINGS | SP3_CORE_ROUTINGS | SP4_CORE_ROUTINGS
+SP2_SP4_REWRITE_ROUTINGS = CONVERSATION_ROUTINGS | SP2_SP4_CORE_ROUTINGS
 
 EXAMPLE_INTRO = (
     "Contoh cara Ardi berbicara di percakapan lain. Ikuti gaya jawabannya. "
@@ -209,15 +266,15 @@ def select_routing_examples(
 
 
 RETRY_FEEDBACK_BY_REASON = {
-    "role_violation": "Jawaban sebelumnya keluar dari peran pasien atau memakai gaya asisten. Ulangi sebagai Ardi (1-2 kalimat lisan), panggil lawan bicara 'Ners', jangan memberi saran atau contoh pertanyaan.",
+    "role_violation": "Jawaban sebelumnya keluar dari peran pasien atau memakai gaya asisten. Ulangi sebagai pasien (1-2 kalimat lisan), panggil lawan bicara 'Ners', jangan memberi saran atau contoh pertanyaan.",
     "extra_claim": "Jawaban sebelumnya menambah detail atau identitas di luar fakta yang diizinkan. Ulangi hanya dengan fakta yang diberikan tanpa menambah ciri bunyi atau identitas.",
-    "voice_source_change": "Jawaban sebelumnya menyebut suara berasal dari diri sendiri atau lawan bicara. Ulangi bahwa suara itu terdengar seperti ada yang memanggil namamu, tanpa mengubah sumber suara.",
+    "voice_source_change": "Jawaban sebelumnya menyebut suara berasal dari diri sendiri atau lawan bicara. Ulangi sesuai fakta pengalaman suara yang diberikan tanpa mengubah sumber suara.",
     "missing_fact": "Jawaban sebelumnya melewatkan poin inti dari tugas/fakta yang diberikan. Ulangi dengan menyertakan poin inti tersebut secara singkat dan alami.",
-    "practice_after_refusal": "Kamu sudah menolak latihan. Jangan ucapkan kalimat latihan menghardik; nyatakan saja bahwa kamu belum siap.",
-    "medication_invention": "Jangan menyebut atau mengarang nama obat maupun dosis (mg/tablet). Sampaikan hanya sesuai program dokter yang diberikan.",
+    "practice_after_refusal": "Kamu sudah menolak latihan atau kesepakatan tersebut. Jangan mulai mempraktikkan atau menyepakati; nyatakan saja bahwa kamu belum siap.",
+    "medication_invention": "Jangan menyebut atau mengarang nama obat maupun dosis (mg/tablet/butir). Sampaikan hanya sesuai program dokter yang diberikan.",
     "sp2_overclaim": "Jangan menyatakan obat sudah diminum atau suara sudah hilang. Diskusi ini hanya membahas rencana kepatuhan obat.",
     "sp4_execution_overclaim": "Jangan menyatakan aktivitas sudah dilakukan atau selesai dikerjakan. Tegaskan bahwa ini baru rencana jadwal.",
-    "empty": "Jawaban sebelumnya kosong. Tulis 1 kalimat lisan singkat sebagai Ardi sesuai fakta yang diberikan.",
+    "empty": "Jawaban sebelumnya kosong. Tulis 1 kalimat lisan singkat sebagai pasien sesuai fakta yang diberikan.",
 }
 
 
@@ -277,6 +334,65 @@ def _facts_for(routing, rule_response):
         return ["Belum nyaman cerita lebih jauh."]
     if routing in {"student_closure", "closure", "closing_acknowledged"}:
         return ["Sesi diakhiri."]
+    # Plain, label-free semantic facts for SP2-SP4 (avoids both verbatim rule-copying
+    # and robotic metadata-label echoes while preserving all clinical invariants)
+    low = (rule_response or "").casefold()
+    if routing == "sp2_teachback":
+        if all(c in low for c in ("merah", "biru", "putih")):
+            return [
+                "Jadwal warna fiktif dari perawat itu merah pagi, biru siang, dan putih malam; "
+                "obat diminum teratur sesuai pemberian perawat dan tidak berhenti sendiri tanpa tanya dokter."
+            ]
+        return [
+            "Obat perlu diminum teratur sesuai jadwal pagi dan malam dari perawat, "
+            "dan tidak boleh berhenti sendiri tanpa tanya dokter."
+        ]
+    if routing == "sp2_willing":
+        return [
+            "Bersedia mencoba mengikuti jadwal obat dari perawat, walau sadar suara belum tentu langsung hilang."
+        ]
+    if routing == "sp2_declined":
+        return ["Masih ragu soal obatnya dan belum siap menyepakati sekarang."]
+    if routing == "sp2_boundary_correction":
+        return [
+            "Baru membahas obatnya saja, belum minum obat sekarang, dan suara juga belum tentu langsung hilang."
+        ]
+    if routing == "sp2_assessment" and all(c in low for c in ("merah", "biru", "putih")):
+        return [
+            "Ilustrasi warna yang biasa dibagikan perawat itu merah pagi, biru siang, dan putih malam, "
+            "tetapi tidak tahu nama maupun dosis obatnya."
+        ]
+    if routing == "sp3_declined":
+        return ["Sudah bilang belum siap dan tidak mau mencoba latihan bercakap-cakap sekarang."]
+    if routing == "sp3_willing":
+        return ["Bersedia mencoba latihan bercakap-cakap pelan-pelan."]
+    if routing == "sp3_attempt_correct":
+        return ["Ners, suara itu mulai terdengar lagi, boleh kita mengobrol sebentar?"]
+    if routing == "sp4_assessment" and "tempat tidur" in low:
+        return [
+            "Mampu melakukan kegiatan ringan seperti merapikan tempat tidur, menyapu ringan, "
+            "jalan santai sebentar, atau menggambar dan menulis catatan ringan."
+        ]
+    if routing == "sp4_plan":
+        activities = []
+        if "tempat tidur" in low:
+            activities.append("merapikan tempat tidur")
+        if "menyapu" in low:
+            activities.append("menyapu ringan")
+        if "jalan santai" in low:
+            activities.append("jalan santai")
+        if "menggambar" in low or "menulis" in low:
+            activities.append("menggambar atau menulis catatan ringan")
+        if activities:
+            joined = " dan ".join(activities)
+            return [f"Sepakat membuat rencana {joined}; ini baru rencana jadwal dan belum dilakukan sekarang."]
+        return ["Bersedia membicarakan rencana jadwal dulu, dan belum melakukannya sekarang."]
+    if routing == "sp4_declined":
+        return ["Masih capek dan ragu, belum siap menyusun jadwal sekarang."]
+    if routing == "sp4_boundary_correction":
+        return ["Kegiatannya baru direncanakan bersama dan belum dilakukan sekarang."]
+    if routing == "sp4_student_evaluation" and ("masuk akal" in low or "dicoba nanti" in low):
+        return ["Rencananya cukup masuk akal dan tidak terlalu berat untuk dicoba nanti, dan belum dilakukan sekarang."]
     if rule_response:
         return [rule_response]
     return ["Tidak ada fakta tambahan."]
@@ -364,6 +480,9 @@ def rewrite_messages(plan, student, history=None, examples=(), *, profile=None):
         unknown=unknown_lines,
         clarification_rule=clarification_rule,
     )
+    active_sp = (plan.get("sp") or "SP1").upper()
+    if active_sp != "SP1":
+        prompt = prompt.replace("Jangan menyebut obat.", sp_rule_for(active_sp), 1)
     if profile is not None:
         identity_line = _patient_identity_line(profile)
         prompt = prompt.replace("Kamu Ardi, pasien laki-laki.", identity_line, 1)

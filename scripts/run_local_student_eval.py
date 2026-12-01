@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -31,14 +33,31 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SERVER = ROOT / ".tools/llama-cpp/llama-server.exe"
 
 
-def _wait_health(base_url: str, timeout_s: float = 90.0) -> None:
+def _default_server_bin() -> Path:
+    for candidate in (
+        ROOT / ".tools/llama-cpp/llama-server",
+        ROOT / ".tools/llama-cpp/llama-server.exe",
+    ):
+        if candidate.is_file():
+            return candidate
+    found = shutil.which("llama-server")
+    if found:
+        return Path(found)
+    return ROOT / (".tools/llama-cpp/llama-server.exe" if os.name == "nt" else ".tools/llama-cpp/llama-server")
+
+
+DEFAULT_SERVER = _default_server_bin()
+
+
+def _wait_health(base_url: str, timeout_s: float = 90.0, proc: subprocess.Popen | None = None) -> None:
     url = f"{base_url.rstrip('/')}/health"
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
+        if proc is not None and proc.poll() is not None:
+            raise RuntimeError(f"llama-server exited early with code {proc.returncode} before becoming healthy.")
         try:
             with opener.open(url, timeout=3.0) as resp:
                 if resp.status == 200:
@@ -56,6 +75,7 @@ def build_eval_commands(
     server_url: str,
     out_dir: Path,
     max_retries: int = 1,
+    include_sp2_sp4: bool = False,
 ) -> list[list[str]]:
     v2_dir = out_dir / "v2-dialogs"
     dev_dir = out_dir / "open-dev"
@@ -66,7 +86,7 @@ def build_eval_commands(
     dev_json = dev_dir / f"{safe_name}.json"
     gen_json = gen_dir / f"{safe_name}.json"
 
-    return [
+    commands = [
         [
             python_exe,
             str(ROOT / "scripts/run_sp1_model_audit.py"),
@@ -111,6 +131,31 @@ def build_eval_commands(
             "--output-dir", str(out_dir),
         ],
     ]
+    if include_sp2_sp4:
+        sp2_sp4_dir = out_dir / "sp2-sp4-llm"
+        sp2_sp4_json = sp2_sp4_dir / f"{safe_name}.json"
+        commands.extend([
+            [
+                python_exe,
+                str(ROOT / "scripts/run_sp2_sp4_llm_benchmark.py"),
+                "--runtime", "openai",
+                "--openai-url", server_url,
+                "--openai-model", student_name,
+                "--max-retries", str(max_retries),
+                "--output-dir", str(sp2_sp4_dir),
+            ],
+            [
+                python_exe,
+                str(ROOT / "scripts/evaluate_sp2_sp4_release_gate.py"),
+                "--student-name", student_name,
+                "--sp2-sp4-run", str(sp2_sp4_json),
+                "--sp1-v2-run", str(v2_json),
+                "--sp1-open-dev-run", str(dev_json),
+                "--sp1-gen-run", str(gen_json),
+                "--output-dir", str(out_dir),
+            ],
+        ])
+    return commands
 
 
 def main() -> None:
@@ -126,6 +171,7 @@ def main() -> None:
     parser.add_argument("--flash-attn", choices=["on", "off", "auto"], default="on")
     parser.add_argument("--max-retries", type=int, default=1, choices=[0, 1])
     parser.add_argument("--server-exe", type=Path, default=DEFAULT_SERVER)
+    parser.add_argument("--include-sp2-sp4", action="store_true", help="Jalankan juga benchmark & release gate SP2-SP4 full LLM rewrite")
     parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true", help="Print planned commands without launching llama-server")
     args = parser.parse_args()
@@ -140,6 +186,7 @@ def main() -> None:
         server_url=server_url,
         out_dir=out_dir,
         max_retries=args.max_retries,
+        include_sp2_sp4=args.include_sp2_sp4,
     )
 
     if args.dry_run:
@@ -178,7 +225,7 @@ def main() -> None:
     with log_path.open("w", encoding="utf-8") as log_file:
         proc = subprocess.Popen(server_cmd, stdout=log_file, stderr=subprocess.STDOUT)
         try:
-            _wait_health(server_url)
+            _wait_health(server_url, proc=proc)
             print("llama-server healthy. Running evaluation suites...", flush=True)
             for idx, cmd in enumerate(commands, start=1):
                 print(f"[{idx}/{len(commands)}] Running: {' '.join(cmd)}", flush=True)

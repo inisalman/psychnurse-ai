@@ -16,6 +16,8 @@ SPEC_PATHS = {
     "SP4": ROOT / "data/scenarios/ardi_sp4_v1.json",
 }
 
+SUPPORTED_SPS = tuple(SPEC_PATHS.keys())
+
 EXPECTED_SKILLS = {
     "SP1": "pengkajian_menghardik",
     "SP2": "penggunaan_obat",

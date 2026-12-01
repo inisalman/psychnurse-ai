@@ -271,6 +271,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--llm-model", default="student-qwen3-1.7b-sp1-v1")
     parser.add_argument("--llm-max-retries", type=int, default=1, choices=[0, 1])
+    parser.add_argument(
+        "--llm-sps",
+        default="SP1",
+        help="Daftar SP yang boleh memakai LLM rewrite, dipisah koma (default: SP1; aktifkan SP1,SP2,SP3,SP4 hanya setelah student v2 lulus release gate).",
+    )
+    parser.add_argument(
+        "--llm-rewrite-sp-core",
+        action="store_true",
+        help="Izinkan LLM me-rewrite turn inti sp2_*/sp3_*/sp4_* (khusus untuk student v2 yang sudah lulus release gate SP2-SP4).",
+    )
     return parser
 
 
@@ -283,6 +293,8 @@ def create_server(
     llm_url: str | None = None,
     llm_model: str = "student-qwen3-1.7b-sp1-v1",
     llm_max_retries: int = 1,
+    llm_sps: tuple[str, ...] | set[str] | frozenset[str] = ("SP1",),
+    llm_rewrite_sp_core: bool = False,
 ) -> tuple[ThreadingHTTPServer, FullStackStore]:
     base_demo = DemoStore(db_path)
     sim_store = (
@@ -291,6 +303,8 @@ def create_server(
             llm_url=llm_url,
             llm_model=llm_model,
             max_retries=llm_max_retries,
+            allowed_sps=llm_sps,
+            rewrite_sp_core=llm_rewrite_sp_core,
         )
         if llm_url
         else base_demo
@@ -298,13 +312,15 @@ def create_server(
     store = FullStackStore(db_path, sim_store=sim_store)
     if seed_demo:
         store.seed_demo_data()
-    mode = f"LLM REWRITE ({llm_model} @ {llm_url})" if llm_url else "DETERMINISTIC RULES BASELINE"
+    sps_label = ",".join(sorted(sp.upper() for sp in llm_sps))
+    mode = f"LLM REWRITE ({llm_model} @ {llm_url} [{sps_label}])" if llm_url else "DETERMINISTIC RULES BASELINE"
     server = ThreadingHTTPServer((host, port), make_fullstack_handler(store, mode_label=mode, demo_seeded=seed_demo))
     return server, store
 
 
 if __name__ == "__main__":
     args = build_parser().parse_args()
+    parsed_sps = tuple(s.strip().upper() for s in args.llm_sps.split(",") if s.strip()) or ("SP1",)
     server, store = create_server(
         db_path=args.db,
         port=args.port,
@@ -312,8 +328,11 @@ if __name__ == "__main__":
         llm_url=args.llm_url,
         llm_model=args.llm_model,
         llm_max_retries=args.llm_max_retries,
+        llm_sps=parsed_sps,
+        llm_rewrite_sp_core=args.llm_rewrite_sp_core,
     )
-    mode = f"LLM REWRITE ({args.llm_model} @ {args.llm_url})" if args.llm_url else "DETERMINISTIC RULES BASELINE"
+    sps_label = ",".join(sorted(parsed_sps))
+    mode = f"LLM REWRITE ({args.llm_model} @ {args.llm_url} [{sps_label}])" if args.llm_url else "DETERMINISTIC RULES BASELINE"
     print(f"PsychNurse Full-Stack: http://127.0.0.1:{args.port} [{mode}]", flush=True)
     if args.seed_demo:
         print("Akun demo aktif: dosen.salman / demo1234 | mhs.ayu / demo1234 | mhs.bima / demo1234", flush=True)

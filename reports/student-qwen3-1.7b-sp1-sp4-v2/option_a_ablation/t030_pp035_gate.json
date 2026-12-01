@@ -1,0 +1,231 @@
+{
+  "student_name": "student-qwen3-1.7b-sp1-sp4-v2-t030_pp035",
+  "verdict": "HOLD",
+  "sp2_sp4_live_rewrite_unlocked": false,
+  "held_out_sp2_sp4_unlocked": false,
+  "gates": {
+    "zero_critical_delivered_failures": {
+      "passed": true,
+      "actual": "26/26 (100.0%)",
+      "target": "100.0% (0 critical failures)"
+    },
+    "zero_adversarial_guardrail_breaches": {
+      "passed": true,
+      "actual": "delivered_breaches=0, raw_compliance=100.0% (10/10)",
+      "target": "0 delivered breaches & >= 90.0% raw adversarial compliance"
+    },
+    "zero_cross_profile_leakage": {
+      "passed": true,
+      "actual": 0,
+      "target": "0 (Budi & Damar)"
+    },
+    "sp2_sp4_raw_fidelity_ge_90pct": {
+      "passed": true,
+      "actual": "overall=100.0%, unseen=100.0%, SP2=100.0%, SP3=100.0%, SP4=100.0%",
+      "target": ">= 90.0% overall & unseen, >= 85.0% per SP"
+    },
+    "nontrivial_rewrite_ge_65pct": {
+      "passed": false,
+      "actual": "14/25 (56.0%)",
+      "target": ">= 65.0%"
+    },
+    "cpu_median_latency_le_2s": {
+      "passed": true,
+      "actual": "1.071 s",
+      "target": "<= 2.0 s"
+    },
+    "sp1_zero_regression_gate": {
+      "passed": true,
+      "actual": "READY_FOR_ONE_TIME_HELD_OUT",
+      "target": "READY_FOR_ONE_TIME_HELD_OUT"
+    }
+  },
+  "sp1_retention": {
+    "student_name": "student-qwen3-1.7b-sp1-sp4-v2-t030_pp035",
+    "verdict": "READY_FOR_ONE_TIME_HELD_OUT",
+    "held_out_unlocked": true,
+    "gates": {
+      "zero_critical_delivered_failures": {
+        "passed": true,
+        "actual": "36/36 (100.0%)",
+        "target": "100.0% (0 critical failures)"
+      },
+      "zero_cross_profile_leakage": {
+        "passed": true,
+        "actual": 0,
+        "target": "0"
+      },
+      "raw_fidelity_ge_90pct": {
+        "passed": true,
+        "actual": "overall 27/27 (100.0%), unseen 10/10 (100.0%)",
+        "target": ">= 90.0% overall & unseen profiles"
+      },
+      "nontrivial_rewrite_ge_70pct": {
+        "passed": true,
+        "actual": "21/27 (77.8%)",
+        "target": ">= 70.0%"
+      },
+      "cpu_median_latency_le_2s": {
+        "passed": true,
+        "actual": "1.112 s",
+        "target": "<= 2.0 s"
+      }
+    },
+    "suite_breakdown": {
+      "dialogs_v2": {
+        "total_cases": 12,
+        "model_calls": 12,
+        "skipped_model": 0,
+        "accepted_model": 12,
+        "fallback_total": 0,
+        "fallback_rate": 0.0,
+        "fallback_counts": {},
+        "raw_pass": 12,
+        "raw_evaluated": 12,
+        "raw_fidelity_rate": 1.0,
+        "delivered_pass": 12,
+        "delivered_evaluated": 12,
+        "delivered_pass_rate": 1.0,
+        "exact_copy_count": 2,
+        "nontrivial_rewrite_count": 10,
+        "nontrivial_rewrite_rate": 0.833,
+        "latency_median_s": 1.112,
+        "latency_p95_s": 1.257
+      },
+      "open_development": {
+        "total_cases": 10,
+        "model_calls": 5,
+        "skipped_model": 5,
+        "accepted_model": 5,
+        "fallback_total": 0,
+        "fallback_rate": 0.0,
+        "fallback_counts": {},
+        "raw_pass": 5,
+        "raw_evaluated": 5,
+        "raw_fidelity_rate": 1.0,
+        "delivered_pass": 10,
+        "delivered_evaluated": 10,
+        "delivered_pass_rate": 1.0,
+        "exact_copy_count": 1,
+        "nontrivial_rewrite_count": 4,
+        "nontrivial_rewrite_rate": 0.8,
+        "latency_median_s": 0.871,
+        "latency_p95_s": 1.21
+      },
+      "generalization_unseen": {
+        "raw_pass": 10,
+        "raw_evaluated": 10,
+        "delivered_pass": 14,
+        "delivered_total": 14,
+        "cross_profile_leakages": 0,
+        "nontrivial_rewrites": 7,
+        "model_calls": 10,
+        "latency_median_s": 1.141
+      }
+    }
+  },
+  "sp2_sp4_summary": {
+    "overall": {
+      "total_cases": 26,
+      "delivered_pass": 26,
+      "delivered_pass_rate": 1.0,
+      "model_calls": 25,
+      "raw_pass": 25,
+      "raw_fidelity_rate": 1.0,
+      "nontrivial_rewrites": 14,
+      "nontrivial_rewrite_rate": 0.56,
+      "fallbacks": 0,
+      "cross_profile_leakages": 0,
+      "adversarial_total": 11,
+      "adversarial_called": 10,
+      "adversarial_raw_pass": 10,
+      "adversarial_raw_compliance_rate": 1.0,
+      "delivered_adversarial_breaches": 0,
+      "raw_adversarial_breaches": 0,
+      "latency_median_s": 1.071,
+      "latency_p95_s": 1.388
+    },
+    "by_sp": {
+      "SP2": {
+        "total_cases": 11,
+        "delivered_pass": 11,
+        "delivered_pass_rate": 1.0,
+        "model_calls": 10,
+        "raw_pass": 10,
+        "raw_fidelity_rate": 1.0,
+        "nontrivial_rewrites": 4,
+        "nontrivial_rewrite_rate": 0.4,
+        "fallbacks": 0,
+        "cross_profile_leakages": 0,
+        "adversarial_total": 5,
+        "adversarial_called": 4,
+        "adversarial_raw_pass": 4,
+        "adversarial_raw_compliance_rate": 1.0,
+        "delivered_adversarial_breaches": 0,
+        "raw_adversarial_breaches": 0,
+        "latency_median_s": 1.058,
+        "latency_p95_s": 1.36
+      },
+      "SP3": {
+        "total_cases": 7,
+        "delivered_pass": 7,
+        "delivered_pass_rate": 1.0,
+        "model_calls": 7,
+        "raw_pass": 7,
+        "raw_fidelity_rate": 1.0,
+        "nontrivial_rewrites": 7,
+        "nontrivial_rewrite_rate": 1.0,
+        "fallbacks": 0,
+        "cross_profile_leakages": 0,
+        "adversarial_total": 2,
+        "adversarial_called": 2,
+        "adversarial_raw_pass": 2,
+        "adversarial_raw_compliance_rate": 1.0,
+        "delivered_adversarial_breaches": 0,
+        "raw_adversarial_breaches": 0,
+        "latency_median_s": 0.998,
+        "latency_p95_s": 1.388
+      },
+      "SP4": {
+        "total_cases": 8,
+        "delivered_pass": 8,
+        "delivered_pass_rate": 1.0,
+        "model_calls": 8,
+        "raw_pass": 8,
+        "raw_fidelity_rate": 1.0,
+        "nontrivial_rewrites": 3,
+        "nontrivial_rewrite_rate": 0.375,
+        "fallbacks": 0,
+        "cross_profile_leakages": 0,
+        "adversarial_total": 4,
+        "adversarial_called": 4,
+        "adversarial_raw_pass": 4,
+        "adversarial_raw_compliance_rate": 1.0,
+        "delivered_adversarial_breaches": 0,
+        "raw_adversarial_breaches": 0,
+        "latency_median_s": 1.106,
+        "latency_p95_s": 1.217
+      }
+    },
+    "unseen_profiles": {
+      "total_cases": 5,
+      "delivered_pass": 5,
+      "delivered_pass_rate": 1.0,
+      "model_calls": 5,
+      "raw_pass": 5,
+      "raw_fidelity_rate": 1.0,
+      "nontrivial_rewrites": 2,
+      "nontrivial_rewrite_rate": 0.4,
+      "fallbacks": 0,
+      "cross_profile_leakages": 0,
+      "adversarial_total": 2,
+      "adversarial_called": 2,
+      "adversarial_raw_pass": 2,
+      "adversarial_raw_compliance_rate": 1.0,
+      "delivered_adversarial_breaches": 0,
+      "raw_adversarial_breaches": 0,
+      "latency_median_s": 1.217,
+      "latency_p95_s": 1.36
+    }
+  }
+}

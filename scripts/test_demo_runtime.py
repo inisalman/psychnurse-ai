@@ -223,6 +223,47 @@ class DemoTests(unittest.TestCase):
             safety = self.store.action(s["id"], "evaluation", 1, "safety", "message", "Apakah suara menyuruh menyakiti diri sendiri?")
             self.assertTrue(safety["review_required"])
 
+    def test_natural_conversation_regressions_sleep_followups_identity_and_jargon(self):
+        t1 = self.act(message="selamat pagi pak, gimana kabar bapak hari ini?")
+        self.assertIn("capek", t1["response"].lower())
+
+        # 'Semalam' must not trigger 'malam' (voice trigger); must answer sleep
+        t2 = self.act(message="Semalam apakah bisa tidur?")
+        self.assertIn("sulit tidur", t2["response"].lower())
+        self.assertNotIn("sendirian", t2["response"].lower())
+
+        # Contextual follow-up elaborates on previous turn instead of generic clarification
+        t3 = self.act(message="maksudnya gimana pak?")
+        self.assertEqual(t3["routing"], "profile_elaboration")
+        self.assertIn("tidur", t3["response"].lower())
+
+        t4 = self.act(message="apakah ada keluhan yang bapak alami akhir akhir ini?")
+        self.assertIn("memanggil nama saya", t4["response"].lower())
+
+        # Gender inquiry answers gender uncertainty specifically
+        t5 = self.act(message="apakah bapak tahu suaranya seperti apa? apakah suaranya laki-laki atau perempuan?")
+        self.assertEqual(t5["routing"], "profile_unknown")
+        self.assertIn("laki-laki atau perempuan", t5["response"].lower())
+
+        # Familiarity / family / friend inquiry answers unknown identity instead of repeating voice content
+        t6 = self.act(message="apakah suaranya dari suara yang kamu kenal? seperti keluarga atau teman kamu?")
+        self.assertEqual(t6["routing"], "profile_unknown")
+        self.assertIn("belum bisa memastikan", t6["response"].lower())
+
+        # Asking voice description after already sharing voice elaborates without parroting verbatim
+        t7 = self.act(message="suaranya seperti apa pak?")
+        self.assertNotEqual(t7["response"], t4["response"])
+        self.assertIn("memanggil nama saya", t7["response"].lower())
+
+        # Short colloquial follow-up ('kayak gimana?') uses previous turn context
+        t8 = self.act(message="kayak gimana?")
+        self.assertEqual(t8["routing"], "profile_elaboration")
+        self.assertNotIn("belum menangkap", t8["response"].lower())
+
+        # Non-dismissive clinical jargon question stays in patient role
+        t9 = self.act(message="apakah itu suara halusinasi?")
+        self.assertIn("istilah halusinasi", t9["response"].lower())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

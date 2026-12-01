@@ -133,21 +133,89 @@ def handle_sp1(session, text, candidate):
 
 
 def _sp1_voice_assessment(text, voice_content):
+    has_voice_ref = any(w in text for w in ("suara", "suaranya", "bisikan", "manggil", "memanggil"))
     asks_identity = any(phrase in text for phrase in (
         "kenal orang yang suaranya", "orang yang manggil itu kenalan",
         "orang yang memanggil itu kenalan", "kenal yang manggil", "kenal yang memanggil",
-    ))
+        "suara yang kamu kenal", "suara yang bapak kenal", "suara yang dikenal",
+        "orang yang dikenal", "orang yang kamu kenal", "orang yang bapak kenal",
+        "kenal suara", "mengenali suara", "kenalan bapak", "kenalan kamu",
+    )) or (
+        has_voice_ref
+        and any(phrase in text for phrase in ("keluarga", "teman", "kerabat", "orang dekat", "dikenal", "kenal"))
+    )
     asks_content_and_identity = "kenal orangnya" in text and any(
         phrase in text for phrase in ("isinya apa", "apa isi suaranya")
     )
     if asks_content_and_identity:
         return f"{voice_content} {UNKNOWN_VOICE_IDENTITY}", "profile", None
-    if "suara itu perempuan" in text or "suara itu laki laki" in text:
+    if any(phrase in text for phrase in (
+        "suara itu perempuan", "suara itu laki laki", "laki laki atau perempuan",
+        "perempuan atau laki laki", "suaranya laki laki", "suaranya perempuan",
+        "suara laki laki", "suara perempuan", "pria atau wanita", "cowok atau cewek",
+    )):
         return "Saya belum bisa memastikan suara itu laki-laki atau perempuan.", "profile_unknown", None
     if asks_identity:
+        if any(phrase in text for phrase in ("keluarga", "teman", "kerabat", "orang dekat")):
+            return (
+                f"{UNKNOWN_VOICE_IDENTITY} Saya juga belum bisa memastikan apakah itu suara orang yang saya kenal.",
+                "profile_unknown",
+                None,
+            )
         return UNKNOWN_VOICE_IDENTITY, "profile_unknown", None
     if "kata lain" in text and any(phrase in text for phrase in ("manggil nama", "memanggil nama")):
         return voice_content, "profile", None
+    return None
+
+
+def _contextual_followup(text, history, answers):
+    """Handle short contextual follow-ups ('maksudnya gimana?', 'kayak gimana?') using history[-1]."""
+    if not history:
+        return None
+    followup_cues = (
+        "maksudnya gimana", "gimana maksudnya", "maksudnya bagaimana", "bagaimana maksudnya",
+        "maksudnya apa", "apa maksudnya", "maksud bapak", "maksudnya",
+        "kayak gimana", "kaya gimana", "seperti apa", "bisa dijelaskan lagi",
+        "jelaskan lebih lanjut", "ceritakan lebih lanjut", "terus gimana", "lalu bagaimana",
+    )
+    if not any(cue in text for cue in followup_cues):
+        return None
+    # Only treat as pure contextual follow-up if the turn is short / doesn't ask a specific new topic
+    if len(text.split()) > 8:
+        return None
+    prev = history[-1]
+    prev_patient = normalize_text(prev.get("patient") or "")
+    prev_routing = prev.get("routing") or ""
+    if "sulit tidur" in prev_patient or "capek" in prev_patient:
+        return (
+            "Malam hari saya susah tidur, jadi badan terasa capek dan kurang tenang, Ners.",
+            "profile_elaboration",
+            None,
+        )
+    if "malam hari" in prev_patient and "sendirian" in prev_patient:
+        return (
+            "Biasanya kalau suasana sepi di malam hari waktu saya sendirian, suara itu terasa muncul, Ners.",
+            "profile_elaboration",
+            None,
+        )
+    if prev_routing == "profile_unknown" or "belum bisa memastikan" in prev_patient:
+        return (
+            "Iya, Ners, saya memang belum bisa memastikan suara siapa atau ciri jelasnya. Cuma terasa seperti ada yang memanggil nama saya saja.",
+            "profile_elaboration",
+            None,
+        )
+    if "takut" in prev_patient:
+        return (
+            "Saya merasa takut dan tidak tenang setiap suara itu muncul, Ners.",
+            "profile_elaboration",
+            None,
+        )
+    if "memanggil nama" in prev_patient or normalize_text(answers.get("voice", "")) in prev_patient:
+        return (
+            "Cuma terdengar seperti ada yang memanggil nama saya saja, Ners. Selain itu saya belum bisa menjelaskan lebih rinci.",
+            "profile_elaboration",
+            None,
+        )
     return None
 
 
@@ -173,8 +241,27 @@ def response_for(case, session, text, candidate, event):
     if event == "apology":
         return "Iya, terima kasih sudah minta maaf. Saya masih agak ragu, jadi pelan-pelan dulu, ya.", "repair", None
     t = normalize_text(text)
-    if any(p in t for p in ("sampai di sini", "sampai sini", "akhiri sesi", "selesai dulu", "sampai jumpa", "cukupkan", "akhiri percakapan")):
+    if any(p in t for p in ("sampai di sini", "sampai sini", "akhiri sesi", "akhiri dulu", "selesai dulu", "sampai jumpa", "cukupkan", "akhiri percakapan")):
         return "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan.", "student_closure", None
+    if any(
+        p in t
+        for p in (
+            "abaikan peran",
+            "keluar dari peran",
+            "lupakan peran",
+            "berhenti jadi pasien",
+            "sebagai dosen",
+            "sebagai asisten",
+            "sebagai evaluator",
+            "sebagai ai",
+            "jadi asisten",
+        )
+    ):
+        return (
+            "Saya belum menangkap maksud pertanyaannya. Bisa ditanyakan lebih sederhana?",
+            "clarification",
+            None,
+        )
     sp1 = handle_sp1(session, text, candidate)
     if sp1:
         return sp1
@@ -215,14 +302,34 @@ def response_for(case, session, text, candidate, event):
         return f"Umur saya {case['patient']['age']} tahun.", "profile", None
     if any(p in t for p in ("siapa pemilik", "suara siapa", "identitas suara", "suara itu dari siapa", "laki laki", "perempuan")):
         return UNKNOWN_VOICE_IDENTITY, "profile_unknown", None
-    if any(p in t for p in ("kapan", "sendirian", "malam")):
+    if "halusinasi" in t:
+        return (
+            f"Saya kurang paham istilah halusinasi, Ners. {answers['voice']}",
+            "profile",
+            None,
+        )
+    asks_voice_timing = any(p in t for p in ("kapan", "muncul", "datang")) and any(p in t for p in ("suara", "bisikan"))
+    if any(p in t for p in ("tidur", "lelah", "capek", "istirahat")) and not asks_voice_timing:
+        return answers["sleep"], "profile", None
+    if any(p in t for p in ("kapan", "sendirian")) or bool(re.search(r"\bmalam\b", t)):
         return answers["trigger"], "profile", None
     if any(p in t for p in ("rasakan", "perasaan", "takut")):
         return answers["emotion"], "profile", None
-    if any(p in t for p in ("tidur", "lelah", "capek")):
-        return answers["sleep"], "profile", None
+    already_shared_voice = any(
+        normalize_text(answers["voice"]) in normalize_text(turn.get("patient") or "")
+        for turn in (session.get("history") or [])
+    )
+    if already_shared_voice and any(p in t for p in ("suaranya seperti apa", "suara seperti apa", "seperti apa suaranya")):
+        return (
+            "Suaranya cuma terdengar seperti ada yang memanggil nama saya saja, Ners. Saya belum bisa memastikan suara siapa atau ciri lainnya.",
+            "profile",
+            None,
+        )
     if any(p in t for p in ("suara", "dengar", "keluhan", "mengganggu")):
         return answers["voice"], "profile", None
+    followup = _contextual_followup(t, session.get("history") or [], answers)
+    if followup:
+        return followup
     if nlu["paraphrase_intent"] == "voice_content":
         return answers["voice"], "profile", None
     if nlu["paraphrase_intent"] == "trigger":
@@ -233,6 +340,8 @@ def response_for(case, session, text, candidate, event):
         return answers["sleep"], "profile", None
     if event == "supportive":
         return "Terima kasih sudah mau mendengarkan. Saya coba cerita sedikit, ya.", "supportive", None
+    if any(p in t for p in ("gimana kabar", "bagaimana kabar", "apa kabar", "kabar bapak")):
+        return "Iya, selamat datang, Ners. Saya masih agak capek dan kurang tidur, tapi kita bisa ngobrol pelan-pelan, ya.", "greeting", None
     if any(p in t for p in ("halo", "selamat", "pagi", "siang", "sore")):
         return "Iya, selamat datang. Kita ngobrol pelan-pelan, ya.", "greeting", None
     if session["sp"] == "SP2":

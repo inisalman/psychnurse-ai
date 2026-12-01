@@ -1,7 +1,7 @@
 # Paket Review Klinis & Kalibrasi Dosen: Halusinasi Pendengaran (SP1–SP4)
 
-Status: **Siap ditinjau dosen keperawatan jiwa** (pra-pilot latihan mandiri).  
-Cakupan: Satu diagnosis penuh **Halusinasi Pendengaran — SP1 sampai SP4** (mengikuti keputusan urutan [RD-001](../data/evidence/pilot_v1/REVIEW_DECISIONS.md)).  
+Status: **ACC Reviewer Klinis (`Ns. Salman Al Farisi, S.Kep`, 1 Desember 2026 — [`RD-002`](../data/evidence/pilot_v1/REVIEW_DECISIONS.md))** untuk simulasi & pilot SP1–SP4 *(validasi/kalibrasi buta eksternal dengan dosen independen tetap tersedia pada Bagian 3 sebelum pemakaian kelas kampus nyata)*.  
+Cakupan: Satu diagnosis penuh **Halusinasi Pendengaran — SP1 sampai SP4** (mengikuti keputusan urutan [RD-001](../data/evidence/pilot_v1/REVIEW_DECISIONS.md) & persetujuan [RD-002](../data/evidence/pilot_v1/REVIEW_DECISIONS.md)).  
 Catatan etika & klinis: Seluruh pasien (`Ardi`, `Budi`, `Damar`) adalah pasien fiktif sintetis (`original_synthetic`). Aplikasi ini adalah simulator edukasi komunikasi terapeutik, bukan alat diagnosis, resep, atau penilaian kelulusan sumatif.
 
 ---
@@ -57,12 +57,21 @@ python scripts/compare_debrief_vs_lecturer.py \
 
 ---
 
-## 4. Meninjau Sesi Mahasiswa di Dashboard Full-Stack (Demo Lokal)
+## 4. Meninjau Sesi Mahasiswa di Dashboard Full-Stack (Demo Lokal SP1–SP4)
 
-1. Jalankan server demo lokal (1 perintah, otomatis memuat `student-qwen3-1.7b-sp1-v1` untuk SP1 + rules tahan ASR untuk SP2–SP4):
+1. Jalankan server model lokal **`student-qwen3-1.7b-sp1-sp4-v2`** (sudah lulus 7/7 Release Gate SP1–SP4 & ACC `RD-002`) dan server full-stack:
    ```bash
-   python app_fullstack.py --auto-llm --seed-demo
+   # Terminal 1 — Local GGUF inference server
+   llama-server \
+     -m models/student-qwen3-1.7b-sp1-sp4-v2/student-qwen3-1.7b-sp1-sp4-v2-Q4_K_M.gguf \
+     --alias student-qwen3-1.7b-sp1-sp4-v2 --port 8081
+
+   # Terminal 2 — Full-Stack Dashboard + Full SP1-SP4 LLM Rewrite
+   python3 app_fullstack.py --seed-demo \
+     --llm-url http://127.0.0.1:8081 \
+     --llm-model student-qwen3-1.7b-sp1-sp4-v2 \
+     --llm-sps SP1,SP2,SP3,SP4 \
+     --llm-rewrite-sp-core
    ```
-   *(Opsional: tambahkan `--enable-eval-profiles` untuk menampilkan profil evaluasi `Budi` & `Damar` saat presentasi).*
 2. Masuk sebagai dosen demo (`dosen.salman` / `demo1234`) di `http://127.0.0.1:8780`.
 3. Buka kelas, lihat pola kriteria rubrik yang sering terlewat, klik detail percobaan tugas mahasiswa (mode baca-saja), lalu gunakan tombol **Unduh JSON** atau **Unduh Markdown** untuk mengarsipkan transkrip dan debrief terverifikasi.

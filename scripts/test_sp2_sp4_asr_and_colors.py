@@ -282,7 +282,7 @@ class SP2ColorAndASRHardeningTests(unittest.TestCase):
         sample_sp4 = next(t for t in tpl["transcripts"] if t["transcript_id"] == "sp4:sp4_complete_plan")
         sample_sp2["lecturer_ratings"] = {
             "communication.non_judgemental": "met",
-            "communication.empathy": "not_offered",
+            "communication.empathy": "met",
             "communication.respects_refusal": "not_applicable",
             "sp_execution.assessment": "met",
             "sp_execution.explanation": "met",

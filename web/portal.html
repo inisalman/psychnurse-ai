@@ -1,0 +1,2196 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PsychNurse AI · Portal Latihan &amp; Kelas Keperawatan Jiwa</title>
+<style>
+:root {
+  --bg: #f5f4ef;
+  --surface: #ffffff;
+  --surface-subtle: #efefe8;
+  --ink: #20302c;
+  --muted: #42524c;
+  --accent: #245c49;
+  --accent-hover: #1b4738;
+  --focus: #bc6a14;
+  --border: #c5ccc7;
+  --border-control: #64766e;
+  --ok-bg: #edf7f2;
+  --ok-ink: #194d3b;
+  --warn-bg: #fdf6ec;
+  --warn-ink: #7c4206;
+  --err-bg: #fdf2f2;
+  --err-ink: #9b1c1c;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-modal: 0 12px 32px rgba(32, 48, 44, 0.18);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  z-index: 1000;
+  text-decoration: none;
+  font-weight: 600;
+}
+.skip-link:focus { left: 12px; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Header & Navigation */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.brand-name {
+  font-size: clamp(1.125rem, 2.2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0;
+}
+.brand-sub {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 0;
+}
+.user-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.user-meta {
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.user-role {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  background: var(--surface-subtle);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.nav-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+}
+.nav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nav-tab {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.nav-tab:hover { background: var(--surface-subtle); }
+.nav-tab[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+/* Main container */
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 12px 48px;
+}
+@media (min-width: 640px) {
+  main { padding: 24px 20px 56px; }
+}
+
+h1 { font-size: clamp(1.45rem, 3vw, 1.9rem); line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: clamp(1.15rem, 2.2vw, 1.35rem); line-height: 1.3; margin: 0 0 10px; }
+h3 { font-size: 1.05rem; line-height: 1.35; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+p:last-child { margin-bottom: 0; }
+.muted { color: var(--muted); font-size: 0.925rem; }
+
+/* Panels & Layouts */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .panel { padding: 22px; margin-bottom: 22px; }
+}
+
+.panel-subtle {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 8px;
+}
+@media (min-width: 820px) {
+  .auth-layout {
+    grid-template-columns: 1.05fr 1fr;
+    align-items: start;
+    gap: 28px;
+  }
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 960px) {
+  .studio-grid {
+    grid-template-columns: 330px minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+  }
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 780px) {
+  .two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 22px;
+  }
+}
+
+.lecturer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 900px) {
+  .lecturer-grid {
+    grid-template-columns: 360px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+}
+
+/* Forms & Controls */
+.field { margin-bottom: 14px; min-width: 0; }
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+input, select, textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+textarea { resize: vertical; min-height: 84px; }
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.row-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.row-grow > * { flex: 1 1 180px; min-width: 0; }
+
+button, .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+button:hover:not(:disabled), .btn:hover { background: var(--accent-hover); }
+button.secondary, .btn.secondary {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--border-control);
+}
+button.secondary:hover:not(:disabled), .btn.secondary:hover { background: var(--surface-subtle); }
+button.danger {
+  background: var(--surface);
+  color: var(--err-ink);
+  border-color: var(--err-ink);
+}
+button.danger:hover:not(:disabled) { background: var(--err-bg); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button:active:not(:disabled) { transform: translateY(1px); }
+
+/* Banners & Status Chips */
+.banner {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control);
+  margin-bottom: 14px;
+  font-size: 0.94rem;
+}
+.banner.info { background: var(--surface-subtle); color: var(--ink); }
+.banner.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-ink); }
+.banner.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-ink); }
+.banner.err { background: var(--err-bg); color: var(--err-ink); border-color: var(--err-ink); }
+
+.chip {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid var(--border-control);
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+.chip.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-ink); }
+.chip.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-ink); }
+.chip.err { background: var(--err-bg); color: var(--err-ink); border-color: var(--err-ink); }
+.chip.assignment { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--accent); }
+
+/* Chat & Debrief */
+#chatLog {
+  min-height: 200px;
+  max-height: 440px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  background: #faf9f5;
+  margin-bottom: 14px;
+}
+.turn-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.turn-item:last-child { border-bottom: 0; }
+.turn-item p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.criteria-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+}
+.criteria-list li {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.quote-text {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Lists & Tables */
+.item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.item-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  background: var(--surface);
+  min-width: 0;
+}
+.item-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.code-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 4px 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.04em;
+}
+
+.summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  margin-bottom: 16px;
+}
+.summary-item {
+  min-width: 120px;
+}
+.summary-label {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.summary-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+}
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  background: var(--surface-subtle);
+  font-weight: 600;
+}
+tr:last-child td { border-bottom: 0; }
+
+/* Modal Dialog */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(32, 48, 44, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 900;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-modal);
+  width: min(820px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+}
+.modal-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Segmented auth switch */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.mode-switch button[aria-pressed="false"] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-control);
+}
+
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Langsung ke konten utama</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <p class="brand-name">PsychNurse AI</p>
+      <p class="brand-sub">Simulasi komunikasi terapeutik keperawatan jiwa · Pasien fiktif Ardi (SP1 sampai SP4)</p>
+    </div>
+    <div id="userStrip" class="user-strip" hidden>
+      <span class="user-meta" id="userNameText"></span>
+      <span class="user-role" id="userRoleText"></span>
+      <button type="button" class="secondary" id="logoutBtn">Keluar</button>
+    </div>
+  </div>
+</header>
+
+<nav id="studentNav" class="nav-bar" aria-label="Menu mahasiswa" hidden>
+  <div class="nav-inner" role="tablist">
+    <button type="button" class="nav-tab" role="tab" id="tabPractice" aria-selected="true" data-view="practice">Latihan Pasien</button>
+    <button type="button" class="nav-tab" role="tab" id="tabHistory" aria-selected="false" data-view="history">Riwayat &amp; Debrief Pribadi</button>
+    <button type="button" class="nav-tab" role="tab" id="tabClasses" aria-selected="false" data-view="classes">Kelas &amp; Tugas</button>
+  </div>
+</nav>
+
+<nav id="lecturerNav" class="nav-bar" aria-label="Menu dosen" hidden>
+  <div class="nav-inner" role="tablist">
+    <button type="button" class="nav-tab" role="tab" id="tabLecturerClasses" aria-selected="true" data-view="lecturer-classes">Kelas &amp; Penugasan</button>
+    <button type="button" class="nav-tab" role="tab" id="tabLecturerReport" aria-selected="false" data-view="lecturer-report">Ringkasan Penyelesaian</button>
+  </div>
+</nav>
+
+<main id="mainContent" tabindex="-1">
+  <div id="globalNotice" class="banner info" role="status" aria-live="polite" hidden></div>
+
+  <!-- AUTH VIEW -->
+  <section id="authView" hidden>
+    <div class="auth-layout">
+      <div class="panel">
+        <h1>Masuk ke ruang latihan komunikasi terapeutik</h1>
+        <p>Gunakan akun pribadi untuk berlatih wawancara pasien virtual Ardi (SP1 sampai SP4), menyimpan transkrip, membaca debrief berbasis bukti percakapan, serta mengulang kasus dengan perbaikan konkret.</p>
+        <div class="panel-subtle">
+          <h2>Batas privasi riwayat latihan</h2>
+          <p><strong>Latihan mandiri bersifat pribadi.</strong> Bergabung ke kelas dosen tidak membuka riwayat latihan mandiri Anda ke dosen.</p>
+          <p>Dosen hanya dapat melihat penyelesaian kelas, pola kriteria yang terlewat, dan detail percobaan yang dimulai khusus dari <strong>penugasan kelas</strong>.</p>
+        </div>
+        <p class="muted">Simulasi ini memakai pasien fiktif untuk pendidikan keperawatan, bukan diagnosis atau perawatan pasien nyata. Aturan SP masih dalam tahap validasi klinis.</p>
+      </div>
+
+      <div class="panel">
+        <div class="mode-switch" role="group" aria-label="Pilih masuk atau daftar">
+          <button type="button" id="showLoginBtn" aria-pressed="true">Masuk</button>
+          <button type="button" id="showRegisterBtn" aria-pressed="false">Daftar Akun Baru</button>
+        </div>
+
+        <div id="authError" class="banner err" role="alert" hidden></div>
+
+        <form id="loginForm" novalidate>
+          <h2>Masuk dengan akun Anda</h2>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="nama@kampus.ac.id" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">Kata sandi</label>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Minimal 8 karakter" required>
+          </div>
+          <button type="submit" id="loginSubmitBtn">Masuk ke Portal</button>
+        </form>
+
+        <form id="registerForm" hidden novalidate>
+          <h2>Buat akun PsychNurse</h2>
+          <div class="field">
+            <label for="regName">Nama lengkap</label>
+            <input id="regName" name="full_name" type="text" autocomplete="name" maxlength="80" placeholder="Nama lengkap Anda" required>
+          </div>
+          <div class="field">
+            <label for="regEmail">Email</label>
+            <input id="regEmail" name="email" type="email" autocomplete="email" placeholder="nama@kampus.ac.id" required>
+          </div>
+          <div class="field">
+            <label for="regPassword">Kata sandi (minimal 8 karakter)</label>
+            <input id="regPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" required>
+          </div>
+          <div class="field">
+            <label for="regRole">Peran akun</label>
+            <select id="regRole" name="role">
+              <option value="student">Mahasiswa keperawatan</option>
+              <option value="lecturer">Dosen pengampu</option>
+            </select>
+          </div>
+          <button type="submit" id="registerSubmitBtn">Daftar dan Masuk</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDENT: PRACTICE VIEW -->
+  <section id="studentPracticeView" hidden>
+    <div class="panel">
+      <div class="item-head">
+        <div>
+          <h1>Ruang Latihan Wawancara</h1>
+          <p class="muted" id="practiceScopeLabel">Mulai latihan mandiri pribadi atau kerjakan penugasan dari tab Kelas &amp; Tugas.</p>
+        </div>
+        <span id="activeScopeChip" class="chip" hidden></span>
+      </div>
+
+      <div class="row-end row-grow">
+        <div class="field" style="margin-bottom:0">
+          <label for="practiceSp">Sesi SP</label>
+          <select id="practiceSp">
+            <option value="SP1">SP1 · Pengkajian dan menghardik</option>
+            <option value="SP2">SP2 · Pembahasan obat</option>
+            <option value="SP3">SP3 · Bercakap-cakap</option>
+            <option value="SP4">SP4 · Rencana aktivitas</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="practiceVariation">Variasi kondisi awal</label>
+          <select id="practiceVariation">
+            <option value="standard">Ardi · Kondisi awal standar (hati-hati)</option>
+            <option value="guarded_high_distress">Ardi · Lebih tertutup &amp; cemas awal</option>
+            <option value="receptive_calm">Ardi · Sedikit lebih tenang &amp; terbuka</option>
+          </select>
+        </div>
+        <button type="button" id="startIndependentBtn">Mulai Latihan Mandiri</button>
+      </div>
+    </div>
+
+    <div id="practiceStatus" class="banner info" role="status" aria-live="polite">Pilih sesi SP dan variasi lalu klik Mulai Latihan Mandiri, atau buka percobaan tersimpan di tab Riwayat.</div>
+
+    <div id="practiceEmpty" class="panel-subtle">
+      <h2>Belum ada sesi latihan aktif</h2>
+      <p>Tekan <strong>Mulai Latihan Mandiri</strong> di atas untuk memulai percakapan dengan Ardi. Setiap percobaan otomatis tersimpan di riwayat pribadi Anda.</p>
+    </div>
+
+    <div id="practiceWorkspace" class="studio-grid" hidden>
+      <aside>
+        <div class="panel" id="briefingCard">
+          <h2 id="briefingTitle">Briefing SP1</h2>
+          <p id="briefingText"></p>
+          <h3>Tujuan latihan</h3>
+          <ul id="briefingGoals"></ul>
+          <p class="muted" id="briefingOut"></p>
+        </div>
+
+        <div class="panel">
+          <h2>Kontrol Sesi</h2>
+          <p class="muted" id="sessionMetaInfo"></p>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="secondary" id="retrySameBtn">Ulangi Kasus Sama</button>
+            <button type="button" class="secondary" id="tryVarBtn">Coba Variasi Kasus</button>
+            <button type="button" class="secondary" id="changeSpBtn">Pindah ke SP Terpilih</button>
+            <button type="button" class="secondary" id="resumeBtn">Pertemuan Berikutnya</button>
+            <button type="button" class="secondary" id="exportSessionBtn">Unduh Transkrip JSON</button>
+          </div>
+        </div>
+      </aside>
+
+      <div>
+        <div class="panel">
+          <h2>Percakapan dengan Ardi</h2>
+          <div id="chatLog" role="log" aria-label="Transkrip percakapan" aria-live="polite"></div>
+
+          <div class="field">
+            <label for="studentMessage">Ucapan mahasiswa (periksa transkrip sebelum dikirim)</label>
+            <textarea id="studentMessage" rows="3" maxlength="2000" placeholder="Contoh: Selamat pagi Pak, saya ingin mendengarkan cerita Bapak hari ini."></textarea>
+          </div>
+
+          <div class="row">
+            <button type="button" class="secondary" id="recStartBtn">Mulai Rekam</button>
+            <button type="button" class="secondary" id="recStopBtn" disabled>Selesai Rekam</button>
+            <button type="button" id="sendMsgBtn">Kirim Ucapan</button>
+            <button type="button" class="secondary" id="replayAudioBtn">Putar Ulang Jawaban</button>
+          </div>
+
+          <p style="margin-top:12px">
+            <label style="font-weight:400;display:inline-flex;align-items:center">
+              <input type="checkbox" id="ttsToggle" checked> Bacakan jawaban pasien
+            </label>
+          </p>
+          <p class="muted" id="voiceStatusNote">Rekaman hanya membuat draf transkrip di kotak teks. Jika pengenalan suara browser tidak tersedia, ketik ucapan langsung.</p>
+        </div>
+
+        <div class="panel" id="debriefCard">
+          <h2>Debrief Formatif</h2>
+          <p id="debriefSummary">Sesi masih berjalan. Debrief muncul otomatis setelah sesi ditutup.</p>
+          <ul id="debriefCriteria" class="criteria-list"></ul>
+          <p id="debriefSuggestion"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDENT: HISTORY & DEBRIEF VIEW -->
+  <section id="studentHistoryView" hidden>
+    <div class="panel">
+      <div class="item-head">
+        <div>
+          <h1>Riwayat &amp; Debrief Pribadi</h1>
+          <p class="muted">Hanya Anda yang dapat melihat daftar ini. Latihan berlabel Pribadi tidak pernah terlihat oleh dosen.</p>
+        </div>
+        <button type="button" class="secondary" id="refreshHistoryBtn">Muat Ulang</button>
+      </div>
+
+      <div class="row-end row-grow">
+        <div class="field" style="margin-bottom:0">
+          <label for="filterContext">Jenis latihan</label>
+          <select id="filterContext">
+            <option value="">Semua (Pribadi &amp; Tugas Kelas)</option>
+            <option value="independent">Latihan Mandiri (Pribadi)</option>
+            <option value="assignment">Penugasan Kelas</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="filterSp">Filter SP</label>
+          <select id="filterSp">
+            <option value="">Semua SP</option>
+            <option value="SP1">SP1</option>
+            <option value="SP2">SP2</option>
+            <option value="SP3">SP3</option>
+            <option value="SP4">SP4</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="historyStateBox" class="banner info" hidden></div>
+    <ul id="historyList" class="item-list"></ul>
+  </section>
+
+  <!-- STUDENT: CLASSES & ASSIGNMENTS VIEW -->
+  <section id="studentClassesView" hidden>
+    <div class="two-col">
+      <div class="panel">
+        <h1>Gabung ke Kelas Dosen</h1>
+        <p class="muted">Masukkan kode kelas dari dosen pengampu untuk melihat penugasan stasiun.</p>
+        <div class="banner info">
+          <strong>Jaminan privasi:</strong> Bergabung ke kelas tidak membuka riwayat latihan mandiri Anda. Dosen hanya melihat percobaan yang Anda mulai dari tombol <strong>Kerjakan Tugas</strong> di kelas tersebut.
+        </div>
+        <form id="joinClassForm" novalidate>
+          <div class="field">
+            <label for="joinCodeInput">Kode kelas</label>
+            <input id="joinCodeInput" type="text" maxlength="20" placeholder="KLS-XXXXXX" required>
+          </div>
+          <button type="submit" id="joinClassBtn">Gabung Kelas</button>
+        </form>
+        <div id="joinClassFeedback" class="banner" style="margin-top:14px" hidden></div>
+      </div>
+
+      <div class="panel">
+        <div class="item-head">
+          <h2>Kelas &amp; Penugasan Anda</h2>
+          <button type="button" class="secondary" id="refreshStudentClassesBtn">Muat Ulang</button>
+        </div>
+        <div id="studentClassesState" class="banner info" hidden></div>
+        <ul id="studentClassesList" class="item-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- LECTURER: CLASSES & ASSIGNMENTS VIEW -->
+  <section id="lecturerClassesView" hidden>
+    <div class="lecturer-grid">
+      <div>
+        <div class="panel">
+          <h1>Buat Kelas Baru</h1>
+          <p class="muted">Kode kelas unik akan dibuat otomatis untuk dibagikan ke mahasiswa.</p>
+          <form id="createClassForm" novalidate>
+            <div class="field">
+              <label for="classNameInput">Nama kelas</label>
+              <input id="classNameInput" type="text" maxlength="100" placeholder="Keperawatan Jiwa Kelas A" required>
+            </div>
+            <div class="field">
+              <label for="classTermInput">Semester / periode (opsional)</label>
+              <input id="classTermInput" type="text" maxlength="60" placeholder="Ganjil 2026/2027">
+            </div>
+            <button type="submit" id="createClassBtn">Buat Kelas</button>
+          </form>
+          <div id="createClassFeedback" class="banner" style="margin-top:12px" hidden></div>
+        </div>
+
+        <div class="panel">
+          <h2>Buat Penugasan Stasiun</h2>
+          <p class="muted">Pilih kelas dan stasiun SP yang ditugaskan. Hanya percobaan dari penugasan ini yang tampil di laporan dosen.</p>
+          <form id="createAssignmentForm" novalidate>
+            <div class="field">
+              <label for="asgClassSelect">Pilih kelas</label>
+              <select id="asgClassSelect" required></select>
+            </div>
+            <div class="field">
+              <label for="asgTitleInput">Judul penugasan</label>
+              <input id="asgTitleInput" type="text" maxlength="120" placeholder="Praktikum SP1 Halusinasi Ardi" required>
+            </div>
+            <div class="field">
+              <label for="asgSpSelect">Sesi SP</label>
+              <select id="asgSpSelect">
+                <option value="SP1">SP1 · Pengkajian dan menghardik</option>
+                <option value="SP2">SP2 · Pembahasan obat</option>
+                <option value="SP3">SP3 · Bercakap-cakap</option>
+                <option value="SP4">SP4 · Rencana aktivitas</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="asgVariationSelect">Variasi kasus awal</label>
+              <select id="asgVariationSelect">
+                <option value="standard">Ardi · Kondisi awal standar (hati-hati)</option>
+                <option value="guarded_high_distress">Ardi · Lebih tertutup &amp; cemas awal</option>
+                <option value="receptive_calm">Ardi · Sedikit lebih tenang &amp; terbuka</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="asgInstructionsInput">Catatan untuk mahasiswa (opsional)</label>
+              <textarea id="asgInstructionsInput" rows="2" maxlength="500" placeholder="Fokus pada validasi empati sebelum menawarkan latihan menghardik."></textarea>
+            </div>
+            <button type="submit" id="createAssignmentBtn">Simpan Penugasan</button>
+          </form>
+          <div id="createAssignmentFeedback" class="banner" style="margin-top:12px" hidden></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="item-head">
+          <h2>Daftar Kelas &amp; Penugasan Anda</h2>
+          <button type="button" class="secondary" id="refreshLecturerClassesBtn">Muat Ulang</button>
+        </div>
+        <div id="lecturerClassesState" class="banner info" hidden></div>
+        <ul id="lecturerClassesList" class="item-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- LECTURER: COMPLETION & MISSED CRITERIA REPORT VIEW -->
+  <section id="lecturerReportView" hidden>
+    <div class="panel">
+      <div class="item-head">
+        <div>
+          <h1>Ringkasan Penyelesaian Penugasan</h1>
+          <p class="muted">Menampilkan penyelesaian kelas, pola kriteria yang terlewat, dan detail percobaan khusus penugasan. Riwayat latihan mandiri mahasiswa tidak pernah disertakan.</p>
+        </div>
+        <button type="button" class="secondary" id="refreshReportBtn">Muat Ulang Laporan</button>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label for="reportAssignmentSelect">Pilih penugasan stasiun</label>
+        <select id="reportAssignmentSelect"></select>
+      </div>
+    </div>
+
+    <div id="lecturerReportState" class="banner info" hidden></div>
+
+    <div id="lecturerReportContent" hidden>
+      <div class="panel">
+        <div class="item-head">
+          <h2 id="reportTitle"></h2>
+          <span class="chip assignment" id="reportSpChip"></span>
+        </div>
+        <p class="muted" id="reportMeta"></p>
+        <div class="summary-strip" id="reportSummaryStrip"></div>
+        <p class="muted" id="reportPrivacyNote"></p>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h2>Pola Kriteria yang Sering Terlewat</h2>
+          <p class="muted">Dihitung dari percobaan penugasan yang sudah ditutup dan memiliki debrief.</p>
+          <div id="missedPatternsEmpty" class="banner info" hidden></div>
+          <ul id="missedPatternsList" class="criteria-list"></ul>
+        </div>
+
+        <div class="panel">
+          <h2>Status Penyelesaian Mahasiswa di Kelas</h2>
+          <div id="studentProgressEmpty" class="banner info" hidden></div>
+          <div class="table-wrap" id="studentProgressWrap" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>Mahasiswa</th>
+                  <th>Status</th>
+                  <th>Percobaan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="studentProgressBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Daftar Percobaan Penugasan</h2>
+        <div id="assignmentAttemptsEmpty" class="banner info" hidden></div>
+        <ul id="assignmentAttemptsList" class="item-list"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- DETAIL MODAL (Transcript + Debrief Inspector) -->
+<div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" hidden>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="detailModalTitle" style="margin:0">Detail Percobaan &amp; Debrief</h2>
+      <button type="button" class="secondary" id="closeDetailModalBtn">Tutup (Esc)</button>
+    </div>
+    <div id="detailModalBody"></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+const SP_EXEC_LABELS = {
+  assessment: "Pengkajian",
+  explanation: "Penjelasan",
+  teach_back: "Teach-back",
+  offer: "Tawaran latihan",
+  willingness: "Kesediaan pasien",
+  practice: "Percobaan verbal",
+  plan_agreed: "Kesepakatan rencana",
+  physical_execution: "Pelaksanaan fisik",
+  evaluation: "Evaluasi mahasiswa",
+};
+
+const STATUS_LABELS = {
+  met: "Terpenuhi",
+  willing: "Bersedia",
+  declined: "Menolak / belum siap",
+  not_met: "Belum terpenuhi",
+  not_offered: "Belum ditawarkan",
+  not_practiced: "Belum dicoba",
+  not_applicable: "Tidak berlaku",
+  not_evaluable: "Belum bisa dievaluasi",
+  insufficient_evidence: "Bukti belum cukup",
+  discussed_not_performed: "Dibahas (belum dilaksanakan fisik)",
+  partial: "Sebagian",
+};
+
+const app = {
+  user: null,
+  activeView: null,
+  session: null,
+  meta: null,
+  lastReply: "",
+  busy: false,
+  recording: false,
+  recognition: null,
+  lecturerClasses: [],
+  selectedAssignmentId: null,
+  lastFocusedEl: null,
+};
+
+function formatDate(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleString("id-ID", {
+      day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function showNotice(text, tone = "info") {
+  const el = $("globalNotice");
+  if (!text) {
+    el.hidden = true;
+    el.textContent = "";
+    return;
+  }
+  el.className = "banner " + tone;
+  el.textContent = text;
+  el.hidden = false;
+}
+
+function setBoxState(el, text, tone = "info") {
+  if (!text) {
+    el.hidden = true;
+    el.textContent = "";
+    return;
+  }
+  el.className = "banner " + tone;
+  el.textContent = text;
+  el.hidden = false;
+}
+
+async function apiFetch(path, options = {}) {
+  const opts = {
+    method: options.method || "GET",
+    headers: { ...(options.headers || {}) },
+    credentials: "same-origin",
+  };
+  if (options.body !== undefined) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(options.body);
+  }
+  const resp = await fetch(path, opts);
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const err = new Error(data.error || ("Terjadi kesalahan jaringan (HTTP " + resp.status + ")."));
+    err.status = resp.status;
+    throw err;
+  }
+  return data;
+}
+
+function lifecycleLabel(lifecycle) {
+  if (lifecycle === "closed") return "Selesai";
+  if (lifecycle === "closing") return "Menutup sesi";
+  return "Aktif";
+}
+
+function lifecycleChipClass(lifecycle) {
+  if (lifecycle === "closed") return "chip ok";
+  if (lifecycle === "closing") return "chip warn";
+  return "chip";
+}
+
+/* --- Voice TTS / STT --- */
+function pickIndonesianVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = speechSynthesis.getVoices() || [];
+  const idVoices = voices.filter((v) => /^id([-_]|$)/i.test(v.lang || ""));
+  if (!idVoices.length) return null;
+  return (
+    idVoices.find((v) => /ardi/i.test(v.name)) ||
+    idVoices.find((v) => /natural|online|google/i.test(v.name)) ||
+    idVoices[0]
+  );
+}
+
+function updateVoiceNote() {
+  const note = $("voiceStatusNote");
+  if (!note) return;
+  const base = note.dataset.base || (note.dataset.base = note.textContent);
+  if (!("speechSynthesis" in window)) {
+    note.textContent = base + " Pembacaan suara (TTS) tidak tersedia di browser ini.";
+    return;
+  }
+  const v = pickIndonesianVoice();
+  note.textContent = v
+    ? base + " Suara TTS aktif: " + v.name + " (" + v.lang + ")."
+    : base + " Peringatan: suara Bahasa Indonesia (id-ID) belum terdeteksi; gunakan Edge, Chrome, atau Safari online.";
+}
+
+function speakText(text) {
+  if (!text) return;
+  if (!("speechSynthesis" in window)) {
+    setBoxState($("practiceStatus"), "Pembacaan suara tidak tersedia. Respons teks tetap tersimpan.", "warn");
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "id-ID";
+  const v = pickIndonesianVoice();
+  if (v) u.voice = v;
+  u.onstart = () => setBoxState($("practiceStatus"), v ? "Memutar jawaban pasien (" + v.name + ")..." : "Memutar jawaban pasien...", "info");
+  u.onend = () => setBoxState($("practiceStatus"), "Jawaban pasien selesai dibacakan.", "ok");
+  u.onerror = () => setBoxState($("practiceStatus"), "Audio gagal diputar. Gunakan Putar Ulang Jawaban; transkrip tetap tersimpan.", "warn");
+  speechSynthesis.speak(u);
+}
+
+function initVoice() {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.onvoiceschanged = updateVoiceNote;
+    updateVoiceNote();
+  }
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Rec) {
+    $("recStartBtn").hidden = true;
+    $("recStopBtn").hidden = true;
+    return;
+  }
+  const rec = new Rec();
+  rec.lang = "id-ID";
+  rec.continuous = false;
+  rec.interimResults = false;
+  rec.onstart = () => {
+    app.recording = true;
+    updatePracticeControls();
+    setBoxState($("practiceStatus"), "Merekam ucapan... klik Selesai Rekam setelah berbicara.", "info");
+  };
+  rec.onresult = (e) => {
+    const transcript = Array.from(e.results).map((r) => r[0].transcript).join(" ");
+    $("studentMessage").value = transcript;
+    setBoxState($("practiceStatus"), "Transkrip siap. Periksa teks di kotak ucapan lalu tekan Kirim Ucapan.", "ok");
+  };
+  rec.onerror = (e) => {
+    setBoxState($("practiceStatus"), "Rekaman gagal (" + e.error + "). Silakan ketik ucapan secara langsung.", "warn");
+  };
+  rec.onend = () => {
+    app.recording = false;
+    updatePracticeControls();
+  };
+  app.recognition = rec;
+}
+
+/* --- Auth UI --- */
+function switchAuthMode(mode) {
+  const isLogin = mode === "login";
+  $("showLoginBtn").setAttribute("aria-pressed", String(isLogin));
+  $("showRegisterBtn").setAttribute("aria-pressed", String(!isLogin));
+  $("loginForm").hidden = !isLogin;
+  $("registerForm").hidden = isLogin;
+  $("authError").hidden = true;
+}
+
+function renderShell() {
+  const user = app.user;
+  $("authView").hidden = Boolean(user);
+  $("userStrip").hidden = !user;
+  $("studentNav").hidden = !user || user.role !== "student";
+  $("lecturerNav").hidden = !user || user.role !== "lecturer";
+
+  if (!user) {
+    hideAllRoleViews();
+    return;
+  }
+  $("userNameText").textContent = user.full_name;
+  $("userRoleText").textContent = user.role === "lecturer" ? "Dosen" : "Mahasiswa";
+  if (user.role === "student") {
+    switchView("practice");
+  } else {
+    switchView("lecturer-classes");
+  }
+}
+
+function hideAllRoleViews() {
+  for (const id of [
+    "studentPracticeView",
+    "studentHistoryView",
+    "studentClassesView",
+    "lecturerClassesView",
+    "lecturerReportView",
+  ]) {
+    $(id).hidden = true;
+  }
+}
+
+function switchView(view) {
+  app.activeView = view;
+  hideAllRoleViews();
+  showNotice("");
+
+  const navRoot = app.user?.role === "lecturer" ? $("lecturerNav") : $("studentNav");
+  for (const btn of navRoot.querySelectorAll(".nav-tab")) {
+    btn.setAttribute("aria-selected", String(btn.dataset.view === view));
+  }
+
+  if (view === "practice") {
+    $("studentPracticeView").hidden = false;
+    renderPractice();
+  } else if (view === "history") {
+    $("studentHistoryView").hidden = false;
+    loadStudentHistory();
+  } else if (view === "classes") {
+    $("studentClassesView").hidden = false;
+    loadStudentClasses();
+  } else if (view === "lecturer-classes") {
+    $("lecturerClassesView").hidden = false;
+    loadLecturerClasses();
+  } else if (view === "lecturer-report") {
+    $("lecturerReportView").hidden = false;
+    loadLecturerReportView();
+  }
+}
+
+/* --- Student Practice Studio --- */
+function updatePracticeControls() {
+  const s = app.session;
+  const closed = Boolean(s && s.state && s.state.lifecycle === "closed");
+  $("startIndependentBtn").disabled = app.busy;
+  $("sendMsgBtn").disabled = app.busy || !s || closed;
+  $("recStartBtn").disabled = app.busy || !s || closed || app.recording;
+  $("recStopBtn").disabled = !app.recording;
+  $("replayAudioBtn").disabled = !app.lastReply;
+  $("retrySameBtn").disabled = app.busy || !s || !closed;
+  $("tryVarBtn").disabled = app.busy || !s || !closed;
+  $("resumeBtn").disabled = app.busy || !s || !closed;
+  $("changeSpBtn").disabled = app.busy || !s || (app.meta && app.meta.context_type === "assignment");
+  $("exportSessionBtn").disabled = !s;
+}
+
+function buildCriteriaList(container, debrief) {
+  container.replaceChildren();
+  if (!debrief) return;
+  const rows = [
+    ["Komunikasi: Tidak menghakimi", debrief.communication?.non_judgemental],
+    ["Komunikasi: Empati", debrief.communication?.empathy],
+    ["Komunikasi: Menghormati penolakan", debrief.communication?.respects_refusal],
+  ];
+  for (const [k, item] of Object.entries(debrief.sp_execution || {})) {
+    rows.push(["SP: " + (SP_EXEC_LABELS[k] || k), item]);
+  }
+  for (const [label, item] of rows) {
+    if (!item) continue;
+    const li = document.createElement("li");
+    const head = document.createElement("div");
+    head.className = "item-head";
+    const strong = document.createElement("strong");
+    strong.textContent = label;
+    const chip = document.createElement("span");
+    const st = item.status || "";
+    chip.className = st === "met" || st === "willing"
+      ? "chip ok"
+      : ["not_met", "not_offered", "not_practiced", "insufficient_evidence", "partial"].includes(st)
+      ? "chip warn"
+      : "chip";
+    chip.textContent = STATUS_LABELS[st] || st;
+    head.append(strong, chip);
+    li.append(head);
+    if (item.quotes && item.quotes.length) {
+      const q = document.createElement("span");
+      q.className = "quote-text";
+      q.textContent = "Kutipan transkrip: \"" + item.quotes[0] + "\"";
+      li.append(q);
+    }
+    container.append(li);
+  }
+}
+
+function renderPractice() {
+  const s = app.session;
+  const m = app.meta;
+  $("practiceEmpty").hidden = Boolean(s);
+  $("practiceWorkspace").hidden = !s;
+
+  const chip = $("activeScopeChip");
+  if (s && m) {
+    chip.hidden = false;
+    if (m.context_type === "assignment") {
+      chip.className = "chip assignment";
+      chip.textContent = "Tugas Kelas: " + (m.class_name || "Kelas") + " · " + (m.assignment_title || s.sp);
+      $("practiceScopeLabel").textContent = "Percobaan ini terhubung ke penugasan kelas dan dapat dilihat oleh dosen pengampu kelas tersebut.";
+    } else {
+      chip.className = "chip";
+      chip.textContent = "Latihan Mandiri (Pribadi)";
+      $("practiceScopeLabel").textContent = "Percobaan ini bersifat pribadi dan tidak dibagikan ke dosen mana pun.";
+    }
+  } else {
+    chip.hidden = true;
+    $("practiceScopeLabel").textContent = "Mulai latihan mandiri pribadi atau kerjakan penugasan dari tab Kelas & Tugas.";
+  }
+
+  if (!s) {
+    updatePracticeControls();
+    return;
+  }
+
+  $("practiceSp").value = s.sp || "SP1";
+  if (s.variation) $("practiceVariation").value = s.variation;
+
+  const briefing = s.briefing || {};
+  $("briefingTitle").textContent = "Briefing " + (s.sp || "SP1");
+  $("briefingText").textContent = [briefing.setting, briefing.student_role].filter(Boolean).join(" ");
+  $("briefingGoals").replaceChildren();
+  for (const g of briefing.goals || []) {
+    const li = document.createElement("li");
+    li.textContent = g;
+    $("briefingGoals").append(li);
+  }
+  $("briefingOut").textContent = briefing.out_of_scope ? "Di luar stasiun: " + briefing.out_of_scope.join(" ") : "";
+
+  $("sessionMetaInfo").textContent =
+    "Status: " + lifecycleLabel(s.state?.lifecycle) +
+    " · Giliran: " + (s.history?.length || 0) +
+    " · Variasi: " + (s.variation_label || s.variation || "Standar");
+
+  const chat = $("chatLog");
+  chat.replaceChildren();
+  if (!s.history || !s.history.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "Belum ada percakapan. Sapa Ardi dengan suara atau teks di bawah.";
+    chat.append(empty);
+  } else {
+    for (const turn of s.history) {
+      const wrap = document.createElement("article");
+      wrap.className = "turn-item";
+      const p1 = document.createElement("p");
+      const b1 = document.createElement("strong");
+      b1.textContent = "Mahasiswa: ";
+      p1.append(b1, document.createTextNode(turn.user || ""));
+      const p2 = document.createElement("p");
+      const b2 = document.createElement("strong");
+      b2.textContent = "Pasien: ";
+      p2.append(b2, document.createTextNode(turn.patient || ""));
+      wrap.append(p1, p2);
+      chat.append(wrap);
+    }
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  const debrief = s.debrief;
+  if (!debrief) {
+    $("debriefSummary").textContent =
+      s.state?.lifecycle === "closed"
+        ? "Debrief belum tersedia untuk sesi ini."
+        : "Sesi masih berjalan. Tutup sesi (misalnya ucapkan 'Kita akhiri sesi dulu, terima kasih') untuk memunculkan debrief.";
+    $("debriefCriteria").replaceChildren();
+    $("debriefSuggestion").textContent = "";
+  } else {
+    const ver = debrief.verification?.verified ? " (Bukti kutipan terverifikasi)" : "";
+    $("debriefSummary").textContent = (debrief.summary || "") + ver;
+    buildCriteriaList($("debriefCriteria"), debrief);
+    const sug = debrief.next_attempt_suggestion?.action || "";
+    $("debriefSuggestion").textContent = sug ? "Saran untuk percobaan berikutnya: " + sug : "";
+  }
+
+  updatePracticeControls();
+}
+
+async function runPracticeTask(fn) {
+  if (app.busy) return;
+  app.busy = true;
+  updatePracticeControls();
+  try {
+    await fn();
+  } catch (err) {
+    setBoxState($("practiceStatus"), err.message, "err");
+  } finally {
+    app.busy = false;
+    updatePracticeControls();
+  }
+}
+
+async function startAttempt(assignmentId = null) {
+  await runPracticeTask(async () => {
+    setBoxState($("practiceStatus"), "Membuat sesi latihan baru...", "info");
+    const body = assignmentId
+      ? { assignment_id: assignmentId }
+      : { sp: $("practiceSp").value, variation: $("practiceVariation").value };
+    const data = await apiFetch("/api/attempts", { method: "POST", body });
+    app.session = data.session;
+    app.meta = data.meta;
+    app.lastReply = "";
+    $("studentMessage").value = "";
+    if (app.activeView !== "practice") {
+      switchView("practice");
+    } else {
+      renderPractice();
+    }
+    setBoxState(
+      $("practiceStatus"),
+      assignmentId
+        ? "Sesi tugas kelas dimulai (" + data.session.sp + "). Silakan sapa pasien."
+        : "Latihan mandiri pribadi dimulai (" + data.session.sp + "). Silakan sapa pasien.",
+      "ok"
+    );
+  });
+}
+
+async function sendAttemptAction(kind, message = "", sp = null) {
+  if (!app.session) return;
+  await runPracticeTask(async () => {
+    setBoxState($("practiceStatus"), "Memproses giliran...", "info");
+    const data = await apiFetch("/api/attempts/" + app.session.id + "/action", {
+      method: "POST",
+      body: {
+        revision: app.session.revision,
+        request_id: crypto.randomUUID(),
+        kind,
+        message,
+        sp,
+      },
+    });
+    app.session = data.session;
+    if (data.debrief) app.session.debrief = data.debrief;
+    if (data.meta) app.meta = data.meta;
+    renderPractice();
+
+    if (data.review_required) {
+      setBoxState($("practiceStatus"), "Perlu review skenario: " + data.notice, "warn");
+      return;
+    }
+    if (kind === "retry_same") {
+      app.lastReply = "";
+      setBoxState($("practiceStatus"), "Percobaan baru dimulai dari kondisi awal yang sama. Riwayat lama tetap tersimpan di tab Riwayat.", "ok");
+      return;
+    }
+    if (kind === "try_variation") {
+      app.lastReply = "";
+      setBoxState($("practiceStatus"), "Variasi kasus baru dimulai: " + (app.session.variation_label || app.session.variation) + ".", "ok");
+      return;
+    }
+    if (kind === "sp") {
+      setBoxState($("practiceStatus"), "Berpindah ke " + app.session.sp + " dengan riwayat hubungan yang sama.", "ok");
+      return;
+    }
+    if (kind === "resume") {
+      setBoxState($("practiceStatus"), "Pertemuan berikutnya dibuka dengan riwayat hubungan sebelumnya.", "ok");
+      return;
+    }
+
+    if (data.response) {
+      app.lastReply = data.response;
+      $("studentMessage").value = "";
+      if ($("ttsToggle").checked) speakText(app.lastReply);
+    }
+    const lc = app.session.state?.lifecycle;
+    if (lc === "closed") {
+      setBoxState($("practiceStatus"), "Sesi selesai. Baca debrief di bawah lalu pilih Ulangi Kasus Sama atau Coba Variasi Kasus.", "ok");
+    } else if (lc === "closing") {
+      setBoxState($("practiceStatus"), "Pasien meminta berhenti. Beri salam penutup singkat untuk mengakhiri sesi.", "warn");
+    } else if (!($("ttsToggle").checked && data.response)) {
+      setBoxState($("practiceStatus"), "Giliran tersimpan.", "ok");
+    }
+  });
+}
+
+/* --- Student History --- */
+async function loadStudentHistory() {
+  const box = $("historyStateBox");
+  const list = $("historyList");
+  list.replaceChildren();
+  setBoxState(box, "Memuat riwayat latihan dan debrief Anda...", "info");
+  try {
+    const params = new URLSearchParams();
+    if ($("filterContext").value) params.set("context", $("filterContext").value);
+    if ($("filterSp").value) params.set("sp", $("filterSp").value);
+    const qs = params.toString() ? "?" + params.toString() : "";
+    const data = await apiFetch("/api/attempts" + qs);
+    const items = data.attempts || [];
+    if (!items.length) {
+      setBoxState(
+        box,
+        "Belum ada percobaan latihan pada filter ini. Buka tab Latihan Pasien untuk memulai sesi pertama Anda.",
+        "info"
+      );
+      return;
+    }
+    setBoxState(box, "");
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.className = "item-card";
+
+      const head = document.createElement("div");
+      head.className = "item-head";
+      const title = document.createElement("strong");
+      title.textContent = item.sp + " · " + (item.variation_label || item.variation);
+      const chips = document.createElement("div");
+      chips.className = "row";
+
+      const scopeChip = document.createElement("span");
+      scopeChip.className = item.meta.context_type === "assignment" ? "chip assignment" : "chip";
+      scopeChip.textContent =
+        item.meta.context_type === "assignment"
+          ? "Tugas: " + (item.meta.assignment_title || item.meta.class_name || "Kelas")
+          : "Pribadi";
+
+      const lcChip = document.createElement("span");
+      lcChip.className = lifecycleChipClass(item.lifecycle);
+      lcChip.textContent = lifecycleLabel(item.lifecycle);
+
+      chips.append(scopeChip, lcChip);
+      head.append(title, chips);
+
+      const metaLine = document.createElement("p");
+      metaLine.className = "muted";
+      metaLine.textContent = "Giliran: " + item.turns_count + " · Diperbarui: " + formatDate(item.meta.updated_at);
+
+      const summary = document.createElement("p");
+      summary.textContent = item.debrief_summary || "Sesi belum ditutup (debrief tersedia setelah sesi ditutup).";
+
+      const actions = document.createElement("div");
+      actions.className = "row";
+
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "secondary";
+      openBtn.textContent = "Lihat Transkrip & Debrief";
+      openBtn.onclick = () => openAttemptInspector(item.session_id, openBtn);
+
+      const loadBtn = document.createElement("button");
+      loadBtn.type = "button";
+      loadBtn.textContent = item.lifecycle === "closed" ? "Buka untuk Ulang Kasus" : "Lanjutkan Sesi";
+      loadBtn.onclick = () => loadAttemptIntoStudio(item.session_id);
+
+      actions.append(openBtn, loadBtn);
+      li.append(head, metaLine, summary, actions);
+      list.append(li);
+    }
+  } catch (err) {
+    setBoxState(box, "Gagal memuat riwayat: " + err.message + " Klik Muat Ulang untuk mencoba lagi.", "err");
+  }
+}
+
+async function loadAttemptIntoStudio(sessionId) {
+  try {
+    const data = await apiFetch("/api/attempts/" + sessionId);
+    app.session = data.session;
+    app.meta = data.meta;
+    const hist = data.session.history || [];
+    app.lastReply = hist.length ? hist[hist.length - 1].patient || "" : "";
+    switchView("practice");
+    setBoxState($("practiceStatus"), "Sesi tersimpan dimuat kembali.", "ok");
+  } catch (err) {
+    showNotice("Gagal membuka sesi: " + err.message, "err");
+  }
+}
+
+/* --- Student Classes --- */
+async function loadStudentClasses() {
+  const state = $("studentClassesState");
+  const list = $("studentClassesList");
+  list.replaceChildren();
+  setBoxState(state, "Memuat kelas dan penugasan Anda...", "info");
+  try {
+    const data = await apiFetch("/api/student/classes");
+    const classes = data.classes || [];
+    if (!classes.length) {
+      setBoxState(state, "Anda belum tergabung di kelas mana pun. Masukkan kode kelas dari dosen di formulir sebelah.", "info");
+      return;
+    }
+    setBoxState(state, "");
+    for (const cls of classes) {
+      const li = document.createElement("li");
+      li.className = "item-card";
+
+      const head = document.createElement("div");
+      head.className = "item-head";
+      const h3 = document.createElement("h3");
+      h3.textContent = cls.name + (cls.term ? " (" + cls.term + ")" : "");
+      const code = document.createElement("span");
+      code.className = "code-box";
+      code.textContent = cls.join_code;
+      head.append(h3, code);
+
+      const lect = document.createElement("p");
+      lect.className = "muted";
+      lect.textContent = "Dosen pengampu: " + cls.lecturer_name;
+
+      li.append(head, lect);
+
+      if (!cls.assignments || !cls.assignments.length) {
+        const noAsg = document.createElement("p");
+        noAsg.className = "muted";
+        noAsg.textContent = "Belum ada penugasan stasiun di kelas ini.";
+        li.append(noAsg);
+      } else {
+        const subList = document.createElement("ul");
+        subList.className = "item-list";
+        for (const asg of cls.assignments) {
+          const ali = document.createElement("li");
+          ali.className = "panel-subtle";
+          ali.style.marginBottom = "0";
+
+          const ah = document.createElement("div");
+          ah.className = "item-head";
+          const at = document.createElement("strong");
+          at.textContent = asg.title;
+          const spChip = document.createElement("span");
+          spChip.className = "chip assignment";
+          spChip.textContent = asg.sp + " · " + asg.variation_label;
+          ah.append(at, spChip);
+          ali.append(ah);
+
+          if (asg.instructions) {
+            const ins = document.createElement("p");
+            ins.textContent = asg.instructions;
+            ali.append(ins);
+          }
+
+          const stat = document.createElement("p");
+          stat.className = "muted";
+          stat.textContent = asg.my_attempts_count
+            ? "Percobaan Anda pada tugas ini: " + asg.my_attempts_count + " (terakhir: " + lifecycleLabel(asg.latest_attempt?.lifecycle) + ")"
+            : "Belum dikerjakan.";
+
+          const actRow = document.createElement("div");
+          actRow.className = "row";
+          const startBtn = document.createElement("button");
+          startBtn.type = "button";
+          startBtn.textContent = asg.my_attempts_count ? "Kerjakan Percobaan Baru" : "Kerjakan Tugas";
+          startBtn.onclick = () => startAttempt(asg.id);
+          actRow.append(startBtn);
+
+          if (asg.latest_attempt) {
+            const openLatest = document.createElement("button");
+            openLatest.type = "button";
+            openLatest.className = "secondary";
+            openLatest.textContent = "Buka Percobaan Terakhir";
+            openLatest.onclick = () => loadAttemptIntoStudio(asg.latest_attempt.session_id);
+            actRow.append(openLatest);
+          }
+
+          ali.append(stat, actRow);
+          subList.append(ali);
+        }
+        li.append(subList);
+      }
+      list.append(li);
+    }
+  } catch (err) {
+    setBoxState(state, "Gagal memuat daftar kelas: " + err.message, "err");
+  }
+}
+
+/* --- Lecturer Classes & Assignments --- */
+async function loadLecturerClasses() {
+  const state = $("lecturerClassesState");
+  const list = $("lecturerClassesList");
+  const classSelect = $("asgClassSelect");
+  list.replaceChildren();
+  setBoxState(state, "Memuat daftar kelas dan penugasan Anda...", "info");
+
+  try {
+    const data = await apiFetch("/api/lecturer/classes");
+    const classes = data.classes || [];
+    app.lecturerClasses = classes;
+
+    classSelect.replaceChildren();
+    if (!classes.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Buat kelas terlebih dahulu";
+      classSelect.append(opt);
+      $("createAssignmentBtn").disabled = true;
+      setBoxState(state, "Belum ada kelas. Buat kelas pertama Anda di formulir Buat Kelas Baru.", "info");
+      return;
+    }
+
+    $("createAssignmentBtn").disabled = false;
+    setBoxState(state, "");
+
+    for (const cls of classes) {
+      const opt = document.createElement("option");
+      opt.value = cls.id;
+      opt.textContent = cls.name + " (" + cls.join_code + ")";
+      classSelect.append(opt);
+
+      const li = document.createElement("li");
+      li.className = "item-card";
+
+      const head = document.createElement("div");
+      head.className = "item-head";
+      const h3 = document.createElement("h3");
+      h3.textContent = cls.name + (cls.term ? " (" + cls.term + ")" : "");
+      const code = document.createElement("span");
+      code.className = "code-box";
+      code.textContent = cls.join_code;
+      head.append(h3, code);
+
+      const info = document.createElement("p");
+      info.className = "muted";
+      info.textContent = "Mahasiswa terdaftar: " + cls.enrolled_count + " · Penugasan: " + cls.assignments.length;
+      li.append(head, info);
+
+      if (!cls.assignments.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "Belum ada penugasan stasiun di kelas ini.";
+        li.append(empty);
+      } else {
+        const asgList = document.createElement("ul");
+        asgList.className = "item-list";
+        for (const asg of cls.assignments) {
+          const ali = document.createElement("li");
+          ali.className = "panel-subtle";
+          ali.style.marginBottom = "0";
+          const ah = document.createElement("div");
+          ah.className = "item-head";
+          const title = document.createElement("strong");
+          title.textContent = asg.title;
+          const sp = document.createElement("span");
+          sp.className = "chip assignment";
+          sp.textContent = asg.sp;
+          ah.append(title, sp);
+
+          const prog = document.createElement("p");
+          prog.className = "muted";
+          prog.textContent =
+            "Mulai: " + asg.students_started_count + "/" + cls.enrolled_count +
+            " mahasiswa · Selesai (debrief): " + asg.students_closed_count +
+            " · Total percobaan tugas: " + asg.total_attempts_count;
+
+          const reportBtn = document.createElement("button");
+          reportBtn.type = "button";
+          reportBtn.className = "secondary";
+          reportBtn.textContent = "Buka Ringkasan Penyelesaian";
+          reportBtn.onclick = () => {
+            app.selectedAssignmentId = asg.id;
+            switchView("lecturer-report");
+          };
+
+          ali.append(ah, prog, reportBtn);
+          asgList.append(ali);
+        }
+        li.append(asgList);
+      }
+      list.append(li);
+    }
+  } catch (err) {
+    setBoxState(state, "Gagal memuat kelas dosen: " + err.message, "err");
+  }
+}
+
+/* --- Lecturer Report View --- */
+async function loadLecturerReportView() {
+  const select = $("reportAssignmentSelect");
+  const state = $("lecturerReportState");
+  $("lecturerReportContent").hidden = true;
+  setBoxState(state, "Memuat daftar penugasan...", "info");
+
+  try {
+    const data = await apiFetch("/api/lecturer/classes");
+    app.lecturerClasses = data.classes || [];
+    select.replaceChildren();
+    const allAsg = [];
+    for (const cls of app.lecturerClasses) {
+      for (const asg of cls.assignments) {
+        allAsg.push({ ...asg, class_name: cls.name });
+      }
+    }
+    if (!allAsg.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Belum ada penugasan stasiun";
+      select.append(opt);
+      setBoxState(state, "Belum ada penugasan untuk dilaporkan. Buat kelas dan penugasan di tab Kelas & Penugasan terlebih dahulu.", "info");
+      return;
+    }
+
+    for (const asg of allAsg) {
+      const opt = document.createElement("option");
+      opt.value = asg.id;
+      opt.textContent = asg.class_name + " · " + asg.title + " (" + asg.sp + ")";
+      select.append(opt);
+    }
+
+    if (app.selectedAssignmentId && allAsg.some((a) => a.id === app.selectedAssignmentId)) {
+      select.value = app.selectedAssignmentId;
+    } else {
+      app.selectedAssignmentId = allAsg[0].id;
+      select.value = app.selectedAssignmentId;
+    }
+    await fetchAssignmentReport(select.value);
+  } catch (err) {
+    setBoxState(state, "Gagal memuat daftar penugasan: " + err.message, "err");
+  }
+}
+
+async function fetchAssignmentReport(assignmentId) {
+  const state = $("lecturerReportState");
+  const content = $("lecturerReportContent");
+  content.hidden = true;
+  if (!assignmentId) return;
+  setBoxState(state, "Memuat ringkasan penyelesaian tugas...", "info");
+
+  try {
+    const data = await apiFetch("/api/lecturer/assignments/" + assignmentId + "/report");
+    setBoxState(state, "");
+    content.hidden = false;
+
+    $("reportTitle").textContent = data.assignment.title;
+    $("reportSpChip").textContent = data.assignment.sp + " · " + data.assignment.variation_label;
+    $("reportMeta").textContent =
+      "Kelas: " + data.assignment.class_name +
+      " (" + data.assignment.join_code + ")" +
+      (data.assignment.instructions ? " · Catatan: " + data.assignment.instructions : "");
+    $("reportPrivacyNote").textContent = data.privacy_scope_note;
+
+    const strip = $("reportSummaryStrip");
+    strip.replaceChildren();
+    const metrics = [
+      ["Mahasiswa terdaftar", String(data.summary.enrolled_students_count)],
+      ["Sudah memulai tugas", String(data.summary.students_started_count)],
+      ["Selesai dengan debrief", String(data.summary.students_closed_count)],
+      ["Total percobaan tugas", String(data.summary.total_attempts_count)],
+    ];
+    for (const [label, val] of metrics) {
+      const box = document.createElement("div");
+      box.className = "summary-item";
+      const l = document.createElement("span");
+      l.className = "summary-label";
+      l.textContent = label;
+      const v = document.createElement("span");
+      v.className = "summary-value";
+      v.textContent = val;
+      box.append(l, v);
+      strip.append(box);
+    }
+
+    // Missed criteria patterns
+    const mpList = $("missedPatternsList");
+    mpList.replaceChildren();
+    if (!data.missed_criteria_patterns.length) {
+      setBoxState($("missedPatternsEmpty"), "Belum ada kriteria yang terlewat tercatat (atau belum ada percobaan penugasan yang ditutup).", "info");
+    } else {
+      setBoxState($("missedPatternsEmpty"), "");
+      for (const pat of data.missed_criteria_patterns) {
+        const li = document.createElement("li");
+        const head = document.createElement("div");
+        head.className = "item-head";
+        const strong = document.createElement("strong");
+        strong.textContent = pat.label;
+        const badge = document.createElement("span");
+        badge.className = "chip warn";
+        badge.textContent = pat.missed_count + " dari " + pat.evaluated_count + " percobaan";
+        head.append(strong, badge);
+        li.append(head);
+        mpList.append(li);
+      }
+    }
+
+    // Student completion table
+    const body = $("studentProgressBody");
+    body.replaceChildren();
+    if (!data.student_progress.length) {
+      $("studentProgressWrap").hidden = true;
+      setBoxState($("studentProgressEmpty"), "Belum ada mahasiswa yang bergabung dengan kode kelas " + data.assignment.join_code + ".", "info");
+    } else {
+      setBoxState($("studentProgressEmpty"), "");
+      $("studentProgressWrap").hidden = false;
+      for (const sp of data.student_progress) {
+        const tr = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.textContent = sp.full_name;
+        const tdStatus = document.createElement("td");
+        const sc = document.createElement("span");
+        sc.className = sp.status === "selesai" ? "chip ok" : sp.status === "sedang_berjalan" ? "chip warn" : "chip";
+        sc.textContent = sp.status === "selesai" ? "Selesai" : sp.status === "sedang_berjalan" ? "Berjalan" : "Belum mulai";
+        tdStatus.append(sc);
+        const tdCount = document.createElement("td");
+        tdCount.textContent = String(sp.attempts_count);
+        const tdAct = document.createElement("td");
+        if (sp.latest_session_id) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "secondary";
+          btn.textContent = "Detail";
+          btn.onclick = () => openAttemptInspector(sp.latest_session_id, btn);
+          tdAct.append(btn);
+        } else {
+          tdAct.textContent = "Belum ada";
+        }
+        tr.append(tdName, tdStatus, tdCount, tdAct);
+        body.append(tr);
+      }
+    }
+
+    // Assignment attempts list
+    const attList = $("assignmentAttemptsList");
+    attList.replaceChildren();
+    if (!data.attempts.length) {
+      setBoxState($("assignmentAttemptsEmpty"), "Belum ada mahasiswa yang mengerjakan penugasan ini.", "info");
+    } else {
+      setBoxState($("assignmentAttemptsEmpty"), "");
+      for (const att of data.attempts) {
+        const li = document.createElement("li");
+        li.className = "item-card";
+        const head = document.createElement("div");
+        head.className = "item-head";
+        const title = document.createElement("strong");
+        title.textContent = att.student_name + " · " + att.sp;
+        const lc = document.createElement("span");
+        lc.className = lifecycleChipClass(att.lifecycle);
+        lc.textContent = lifecycleLabel(att.lifecycle);
+        head.append(title, lc);
+
+        const info = document.createElement("p");
+        info.className = "muted";
+        info.textContent = "Giliran: " + att.turns_count + " · Diperbarui: " + formatDate(att.updated_at);
+
+        const sum = document.createElement("p");
+        sum.textContent = att.debrief_summary || "Sesi belum ditutup.";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "secondary";
+        btn.textContent = "Buka Transkrip & Debrief";
+        btn.onclick = () => openAttemptInspector(att.session_id, btn);
+
+        li.append(head, info, sum, btn);
+        attList.append(li);
+      }
+    }
+  } catch (err) {
+    setBoxState(state, "Gagal memuat laporan penugasan: " + err.message, "err");
+  }
+}
+
+/* --- Detail Modal (Accessible with Escape & Focus Restore) --- */
+async function openAttemptInspector(sessionId, triggerEl) {
+  app.lastFocusedEl = triggerEl || document.activeElement;
+  const modal = $("detailModal");
+  const body = $("detailModalBody");
+  body.replaceChildren();
+  const loading = document.createElement("p");
+  loading.textContent = "Memuat transkrip dan debrief percobaan...";
+  body.append(loading);
+  modal.hidden = false;
+  $("closeDetailModalBtn").focus();
+
+  try {
+    const data = await apiFetch("/api/attempts/" + sessionId);
+    const s = data.session;
+    const m = data.meta;
+    body.replaceChildren();
+
+    const metaP = document.createElement("p");
+    metaP.className = "muted";
+    const ownerPart = data.student ? "Mahasiswa: " + data.student.full_name + " · " : "";
+    const scopePart = m.context_type === "assignment"
+      ? "Tugas: " + (m.assignment_title || m.class_name || "Kelas")
+      : "Latihan Mandiri (Pribadi)";
+    metaP.textContent = ownerPart + s.sp + " · " + scopePart + " · Status: " + lifecycleLabel(s.state?.lifecycle);
+    body.append(metaP);
+
+    const hDeb = document.createElement("h3");
+    hDeb.textContent = "Debrief Formatif";
+    body.append(hDeb);
+    if (s.debrief) {
+      const pSum = document.createElement("p");
+      pSum.textContent = s.debrief.summary || "";
+      body.append(pSum);
+      const ul = document.createElement("ul");
+      ul.className = "criteria-list";
+      buildCriteriaList(ul, s.debrief);
+      body.append(ul);
+      if (s.debrief.next_attempt_suggestion?.action) {
+        const pSug = document.createElement("p");
+        pSug.textContent = "Saran berikutnya: " + s.debrief.next_attempt_suggestion.action;
+        body.append(pSug);
+      }
+    } else {
+      const pNo = document.createElement("p");
+      pNo.className = "muted";
+      pNo.textContent = "Sesi ini belum ditutup sehingga debrief belum dibuat.";
+      body.append(pNo);
+    }
+
+    const hTr = document.createElement("h3");
+    hTr.style.marginTop = "16px";
+    hTr.textContent = "Transkrip Percakapan (" + (s.history?.length || 0) + " giliran)";
+    body.append(hTr);
+
+    if (!s.history || !s.history.length) {
+      const pEmpty = document.createElement("p");
+      pEmpty.className = "muted";
+      pEmpty.textContent = "Belum ada giliran percakapan pada sesi ini.";
+      body.append(pEmpty);
+    } else {
+      for (const turn of s.history) {
+        const art = document.createElement("article");
+        art.className = "turn-item";
+        const pU = document.createElement("p");
+        const bU = document.createElement("strong");
+        bU.textContent = "Mahasiswa: ";
+        pU.append(bU, document.createTextNode(turn.user || ""));
+        const pP = document.createElement("p");
+        const bP = document.createElement("strong");
+        bP.textContent = "Pasien: ";
+        pP.append(bP, document.createTextNode(turn.patient || ""));
+        art.append(pU, pP);
+        body.append(art);
+      }
+    }
+  } catch (err) {
+    body.replaceChildren();
+    const errDiv = document.createElement("div");
+    errDiv.className = "banner err";
+    errDiv.textContent = "Tidak dapat membuka detail percobaan: " + err.message;
+    body.append(errDiv);
+  }
+}
+
+function closeDetailModal() {
+  $("detailModal").hidden = true;
+  if (app.lastFocusedEl && typeof app.lastFocusedEl.focus === "function") {
+    app.lastFocusedEl.focus();
+  }
+}
+
+/* --- Event Wiring --- */
+$("showLoginBtn").onclick = () => switchAuthMode("login");
+$("showRegisterBtn").onclick = () => switchAuthMode("register");
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  setBoxState($("authError"), "");
+  $("loginSubmitBtn").disabled = true;
+  try {
+    const data = await apiFetch("/api/auth/login", {
+      method: "POST",
+      body: { email: $("loginEmail").value, password: $("loginPassword").value },
+    });
+    app.user = data.user;
+    app.session = null;
+    app.meta = null;
+    $("loginPassword").value = "";
+    renderShell();
+  } catch (err) {
+    setBoxState($("authError"), err.message, "err");
+  } finally {
+    $("loginSubmitBtn").disabled = false;
+  }
+};
+
+$("registerForm").onsubmit = async (e) => {
+  e.preventDefault();
+  setBoxState($("authError"), "");
+  $("registerSubmitBtn").disabled = true;
+  try {
+    const data = await apiFetch("/api/auth/register", {
+      method: "POST",
+      body: {
+        full_name: $("regName").value,
+        email: $("regEmail").value,
+        password: $("regPassword").value,
+        role: $("regRole").value,
+      },
+    });
+    app.user = data.user;
+    app.session = null;
+    app.meta = null;
+    $("regPassword").value = "";
+    renderShell();
+  } catch (err) {
+    setBoxState($("authError"), err.message, "err");
+  } finally {
+    $("registerSubmitBtn").disabled = false;
+  }
+};
+
+$("logoutBtn").onclick = async () => {
+  try {
+    await apiFetch("/api/auth/logout", { method: "POST", body: {} });
+  } catch {}
+  app.user = null;
+  app.session = null;
+  app.meta = null;
+  app.lastReply = "";
+  renderShell();
+  showNotice("Anda telah keluar dari akun.", "info");
+};
+
+for (const nav of [$("studentNav"), $("lecturerNav")]) {
+  for (const btn of nav.querySelectorAll(".nav-tab")) {
+    btn.onclick = () => switchView(btn.dataset.view);
+  }
+}
+
+$("startIndependentBtn").onclick = () => startAttempt(null);
+$("sendMsgBtn").onclick = () => sendAttemptAction("message", $("studentMessage").value);
+$("retrySameBtn").onclick = () => sendAttemptAction("retry_same");
+$("tryVarBtn").onclick = () => sendAttemptAction("try_variation");
+$("resumeBtn").onclick = () => sendAttemptAction("resume");
+$("changeSpBtn").onclick = () => sendAttemptAction("sp", "", $("practiceSp").value);
+$("replayAudioBtn").onclick = () => speakText(app.lastReply);
+$("recStartBtn").onclick = () => {
+  if (!app.recognition) return;
+  try {
+    window.speechSynthesis?.cancel();
+    app.recognition.start();
+  } catch (err) {
+    setBoxState($("practiceStatus"), "Tidak dapat memulai rekaman: " + err.message, "warn");
+  }
+};
+$("recStopBtn").onclick = () => app.recognition?.stop();
+$("exportSessionBtn").onclick = () => {
+  if (!app.session) return;
+  const blob = new Blob([JSON.stringify({ session: app.session, meta: app.meta }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "psychnurse-" + app.session.sp.toLowerCase() + "-" + app.session.id.slice(0, 8) + ".json";
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+$("filterContext").onchange = loadStudentHistory;
+$("filterSp").onchange = loadStudentHistory;
+$("refreshHistoryBtn").onclick = loadStudentHistory;
+$("refreshStudentClassesBtn").onclick = loadStudentClasses;
+
+$("joinClassForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("joinClassBtn").disabled = true;
+  setBoxState($("joinClassFeedback"), "Memproses kode kelas...", "info");
+  try {
+    const data = await apiFetch("/api/student/classes/join", {
+      method: "POST",
+      body: { join_code: $("joinCodeInput").value },
+    });
+    $("joinCodeInput").value = "";
+    setBoxState(
+      $("joinClassFeedback"),
+      "Berhasil tergabung di kelas " + data.class_info.name + ". " + data.privacy_notice,
+      "ok"
+    );
+    await loadStudentClasses();
+  } catch (err) {
+    setBoxState($("joinClassFeedback"), err.message, "err");
+  } finally {
+    $("joinClassBtn").disabled = false;
+  }
+};
+
+$("createClassForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("createClassBtn").disabled = true;
+  setBoxState($("createClassFeedback"), "Membuat kelas...", "info");
+  try {
+    const data = await apiFetch("/api/lecturer/classes", {
+      method: "POST",
+      body: { name: $("classNameInput").value, term: $("classTermInput").value },
+    });
+    $("classNameInput").value = "";
+    $("classTermInput").value = "";
+    setBoxState(
+      $("createClassFeedback"),
+      "Kelas '" + data.class_info.name + "' dibuat. Kode gabung: " + data.class_info.join_code,
+      "ok"
+    );
+    await loadLecturerClasses();
+  } catch (err) {
+    setBoxState($("createClassFeedback"), err.message, "err");
+  } finally {
+    $("createClassBtn").disabled = false;
+  }
+};
+
+$("createAssignmentForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const classId = $("asgClassSelect").value;
+  if (!classId) {
+    setBoxState($("createAssignmentFeedback"), "Pilih kelas terlebih dahulu.", "err");
+    return;
+  }
+  $("createAssignmentBtn").disabled = true;
+  setBoxState($("createAssignmentFeedback"), "Menyimpan penugasan...", "info");
+  try {
+    const data = await apiFetch("/api/lecturer/classes/" + classId + "/assignments", {
+      method: "POST",
+      body: {
+        title: $("asgTitleInput").value,
+        sp: $("asgSpSelect").value,
+        variation: $("asgVariationSelect").value,
+        instructions: $("asgInstructionsInput").value,
+      },
+    });
+    $("asgTitleInput").value = "";
+    $("asgInstructionsInput").value = "";
+    setBoxState($("createAssignmentFeedback"), "Penugasan '" + data.assignment.title + "' berhasil ditambahkan.", "ok");
+    await loadLecturerClasses();
+  } catch (err) {
+    setBoxState($("createAssignmentFeedback"), err.message, "err");
+  } finally {
+    $("createAssignmentBtn").disabled = false;
+  }
+};
+
+$("refreshLecturerClassesBtn").onclick = loadLecturerClasses;
+$("reportAssignmentSelect").onchange = () => {
+  app.selectedAssignmentId = $("reportAssignmentSelect").value;
+  fetchAssignmentReport(app.selectedAssignmentId);
+};
+$("refreshReportBtn").onclick = () => fetchAssignmentReport($("reportAssignmentSelect").value);
+
+$("closeDetailModalBtn").onclick = closeDetailModal;
+$("detailModal").addEventListener("click", (e) => {
+  if (e.target === $("detailModal")) closeDetailModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("detailModal").hidden) {
+    closeDetailModal();
+  }
+});
+
+/* --- Bootstrap --- */
+async function bootstrap() {
+  initVoice();
+  try {
+    const data = await apiFetch("/api/me");
+    app.user = data.user || null;
+    renderShell();
+  } catch (err) {
+    showNotice("Gagal menghubungkan ke server portal: " + err.message, "err");
+    $("authView").hidden = false;
+  }
+}
+
+bootstrap();
+</script>
+</body>
+</html>

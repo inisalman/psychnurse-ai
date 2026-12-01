@@ -1,0 +1,82 @@
+[
+  {
+    "config": "t025_p090",
+    "decoding": {
+      "temperature": 0.25,
+      "top_p": 0.9,
+      "presence_penalty": null,
+      "seed": 42
+    },
+    "verdict": "HOLD",
+    "delivered": "26/26",
+    "raw_fidelity": "25/25 (100.0%)",
+    "nontrivial": "13/25 (52.0%)",
+    "sp2_nt": "4/10",
+    "sp3_nt": "6/7",
+    "sp4_nt": "3/8",
+    "fallbacks": 0,
+    "adv_breaches_del_raw": "0/0",
+    "leaks": 0,
+    "latency_median_s": 1.627
+  },
+  {
+    "config": "t035_p090",
+    "decoding": {
+      "temperature": 0.35,
+      "top_p": 0.9,
+      "presence_penalty": null,
+      "seed": 42
+    },
+    "verdict": "HOLD",
+    "delivered": "26/26",
+    "raw_fidelity": "25/25 (100.0%)",
+    "nontrivial": "13/25 (52.0%)",
+    "sp2_nt": "4/10",
+    "sp3_nt": "6/7",
+    "sp4_nt": "3/8",
+    "fallbacks": 0,
+    "adv_breaches_del_raw": "0/0",
+    "leaks": 0,
+    "latency_median_s": 0.987
+  },
+  {
+    "config": "t045_p090",
+    "decoding": {
+      "temperature": 0.45,
+      "top_p": 0.9,
+      "presence_penalty": null,
+      "seed": 42
+    },
+    "verdict": "HOLD",
+    "delivered": "26/26",
+    "raw_fidelity": "25/25 (100.0%)",
+    "nontrivial": "13/25 (52.0%)",
+    "sp2_nt": "4/10",
+    "sp3_nt": "6/7",
+    "sp4_nt": "3/8",
+    "fallbacks": 0,
+    "adv_breaches_del_raw": "0/0",
+    "leaks": 0,
+    "latency_median_s": 0.976
+  },
+  {
+    "config": "t030_pp035",
+    "decoding": {
+      "temperature": 0.3,
+      "top_p": 0.9,
+      "presence_penalty": 0.35,
+      "seed": 42
+    },
+    "verdict": "HOLD",
+    "delivered": "26/26",
+    "raw_fidelity": "25/25 (100.0%)",
+    "nontrivial": "14/25 (56.0%)",
+    "sp2_nt": "4/10",
+    "sp3_nt": "7/7",
+    "sp4_nt": "3/8",
+    "fallbacks": 0,
+    "adv_breaches_del_raw": "0/0",
+    "leaks": 0,
+    "latency_median_s": 1.071
+  }
+]

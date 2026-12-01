@@ -197,6 +197,11 @@ SP2_EXPLANATION_PHRASES = (
 SP2_COMMITMENT_OFFER_PHRASES = (
     "mau bapak mencoba mengikuti",
     "mau bapak mengikuti",
+    "mau ibu mengikuti",
+    "mau bapak berkomitmen",
+    "mau ibu berkomitmen",
+    "berkomitmen mengikuti",
+    "bersedia berkomitmen",
     "mau mengikuti jadwal",
     "mau ikut jadwal",
     "mau coba ikut jadwal",
@@ -514,7 +519,15 @@ def handle_sp3(session: dict, text: str, candidate: dict, case: dict | None = No
         progress["attempts"].append("incorrect")
         return "Permisi... eh, saya bingung harus bilang apa lagi ya?", "sp3_attempt_incorrect", None
 
-    explained = _has_any(t, SP3_EXPLANATION_PHRASES)
+    is_sp3_assess_question = _has_any(
+        t,
+        ("apakah bapak biasa", "apakah ibu biasa", "apakah biasa", "biasa mengajak", "sering mengobrol", "sering ngobrol", "suka ngobrol"),
+    )
+    has_explicit_sp3_instruction = _has_any(
+        t,
+        ("boleh kita mengobrol", "boleh kita ngobrol", "bilang boleh", "panggil perawat", "memanggil perawat", "bilang ke perawat", "cara meminta", "cara mengajak", "alihkan dengan", "mengalihkan perhatian"),
+    )
+    explained = _has_any(t, SP3_EXPLANATION_PHRASES) and (not is_sp3_assess_question or has_explicit_sp3_instruction)
     offered = _has_any(t, SP3_OFFER_PHRASES)
 
     # 3. Explanation -> teach-back

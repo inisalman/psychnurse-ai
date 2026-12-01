@@ -4,8 +4,16 @@
   "skill_id": "penggunaan_obat",
   "profile_id": "PSY-AH-001",
   "profile_version": "1.1",
-  "review_status": "pending_lecturer_review",
+  "review_status": "approved_by_clinical_reviewer",
   "lecturer_review_required": true,
+  "clinical_review": {
+    "status": "approved",
+    "reviewed_by": "Ns. Salman Al Farisi, S.Kep",
+    "reviewed_at": "2026-12-01",
+    "decision_id": "RD-002",
+    "medication_policy": "Nama dan dosis obat medis nyata tetap dikunci (approved_for_runtime: false); ciri warna fiktif disetujui untuk edukasi komunikasi.",
+    "independent_external_validation": "pending_external_lecturer"
+  },
   "mapping_decision": "RD-001",
   "source_ids": ["SRC-003", "SRC-004"],
   "evidence_ids": ["EV-011", "EV-012", "EV-013"],
