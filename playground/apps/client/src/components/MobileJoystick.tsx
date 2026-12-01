@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { useGameStore } from "../store/useGameStore";
 
-const MAX_RADIUS = 38;
+const MAX_RADIUS = 36;
 
 export function MobileJoystick() {
   const baseRef = useRef<HTMLDivElement | null>(null);
@@ -52,11 +52,16 @@ export function MobileJoystick() {
       onPointerMove={handleMove}
       onPointerUp={handleUp}
       onPointerCancel={handleUp}
-      aria-label="Virtual Joystick"
-      className="fixed bottom-6 left-6 z-30 flex h-24 w-24 touch-none items-center justify-center rounded-full border-2 border-white/20 bg-slate-900/55 backdrop-blur-sm md:hidden"
+      aria-label="Kontrol Arah Virtual"
+      style={{
+        bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))",
+      }}
+      className="fixed left-4 z-30 flex h-24 w-24 touch-none items-center justify-center rounded-full border-2 border-[#7A94A6] bg-white/90 shadow-[0_4px_14px_rgba(15,36,48,0.14)] md:hidden"
     >
       <div
-        className="h-10 w-10 rounded-full border border-white/40 bg-emerald-400/80 shadow-lg"
+        className={`h-10 w-10 rounded-full border-2 border-white shadow-sm transition-colors ${
+          active ? "bg-[#0A5B5E]" : "bg-[#0D7377]"
+        }`}
         style={{
           transform: `translate(${knob.x}px, ${knob.y}px)`,
         }}

@@ -1,58 +1,76 @@
 import Phaser from "phaser";
 import {
-  MAPS,
-  NETWORK_SEND_INTERVAL_MS,
+  ESCORT_DESTINATIONS,
   PLAYER_SPEED,
+  PRECEPTOR_PROFILE,
+  SELASAR_WAYPOINT,
   TILE_ID,
   TILE_SIZE,
+  WARD_MAP,
+  getWardCaseById,
+  type AreaSection,
   type AvatarId,
   type Direction,
   type MapDefinition,
-  type MapId,
-  type PortalDefinition,
+  type PrivacyLevel,
 } from "@playground/shared";
 import { registerPixelArtTextures } from "../pixelArtGenerator";
-import { useGameStore, type RemotePlayerSnapshot } from "../../store/useGameStore";
-import { networkClient } from "../../network/ColyseusClient";
+import { useGameStore } from "../../store/useGameStore";
+import {
+  triggerEscortArrival,
+  triggerPatientInteraction,
+  triggerPreceptorInteraction,
+} from "../../story/shiftDialogues";
 
-interface RemoteActor {
+interface ActivePatientActor {
+  caseId: string;
   container: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Sprite;
-  label: Phaser.GameObjects.Text;
-  speakingRing: Phaser.GameObjects.Arc;
+  markerRing: Phaser.GameObjects.Ellipse;
+  objectiveBadge: Phaser.GameObjects.Container;
+  x: number;
+  y: number;
+  direction: Direction;
+  ambientShown: boolean;
   bubble?: Phaser.GameObjects.Container;
   bubbleTimer?: Phaser.Time.TimerEvent;
-  targetX: number;
-  targetY: number;
-  avatarId: AvatarId;
-  direction: Direction;
-  isMoving: boolean;
 }
 
 export class WorldScene extends Phaser.Scene {
-  private currentMap!: MapDefinition;
-  private localContainer!: Phaser.GameObjects.Container;
-  private localSprite!: Phaser.GameObjects.Sprite;
-  private localLabel!: Phaser.GameObjects.Text;
-  private localBubble?: Phaser.GameObjects.Container;
-  private localBubbleTimer?: Phaser.Time.TimerEvent;
-  private localDirection: Direction = "down";
-  private localAvatarId: AvatarId = "student_blue";
+  private mapDef: MapDefinition = WARD_MAP;
+  private localContainer?: Phaser.GameObjects.Container;
+  private localSprite?: Phaser.GameObjects.Sprite;
+  private localLabel?: Phaser.GameObjects.Text;
+  private localDirection: Direction = "up";
+  private localAvatarId: AvatarId = "nurse_blue";
 
-  private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
-  private wasd?: {
+  private preceptorObjectiveBadge?: Phaser.GameObjects.Container;
+  private preceptorPos = {
+    x: PRECEPTOR_PROFILE.tileX * TILE_SIZE + TILE_SIZE / 2,
+    y: PRECEPTOR_PROFILE.tileY * TILE_SIZE + TILE_SIZE / 2,
+  };
+  private gazeboRoofs = new Map<string, Phaser.GameObjects.Image>();
+  private patientActor?: ActivePatientActor;
+  private isDialogueCameraActive = false;
+
+  private playerTrail: Array<{ x: number; y: number }> = [];
+  private escortArrivalTriggered = false;
+  private lastReplayNonce = 0;
+
+  private keys?: {
     W: Phaser.Input.Keyboard.Key;
     A: Phaser.Input.Keyboard.Key;
     S: Phaser.Input.Keyboard.Key;
     D: Phaser.Input.Keyboard.Key;
+    UP: Phaser.Input.Keyboard.Key;
+    DOWN: Phaser.Input.Keyboard.Key;
+    LEFT: Phaser.Input.Keyboard.Key;
+    RIGHT: Phaser.Input.Keyboard.Key;
   };
 
-  private remoteActors = new Map<string, RemoteActor>();
-  private lastNetworkSentAt = 0;
-  private lastSentPos = { x: 0, y: 0, dir: "down", moving: false, zoneId: "" };
-  private isSwitchingMap = false;
+  private prefersReducedMotion = false;
+  private previewPhase = 0;
   private unsubStore?: () => void;
-  private unsubBubble?: () => void;
 
   constructor() {
     super("WorldScene");
@@ -61,67 +79,131 @@ export class WorldScene extends Phaser.Scene {
   create(): void {
     registerPixelArtTextures(this);
 
-    const state = useGameStore.getState();
-    this.localAvatarId = state.profile?.avatarId || "student_blue";
-    this.buildMap(state.currentMapId, state.currentSpawnName);
-
-    if (this.input.keyboard) {
-      this.cursors = this.input.keyboard.createCursorKeys();
-      this.wasd = {
-        W: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
-        A: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
-        S: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
-        D: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
-      };
+    if (typeof window !== "undefined" && window.matchMedia) {
+      this.prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
     }
+
+    this.buildWardWorld();
+    this.spawnPreceptorNpc();
+    this.setupKeyboard();
 
     this.scale.on("resize", this.applyResponsiveCameraZoom, this);
     this.applyResponsiveCameraZoom();
 
+    const initial = useGameStore.getState();
+    this.lastReplayNonce = initial.replayNonce;
+    if (initial.joined) {
+      this.spawnLocalPlayer();
+    } else {
+      this.centerPreviewCamera();
+    }
+
+    this.syncActivePatient(initial.activeCaseId);
+    this.updateNpcObjectiveMarkers();
+
     this.unsubStore = useGameStore.subscribe((next, prev) => {
-      if (next.currentMapId !== prev.currentMapId && !this.isSwitchingMap) {
-        this.rebuildForMap(next.currentMapId, next.currentSpawnName);
+      if (!this.sys || !this.sys.isActive() || !this.add) return;
+      if (next.joined && !prev.joined) {
+        this.spawnLocalPlayer();
       }
-      if (next.remotePlayers !== prev.remotePlayers) {
-        this.syncRemoteActors(next.remotePlayers);
+      if (next.activeCaseId !== prev.activeCaseId) {
+        this.syncActivePatient(next.activeCaseId);
       }
-      if (next.isObserver !== prev.isObserver && this.localContainer) {
-        this.localContainer.setAlpha(next.isObserver ? 0.5 : 1);
+      if (next.storyStep !== prev.storyStep) {
+        if (next.storyStep === "escort_patient") {
+          this.playerTrail = [];
+          this.escortArrivalTriggered = false;
+        }
+        this.updateNpcObjectiveMarkers();
+      }
+      if (next.replayNonce !== prev.replayNonce) {
+        this.handleReplayReset();
       }
     });
 
-    this.unsubBubble = networkClient.onSpeechBubble((senderId, text) => {
-      const localId = networkClient.getSessionId() || "local";
-      if (senderId === localId || senderId === "local") {
-        this.showLocalBubble(text);
-      } else {
-        this.showRemoteBubble(senderId, text);
-      }
-    });
-
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    const cleanup = () => {
       this.unsubStore?.();
-      this.unsubBubble?.();
-      this.scale.off("resize", this.applyResponsiveCameraZoom, this);
+      this.unsubStore = undefined;
+      this.scale?.off("resize", this.applyResponsiveCameraZoom, this);
+    };
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+    this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
+  }
+
+  private setupKeyboard(): void {
+    if (!this.input.keyboard) return;
+    this.input.keyboard.disableGlobalCapture();
+    const { KeyCodes } = Phaser.Input.Keyboard;
+    this.keys = {
+      W: this.input.keyboard.addKey(KeyCodes.W, false),
+      A: this.input.keyboard.addKey(KeyCodes.A, false),
+      S: this.input.keyboard.addKey(KeyCodes.S, false),
+      D: this.input.keyboard.addKey(KeyCodes.D, false),
+      UP: this.input.keyboard.addKey(KeyCodes.UP, false),
+      DOWN: this.input.keyboard.addKey(KeyCodes.DOWN, false),
+      LEFT: this.input.keyboard.addKey(KeyCodes.LEFT, false),
+      RIGHT: this.input.keyboard.addKey(KeyCodes.RIGHT, false),
+    };
+  }
+
+  private createObjectiveBadge(bgColor: number): Phaser.GameObjects.Container {
+    const circle = this.add
+      .circle(0, 0, 8, bgColor, 1)
+      .setStrokeStyle(1.5, 0xffffff, 1);
+    const mark = this.add
+      .text(0, 0, "!", {
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        fontSize: "10px",
+        fontStyle: "bold",
+        color: "#FFFFFF",
+      })
+      .setOrigin(0.5, 0.5);
+    return this.add.container(0, -40, [circle, mark]);
+  }
+
+  private spawnPreceptorNpc(): void {
+    const px = PRECEPTOR_PROFILE.tileX * TILE_SIZE + TILE_SIZE / 2;
+    const py = PRECEPTOR_PROFILE.tileY * TILE_SIZE + TILE_SIZE / 2;
+
+    const sprite = this.add.sprite(0, 0, "npc_preceptor", "0");
+    sprite.setInteractive({ useHandCursor: true });
+    sprite.on("pointerdown", () => {
+      const store = useGameStore.getState();
+      if (store.joined && !store.activeDialogue) {
+        triggerPreceptorInteraction();
+      }
     });
+
+    const label = this.add
+      .text(0, -20, PRECEPTOR_PROFILE.name, {
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        fontSize: "10px",
+        fontStyle: "bold",
+        color: "#E6F4F4",
+        backgroundColor: "rgba(13, 115, 119, 0.94)",
+        padding: { x: 5, y: 2 },
+      })
+      .setOrigin(0.5, 1);
+
+    this.preceptorObjectiveBadge = this.createObjectiveBadge(0xb45309);
+
+    const container = this.add.container(px, py, [
+      sprite,
+      label,
+      this.preceptorObjectiveBadge,
+    ]);
+    container.setDepth(py);
   }
 
-  private rebuildForMap(mapId: MapId, spawnName: string): void {
-    this.children.removeAll(true);
-    this.remoteActors.clear();
-    this.buildMap(mapId, spawnName);
-    this.applyResponsiveCameraZoom();
-    this.syncRemoteActors(useGameStore.getState().remotePlayers);
-  }
-
-  private buildMap(mapId: MapId, spawnName: string): void {
-    const mapDef = MAPS[mapId];
-    this.currentMap = mapDef;
-
+  private buildWardWorld(): void {
+    const mapDef = this.mapDef;
     const worldWidth = mapDef.width * TILE_SIZE;
     const worldHeight = mapDef.height * TILE_SIZE;
 
-    // 1. Ground tiles
+    // 1. Ground layer
     for (let y = 0; y < mapDef.height; y++) {
       for (let x = 0; x < mapDef.width; x++) {
         const gid = mapDef.ground[y][x];
@@ -130,7 +212,7 @@ export class WorldScene extends Phaser.Scene {
             .image(
               x * TILE_SIZE + TILE_SIZE / 2,
               y * TILE_SIZE + TILE_SIZE / 2,
-              "tileset_pixel",
+              "tileset_ward",
               String(gid),
             )
             .setDepth(0);
@@ -138,78 +220,149 @@ export class WorldScene extends Phaser.Scene {
       }
     }
 
-    // 2. Highlight visual untuk Audio Zones (Gazebo / Meja Diskusi)
+    // 2. Penanda batas lembut untuk zona privat & semi-privat
     for (const zone of mapDef.audioZones) {
       const zx = zone.tileX * TILE_SIZE;
       const zy = zone.tileY * TILE_SIZE;
       const zw = zone.widthTiles * TILE_SIZE;
       const zh = zone.heightTiles * TILE_SIZE;
 
+      const strokeColor = zone.privacy === "private" ? 0x0d7377 : 0x5ca4a9;
+      const fillAlpha = zone.privacy === "private" ? 0.05 : 0.03;
+
       this.add
-        .rectangle(zx + zw / 2, zy + zh / 2, zw - 4, zh - 4, 0x38bdf8, 0.08)
-        .setStrokeStyle(2, 0x38bdf8, 0.45)
+        .rectangle(
+          zx + zw / 2,
+          zy + zh / 2,
+          zw - 4,
+          zh - 4,
+          strokeColor,
+          fillAlpha,
+        )
+        .setStrokeStyle(1.5, strokeColor, 0.42)
         .setDepth(1);
 
       this.add
-        .text(zx + zw / 2, zy + 8, zone.label, {
-          fontFamily: "monospace",
+        .text(zx + 8, zy + 6, zone.shortLabel, {
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
           fontSize: "10px",
-          color: "#0f172a",
-          backgroundColor: "rgba(255,255,255,0.8)",
-          padding: { x: 4, y: 2 },
+          fontStyle: "bold",
+          color: "#0F2430",
+          backgroundColor: "rgba(255, 255, 255, 0.92)",
+          padding: { x: 5, y: 2 },
         })
-        .setOrigin(0.5, 0)
-        .setDepth(2);
+        .setOrigin(0, 0)
+        .setDepth(15);
     }
 
-    // 3. Collision objects dengan Y-sorting
+    this.addAreaSign(8.3 * TILE_SIZE, 2.35 * TILE_SIZE, "Nurse Station");
+    this.addAreaSign(19 * TILE_SIZE, 2.35 * TILE_SIZE, "Ruang Aktivitas / TAK");
+    this.addAreaSign(
+      17.5 * TILE_SIZE,
+      16.45 * TILE_SIZE,
+      "Selasar ke Taman Bangsal",
+    );
+
+    // 3. Dinding, jendela & pagar
     for (let y = 0; y < mapDef.height; y++) {
       for (let x = 0; x < mapDef.width; x++) {
         const cid = mapDef.collision[y][x];
-        if (cid !== TILE_ID.EMPTY) {
+        if (cid !== TILE_ID.EMPTY && cid !== TILE_ID.SOLID_BLOCKER) {
           const px = x * TILE_SIZE + TILE_SIZE / 2;
           const py = y * TILE_SIZE + TILE_SIZE / 2;
+          const depth =
+            cid === TILE_ID.WALL_TOP || cid === TILE_ID.WALL_FACE ? 6 : py;
           this.add
-            .image(px, py, "tileset_pixel", String(cid))
-            .setDepth(py);
+            .image(px, py, "tileset_ward", String(cid))
+            .setDepth(depth);
         }
       }
     }
 
-    // 4. Label Portal Pintu
-    for (const portal of mapDef.portals) {
-      const px = (portal.tileX + portal.widthTiles / 2) * TILE_SIZE;
-      const py = portal.tileY * TILE_SIZE - 6;
-      this.add
-        .text(px, py, `🚪 ${portal.label}`, {
-          fontFamily: "monospace",
-          fontSize: "10px",
-          color: "#fef3c7",
-          backgroundColor: "rgba(15,23,42,0.85)",
-          padding: { x: 5, y: 2 },
-        })
-        .setOrigin(0.5, 1)
-        .setDepth(9000);
+    // 4. Multi-tile props
+    for (const prop of mapDef.props) {
+      const cx = (prop.tileX + prop.widthTiles / 2) * TILE_SIZE;
+      const cy = (prop.tileY + prop.heightTiles / 2) * TILE_SIZE;
+      const texKey = `prop_${prop.kind}`;
+      if (!this.textures.exists(texKey)) continue;
+
+      const img = this.add.image(cx, cy, texKey);
+
+      if (prop.layer === "decor") {
+        img.setDepth(12);
+      } else if (prop.layer === "foreground") {
+        img.setDepth(9500);
+        img.setAlpha(0.92);
+        if (prop.zoneId) {
+          this.gazeboRoofs.set(prop.zoneId, img);
+        }
+      } else {
+        const baseY = (prop.tileY + prop.heightTiles) * TILE_SIZE - 6;
+        img.setDepth(baseY);
+      }
+
+      if (prop.kind === "case_board") {
+        img.setInteractive({ useHandCursor: true });
+        img.on("pointerdown", () => {
+          const store = useGameStore.getState();
+          if (store.joined && !store.activeDialogue) {
+            store.openNurseModal("cases");
+          }
+        });
+      } else if (prop.kind === "nurse_counter") {
+        img.setInteractive({ useHandCursor: true });
+        img.on("pointerdown", () => {
+          const store = useGameStore.getState();
+          if (store.joined && !store.activeDialogue) {
+            triggerPreceptorInteraction();
+          }
+        });
+      }
     }
 
-    // 5. Local player spawn
-    const spawn =
-      mapDef.spawns.find((s) => s.name === spawnName) ?? mapDef.spawns[0];
+    this.cameras.main.setBounds(0, 0, worldWidth, worldHeight);
+  }
+
+  private addAreaSign(x: number, y: number, text: string): void {
+    this.add
+      .text(x, y, text, {
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        fontSize: "10px",
+        fontStyle: "bold",
+        color: "#0A5B5E",
+        backgroundColor: "rgba(230, 244, 244, 0.94)",
+        padding: { x: 6, y: 2 },
+      })
+      .setOrigin(0.5, 0.5)
+      .setDepth(14);
+  }
+
+  private centerPreviewCamera(): void {
+    this.cameras.main.centerOn(16.5 * TILE_SIZE, 14.5 * TILE_SIZE);
+  }
+
+  private spawnLocalPlayer(): void {
+    if (this.localContainer) return;
+
+    const state = useGameStore.getState();
+    const spawn = this.mapDef.spawns[0];
     const startX = spawn.tileX * TILE_SIZE + TILE_SIZE / 2;
     const startY = spawn.tileY * TILE_SIZE + TILE_SIZE / 2;
 
-    const profile = useGameStore.getState().profile;
-    this.localAvatarId = profile?.avatarId || "student_blue";
+    this.localAvatarId = state.profile?.avatarId || "nurse_blue";
+    const spriteKey = `avatar_${this.localAvatarId}`;
 
-    this.localSprite = this.add.sprite(0, 0, `avatar_${this.localAvatarId}`, "0");
-    const roleTag = profile?.role === "dosen" ? "[Dosen] " : "";
+    this.localSprite = this.add.sprite(0, 0, spriteKey, "3"); // menghadap utara ke Ns. Rina
+    this.localDirection = "up";
+
     this.localLabel = this.add
-      .text(0, -22, `${roleTag}${profile?.name || "Saya"}`, {
-        fontFamily: "monospace",
+      .text(0, -20, state.profile?.name || "Mahasiswa", {
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         fontSize: "10px",
-        color: profile?.role === "dosen" ? "#fde68a" : "#f8fafc",
-        backgroundColor: "rgba(15, 23, 42, 0.78)",
-        padding: { x: 4, y: 1 },
+        fontStyle: "bold",
+        color: "#F8FAFC",
+        backgroundColor: "rgba(15, 36, 48, 0.9)",
+        padding: { x: 5, y: 2 },
       })
       .setOrigin(0.5, 1);
 
@@ -218,47 +371,204 @@ export class WorldScene extends Phaser.Scene {
       this.localLabel,
     ]);
     this.localContainer.setDepth(startY);
-    if (useGameStore.getState().isObserver) {
-      this.localContainer.setAlpha(0.5);
+
+    this.cameras.main.startFollow(this.localContainer, true, 0.14, 0.14);
+    this.updateSpatialTelemetry(startX, startY);
+  }
+
+  private handleReplayReset(): void {
+    this.playerTrail = [];
+    this.escortArrivalTriggered = false;
+    this.syncActivePatient(null);
+
+    if (this.localContainer) {
+      const spawn = this.mapDef.spawns[0];
+      const startX = spawn.tileX * TILE_SIZE + TILE_SIZE / 2;
+      const startY = spawn.tileY * TILE_SIZE + TILE_SIZE / 2;
+      this.localContainer.setPosition(startX, startY);
+      this.localDirection = "up";
+      this.localSprite?.play(`avatar_${this.localAvatarId}_idle_up`, true);
+      this.updateSpatialTelemetry(startX, startY);
+    }
+    this.updateNpcObjectiveMarkers();
+  }
+
+  private syncActivePatient(caseId: string | null): void {
+    if (this.patientActor && this.patientActor.caseId === caseId) return;
+
+    if (this.patientActor) {
+      this.patientActor.bubbleTimer?.remove(false);
+      this.patientActor.container.destroy(true);
+      this.patientActor = undefined;
     }
 
-    this.cameras.main.setBounds(0, 0, worldWidth, worldHeight);
-    this.cameras.main.startFollow(this.localContainer, true, 0.14, 0.14);
+    const activeCase = getWardCaseById(caseId);
+    if (!activeCase || activeCase.status !== "available" || !activeCase.npcSpawn) {
+      useGameStore.getState().setPatientPos(null);
+      return;
+    }
+
+    const px = activeCase.npcSpawn.tileX * TILE_SIZE + TILE_SIZE / 2;
+    const py = activeCase.npcSpawn.tileY * TILE_SIZE + TILE_SIZE / 2;
+
+    const markerRing = this.add
+      .ellipse(0, 11, 24, 10, 0xb45309, 0.18)
+      .setStrokeStyle(1.5, 0xb45309, 0.65);
+
+    const sprite = this.add.sprite(0, 0, "npc_ardi", "0");
+    sprite.setInteractive({ useHandCursor: true });
+    sprite.on("pointerdown", () => {
+      const store = useGameStore.getState();
+      if (store.joined && !store.activeDialogue) {
+        triggerPatientInteraction();
+      }
+    });
+
+    const label = this.add
+      .text(0, -20, `${activeCase.patientName} · Pasien`, {
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        fontSize: "10px",
+        fontStyle: "bold",
+        color: "#FEF3C7",
+        backgroundColor: "rgba(15, 36, 48, 0.9)",
+        padding: { x: 5, y: 2 },
+      })
+      .setOrigin(0.5, 1);
+
+    const objectiveBadge = this.createObjectiveBadge(0xb45309);
+
+    const container = this.add.container(px, py, [
+      markerRing,
+      sprite,
+      label,
+      objectiveBadge,
+    ]);
+    container.setDepth(py);
+
+    this.patientActor = {
+      caseId: activeCase.id,
+      container,
+      sprite,
+      markerRing,
+      objectiveBadge,
+      x: px,
+      y: py,
+      direction: "down",
+      ambientShown: false,
+    };
+
+    useGameStore.getState().setPatientPos({ x: Math.round(px), y: Math.round(py) });
+    this.updateNpcObjectiveMarkers();
+  }
+
+  private updateNpcObjectiveMarkers(): void {
+    const step = useGameStore.getState().storyStep;
+    const showPreceptor =
+      step === "report_preceptor" ||
+      step === "pick_case" ||
+      step === "return_debrief";
+    this.preceptorObjectiveBadge?.setVisible(showPreceptor);
+
+    if (this.patientActor) {
+      this.patientActor.objectiveBadge.setVisible(step === "find_patient");
+    }
+  }
+
+  private showPatientAmbientBubble(text: string): void {
+    if (!this.patientActor) return;
+    this.patientActor.bubble?.destroy(true);
+    this.patientActor.bubbleTimer?.remove(false);
+
+    const txt = this.add
+      .text(0, 0, text, {
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        fontSize: "10px",
+        fontStyle: "italic",
+        color: "#0F2430",
+        padding: { x: 4, y: 2 },
+      })
+      .setOrigin(0.5, 0.5);
+
+    const bg = this.add
+      .rectangle(0, 0, txt.width + 12, txt.height + 6, 0xffffff, 0.96)
+      .setStrokeStyle(1.5, 0x0f2430, 0.85);
+
+    const bubble = this.add.container(0, -48, [bg, txt]);
+    this.patientActor.container.add(bubble);
+    this.patientActor.bubble = bubble;
+    this.patientActor.bubbleTimer = this.time.delayedCall(3600, () => {
+      if (!this.patientActor) return;
+      this.patientActor.bubble?.destroy(true);
+      this.patientActor.bubble = undefined;
+    });
   }
 
   private applyResponsiveCameraZoom(): void {
     if (!this.cameras?.main) return;
-    // Integer zoom agar pixel art selalu tajam (crisp) tanpa blur
     const width = this.scale.width;
-    const zoom = width >= 900 ? 2 : 1;
+    const zoom = width >= 1024 ? 2 : 1;
     this.cameras.main.setZoom(zoom);
   }
 
-  update(time: number, delta: number): void {
-    if (!this.localContainer || !this.currentMap) return;
-
+  update(_time: number, delta: number): void {
     const store = useGameStore.getState();
+
+    if (store.replayNonce !== this.lastReplayNonce) {
+      this.lastReplayNonce = store.replayNonce;
+      this.handleReplayReset();
+    }
+
+    if (store.joined && !this.localContainer) {
+      this.spawnLocalPlayer();
+    }
+    if ((store.activeCaseId ?? null) !== (this.patientActor?.caseId ?? null)) {
+      this.syncActivePatient(store.activeCaseId);
+    }
+
+    if (!store.joined || !this.localContainer || !this.localSprite) {
+      if (!this.prefersReducedMotion && this.cameras?.main) {
+        this.previewPhase += delta * 0.00022;
+        const centerX = 16.5 * TILE_SIZE + Math.sin(this.previewPhase) * 145;
+        const centerY =
+          14.5 * TILE_SIZE + Math.cos(this.previewPhase * 0.7) * 85;
+        this.cameras.main.centerOn(centerX, centerY);
+      }
+      return;
+    }
+
+    const uiBlocking =
+      store.nurseModalOpen ||
+      store.shiftSummaryOpen ||
+      Boolean(store.activeDialogue) ||
+      Boolean(store.voiceSession);
+    const activeTag = document.activeElement?.tagName;
+    const typingInField =
+      activeTag === "INPUT" ||
+      activeTag === "TEXTAREA" ||
+      activeTag === "SELECT";
+
     let vx = 0;
     let vy = 0;
 
-    // Input keyboard hanya aktif jika user tidak sedang mengetik chat
-    if (!store.isChatFocused) {
-      if (this.cursors?.left.isDown || this.wasd?.A.isDown) vx -= 1;
-      if (this.cursors?.right.isDown || this.wasd?.D.isDown) vx += 1;
-      if (this.cursors?.up.isDown || this.wasd?.W.isDown) vy -= 1;
-      if (this.cursors?.down.isDown || this.wasd?.S.isDown) vy += 1;
-    }
+    if (!uiBlocking && !typingInField) {
+      if (this.keys?.LEFT.isDown || this.keys?.A.isDown) vx -= 1;
+      if (this.keys?.RIGHT.isDown || this.keys?.D.isDown) vx += 1;
+      if (this.keys?.UP.isDown || this.keys?.W.isDown) vy -= 1;
+      if (this.keys?.DOWN.isDown || this.keys?.S.isDown) vy += 1;
 
-    // Input virtual joystick mobile
-    if (vx === 0 && vy === 0) {
-      vx = store.joystickVector.x;
-      vy = store.joystickVector.y;
+      if (vx === 0 && vy === 0) {
+        vx = store.joystickVector.x;
+        vy = store.joystickVector.y;
+      }
     }
 
     const mag = Math.hypot(vx, vy);
     const isMoving = mag > 0.1;
 
     if (isMoving) {
+      if (store.showChapterBanner) {
+        store.dismissChapterBanner();
+      }
       const nx = vx / mag;
       const ny = vy / mag;
       const step = (PLAYER_SPEED * delta) / 1000;
@@ -292,102 +602,403 @@ export class WorldScene extends Phaser.Scene {
 
     this.localContainer.setDepth(this.localContainer.y);
 
-    // Deteksi Audio Zone (Gazebo / Meja Diskusi)
-    const activeZone = this.findAudioZone(
-      this.localContainer.x,
-      this.localContainer.y,
-    );
-    const zoneId = activeZone?.zoneId ?? "";
-    const zoneLabel = activeZone?.label ?? "Area Terbuka";
-    if (zoneId !== store.currentZoneId) {
-      store.setCurrentZone(zoneId, zoneLabel);
+    // Update follow-path AI bila sedang mendampingi Ardi berpindah lokasi
+    this.updatePatientFollowAI(delta, store.storyStep, store.escortDestination);
+
+    // Update framing kamera sinematik & proyeksi koordinat tangkai dialog
+    this.updateDialogueCameraAndAnchor();
+
+    this.updateSpatialTelemetry(this.localContainer.x, this.localContainer.y);
+  }
+
+  private updateDialogueCameraAndAnchor(): void {
+    const store = useGameStore.getState();
+    const cam = this.cameras?.main;
+    if (!cam || !this.localContainer) return;
+
+    const dialogue = store.activeDialogue;
+    const voiceSession = store.voiceSession;
+    if (!dialogue && !voiceSession) {
+      if (this.isDialogueCameraActive) {
+        this.isDialogueCameraActive = false;
+        cam.startFollow(this.localContainer, true, 0.14, 0.14);
+        store.setDialogueAnchor(null);
+      }
+      return;
     }
 
-    // Deteksi kedekatan Portal Pintu
-    const portal = this.findNearbyPortal(
-      this.localContainer.x,
-      this.localContainer.y,
-    );
-    if (portal?.id !== store.nearbyPortal?.id) {
-      store.setNearbyPortal(portal);
+    const frame = dialogue ? dialogue.frames[dialogue.frameIndex] : null;
+    if (dialogue && !frame) return;
+
+    if (!this.isDialogueCameraActive) {
+      this.isDialogueCameraActive = true;
+      cam.stopFollow();
     }
 
-    // Kirim update posisi ke Colyseus dengan throttle 50ms (20Hz)
-    if (time - this.lastNetworkSentAt >= NETWORK_SEND_INTERVAL_MS) {
-      const rx = Math.round(this.localContainer.x);
-      const ry = Math.round(this.localContainer.y);
-      const changed =
-        rx !== this.lastSentPos.x ||
-        ry !== this.lastSentPos.y ||
-        this.localDirection !== this.lastSentPos.dir ||
-        isMoving !== this.lastSentPos.moving ||
-        zoneId !== this.lastSentPos.zoneId;
+    const isPreceptorScene =
+      Boolean(dialogue) &&
+      (frame?.speakerKind === "preceptor" ||
+        dialogue!.id.startsWith("preceptor_"));
+    const isPatientScene =
+      Boolean(voiceSession) ||
+      (!isPreceptorScene && Boolean(this.patientActor));
 
-      if (changed) {
-        networkClient.sendMove({
-          x: rx,
-          y: ry,
-          direction: this.localDirection,
-          isMoving,
-          zoneId,
-        });
-        this.lastSentPos = {
-          x: rx,
-          y: ry,
-          dir: this.localDirection,
-          moving: isMoving,
-          zoneId,
-        };
-        this.lastNetworkSentAt = time;
+    // Pusatkan pembicara & latar di tengah-atas, simetris di antara kedua bust kiri & kanan
+    let focusX = this.localContainer.x;
+    let focusY = this.localContainer.y;
+
+    if (isPreceptorScene) {
+      focusX = 5.6 * TILE_SIZE;
+      focusY = 6.6 * TILE_SIZE;
+    } else if (isPatientScene && this.patientActor) {
+      focusX = (this.patientActor.x + this.localContainer.x) / 2;
+      focusY = (this.patientActor.y + this.localContainer.y) / 2 + 56;
+    }
+
+    const targetScrollX = Phaser.Math.Clamp(
+      focusX - cam.width / 2,
+      0,
+      Math.max(0, this.mapDef.width * TILE_SIZE - cam.width),
+    );
+    const targetScrollY = Phaser.Math.Clamp(
+      focusY - cam.height / 2,
+      0,
+      Math.max(0, this.mapDef.height * TILE_SIZE - cam.height),
+    );
+
+    // Geser halus kamera menuju framing adegan (memakai worldView.center saat zoom != 1)
+    const desiredScrollX = focusX - cam.width / 2;
+    const desiredScrollY = focusY - cam.height / 2;
+    const lerpFactor = this.prefersReducedMotion ? 1 : 0.14;
+    const nextScrollX = Phaser.Math.Linear(
+      cam.scrollX,
+      cam.zoom === 1 ? targetScrollX : desiredScrollX,
+      lerpFactor,
+    );
+    const nextScrollY = Phaser.Math.Linear(
+      cam.scrollY,
+      cam.zoom === 1 ? targetScrollY : desiredScrollY,
+      lerpFactor,
+    );
+    cam.setScroll(nextScrollX, nextScrollY);
+
+    // Proyeksikan posisi pembicara ke koordinat piksel viewport untuk tangkai dialog
+    const rect = this.game.canvas.getBoundingClientRect();
+    let speakerWorldX = this.localContainer.x;
+    let speakerWorldY = this.localContainer.y;
+    let hasSpeaker = false;
+
+    if (frame?.speakerKind === "preceptor") {
+      speakerWorldX = this.preceptorPos.x;
+      speakerWorldY = this.preceptorPos.y;
+      hasSpeaker = true;
+    } else if (
+      (frame?.speakerKind === "patient" || Boolean(voiceSession)) &&
+      this.patientActor
+    ) {
+      speakerWorldX = this.patientActor.x;
+      speakerWorldY = this.patientActor.y;
+      hasSpeaker = true;
+    }
+
+    const wv = cam.worldView;
+    const normX = wv.width > 0 ? (speakerWorldX - wv.x) / wv.width : 0.5;
+    const normY = wv.height > 0 ? (speakerWorldY - wv.y) / wv.height : 0.35;
+
+    store.setDialogueAnchor({
+      screenX: Math.round(rect.left + normX * rect.width),
+      screenY: Math.round(rect.top + normY * rect.height),
+      viewportW: Math.round(window.innerWidth),
+      viewportH: Math.round(window.innerHeight),
+      hasSpeaker,
+    });
+  }
+
+  private updatePatientFollowAI(
+    delta: number,
+    storyStep: string,
+    escortDestination: "gazebo_barat" | "konseling_1" | null,
+  ): void {
+    if (
+      storyStep !== "escort_patient" ||
+      !this.patientActor ||
+      !this.localContainer ||
+      !escortDestination
+    ) {
+      return;
+    }
+
+    const px = this.localContainer.x;
+    const py = this.localContainer.y;
+
+    // Rekam jejak breadcrumb setiap 10px agar Ardi menyusuri pintu & koridor tanpa tersangkut dinding
+    const lastCrumb = this.playerTrail[this.playerTrail.length - 1];
+    if (!lastCrumb || Math.hypot(px - lastCrumb.x, py - lastCrumb.y) >= 10) {
+      this.playerTrail.push({ x: px, y: py });
+      if (this.playerTrail.length > 90) {
+        this.playerTrail.shift();
       }
     }
 
-    // Interpolasi halus untuk Remote Players
-    for (const actor of this.remoteActors.values()) {
-      actor.container.x = Phaser.Math.Linear(
-        actor.container.x,
-        actor.targetX,
-        0.22,
-      );
-      actor.container.y = Phaser.Math.Linear(
-        actor.container.y,
-        actor.targetY,
-        0.22,
-      );
-      actor.container.setDepth(actor.container.y);
+    const actor = this.patientActor;
+    const distToPlayer = Math.hypot(px - actor.x, py - actor.y);
 
-      const animKey = `avatar_${actor.avatarId}_${
-        actor.isMoving ? "walk" : "idle"
-      }_${actor.direction}`;
-      if (actor.sprite.anims.currentAnim?.key !== animKey) {
-        actor.sprite.play(animKey, true);
+    if (distToPlayer > 44 && this.playerTrail.length > 0) {
+      const target = this.playerTrail[0];
+      const dx = target.x - actor.x;
+      const dy = target.y - actor.y;
+      const distToTarget = Math.hypot(dx, dy);
+
+      if (distToTarget <= 8) {
+        this.playerTrail.shift();
+      } else {
+        const speed = (PLAYER_SPEED * 0.94 * delta) / 1000;
+        const moveDist = Math.min(speed, distToTarget);
+        actor.x += (dx / distToTarget) * moveDist;
+        actor.y += (dy / distToTarget) * moveDist;
+        actor.container.setPosition(actor.x, actor.y);
+        actor.container.setDepth(actor.y);
+
+        const dir: Direction =
+          Math.abs(dx) > Math.abs(dy)
+            ? dx < 0
+              ? "left"
+              : "right"
+            : dy < 0
+              ? "up"
+              : "down";
+        actor.direction = dir;
+        actor.sprite.play(`npc_ardi_walk_${dir}`, true);
+
+        useGameStore
+          .getState()
+          .setPatientPos({ x: Math.round(actor.x), y: Math.round(actor.y) });
       }
+    } else {
+      const dx = px - actor.x;
+      const dy = py - actor.y;
+      const lookDir: Direction =
+        Math.abs(dx) > Math.abs(dy)
+          ? dx < 0
+            ? "left"
+            : "right"
+          : dy < 0
+            ? "up"
+            : "down";
+      actor.direction = lookDir;
+      actor.sprite.play(`npc_ardi_idle_${lookDir}`, true);
+    }
+
+    // Cek apakah mahasiswa & Ardi telah tiba di zona tujuan pilihan
+    const store = useGameStore.getState();
+    if (
+      !this.escortArrivalTriggered &&
+      !store.activeDialogue &&
+      store.currentZoneId === escortDestination &&
+      distToPlayer <= TILE_SIZE * 4.2
+    ) {
+      this.escortArrivalTriggered = true;
+      actor.sprite.play(`npc_ardi_idle_${actor.direction}`, true);
+      triggerEscortArrival(escortDestination);
     }
   }
 
-  async triggerPortal(portal: PortalDefinition): Promise<void> {
-    if (this.isSwitchingMap) return;
-    const profile = useGameStore.getState().profile;
-    if (!profile) return;
+  private updateSpatialTelemetry(worldX: number, worldY: number): void {
+    const tx = Math.floor(worldX / TILE_SIZE);
+    const ty = Math.floor(worldY / TILE_SIZE);
 
-    this.isSwitchingMap = true;
-    this.cameras.main.fadeOut(180, 15, 23, 42);
+    const section: AreaSection =
+      ty <= this.mapDef.indoorMaxRow ? "indoor" : "outdoor";
 
-    this.time.delayedCall(190, async () => {
-      await networkClient.connectToMap(
-        profile,
-        portal.targetMap,
-        portal.targetSpawn,
+    const activeZone = this.mapDef.audioZones.find(
+      (z) =>
+        tx >= z.tileX &&
+        tx < z.tileX + z.widthTiles &&
+        ty >= z.tileY &&
+        ty < z.tileY + z.heightTiles,
+    );
+
+    const nurseInteractable = this.mapDef.interactables[0];
+    const nearNurseStation =
+      tx >= nurseInteractable.tileX &&
+      tx < nurseInteractable.tileX + nurseInteractable.widthTiles &&
+      ty >= nurseInteractable.tileY &&
+      ty < nurseInteractable.tileY + nurseInteractable.heightTiles;
+
+    let zoneId = activeZone?.zoneId ?? "";
+    let zoneLabel = activeZone?.label ?? "";
+    let privacy: PrivacyLevel = activeZone?.privacy ?? "open";
+
+    if (!activeZone) {
+      if (nearNurseStation || (section === "indoor" && tx <= 11)) {
+        zoneLabel = "Lobi Nurse Station";
+      } else if (section === "indoor") {
+        zoneLabel = "Koridor Ruang Aktivitas";
+      } else if (ty <= 18) {
+        zoneLabel = "Selasar Bangsal";
+      } else {
+        zoneLabel = "Area Terbuka Taman";
+      }
+      zoneId = "";
+      privacy = "open";
+    }
+
+    for (const [gzId, roofImg] of this.gazeboRoofs.entries()) {
+      const targetAlpha = zoneId === gzId ? 0.24 : 0.92;
+      roofImg.setAlpha(Phaser.Math.Linear(roofImg.alpha, targetAlpha, 0.18));
+    }
+
+    const store = useGameStore.getState();
+    let nearActivePatient = false;
+    if (this.patientActor) {
+      const dist = Math.hypot(
+        worldX - this.patientActor.x,
+        worldY - this.patientActor.y,
       );
-      this.rebuildForMap(portal.targetMap, portal.targetSpawn);
-      this.cameras.main.fadeIn(220, 15, 23, 42);
-      this.isSwitchingMap = false;
+      nearActivePatient = dist <= TILE_SIZE * 2.5;
+
+      // Ambient storytelling 1 kali saat mahasiswa pertama kali melihat Ardi di taman
+      if (
+        store.storyStep === "find_patient" &&
+        !this.patientActor.ambientShown &&
+        dist <= TILE_SIZE * 6.5
+      ) {
+        this.patientActor.ambientShown = true;
+        this.showPatientAmbientBubble("...Suara itu lagi...");
+      }
+
+      if (store.storyStep !== "escort_patient" && dist <= TILE_SIZE * 3.5) {
+        const dx = worldX - this.patientActor.x;
+        const dy = worldY - this.patientActor.y;
+        const lookDir: Direction =
+          Math.abs(dx) > Math.abs(dy)
+            ? dx < 0
+              ? "left"
+              : "right"
+            : dy < 0
+              ? "up"
+              : "down";
+        if (lookDir !== this.patientActor.direction) {
+          this.patientActor.direction = lookDir;
+          this.patientActor.sprite.play(`npc_ardi_idle_${lookDir}`, true);
+        }
+      }
+    }
+
+    store.updateSpatialState({
+      x: Math.round(worldX),
+      y: Math.round(worldY),
+      section,
+      zoneId,
+      zoneLabel,
+      privacy,
+      nearNurseStation,
+      nearActivePatient,
+    });
+
+    this.updateWaypointCompass(worldX, worldY, section);
+  }
+
+  private updateWaypointCompass(
+    worldX: number,
+    worldY: number,
+    playerSection: AreaSection,
+  ): void {
+    const store = useGameStore.getState();
+    const step = store.storyStep;
+
+    if (
+      step === "free_roam" ||
+      store.activeDialogue ||
+      store.voiceSession ||
+      store.nurseModalOpen ||
+      store.shiftSummaryOpen
+    ) {
+      store.setWaypointHint(null);
+      return;
+    }
+
+    let finalTarget: {
+      x: number;
+      y: number;
+      section: AreaSection;
+      label: string;
+    } | null = null;
+
+    if (
+      step === "report_preceptor" ||
+      step === "pick_case" ||
+      step === "return_debrief"
+    ) {
+      finalTarget = {
+        x: (PRECEPTOR_PROFILE.tileX + 0.5) * TILE_SIZE,
+        y: (PRECEPTOR_PROFILE.tileY + 1.5) * TILE_SIZE,
+        section: "indoor",
+        label: "Nurse Station (Ns. Rina)",
+      };
+    } else if (step === "find_patient" && this.patientActor) {
+      finalTarget = {
+        x: this.patientActor.x,
+        y: this.patientActor.y,
+        section: "outdoor",
+        label: "Ardi di Taman Bangsal",
+      };
+    } else if (step === "escort_patient" && store.escortDestination) {
+      const dest = ESCORT_DESTINATIONS[store.escortDestination];
+      finalTarget = {
+        x: (dest.targetTileX + 0.5) * TILE_SIZE,
+        y: (dest.targetTileY + 0.5) * TILE_SIZE,
+        section: dest.section,
+        label: dest.label,
+      };
+    }
+
+    if (!finalTarget) {
+      store.setWaypointHint(null);
+      return;
+    }
+
+    // Jika target berada di sisi lain (indoor vs outdoor), arahkan dulu lewat pintu Selasar terbuka
+    const crossingBoundary = playerSection !== finalTarget.section;
+    const guideX = crossingBoundary
+      ? (SELASAR_WAYPOINT.tileX + 0.5) * TILE_SIZE
+      : finalTarget.x;
+    const guideY = crossingBoundary
+      ? (SELASAR_WAYPOINT.tileY + 0.5) * TILE_SIZE
+      : finalTarget.y;
+    const guideLabel = crossingBoundary
+      ? `Lewat Selasar ke ${finalTarget.label}`
+      : finalTarget.label;
+
+    const camView = this.cameras.main.worldView;
+    const margin = 36;
+    const onScreen =
+      !crossingBoundary &&
+      guideX >= camView.x + margin &&
+      guideX <= camView.x + camView.width - margin &&
+      guideY >= camView.y + margin &&
+      guideY <= camView.y + camView.height - margin;
+
+    if (onScreen) {
+      store.setWaypointHint(null);
+      return;
+    }
+
+    const dx = guideX - worldX;
+    const dy = guideY - worldY;
+    const distanceTiles = Math.max(1, Math.round(Math.hypot(dx, dy) / TILE_SIZE));
+
+    store.setWaypointHint({
+      visible: true,
+      angleRad: Math.atan2(dy, dx),
+      label: guideLabel,
+      distanceTiles,
     });
   }
 
   private collidesAt(worldX: number, worldY: number): boolean {
     const halfW = 9;
-    const footTop = 2;
+    const footTop = 3;
     const footBottom = 12;
 
     const points: Array<[number, number]> = [
@@ -403,151 +1014,28 @@ export class WorldScene extends Phaser.Scene {
       if (
         tx < 0 ||
         ty < 0 ||
-        tx >= this.currentMap.width ||
-        ty >= this.currentMap.height
+        tx >= this.mapDef.width ||
+        ty >= this.mapDef.height
       ) {
         return true;
       }
-      if (this.currentMap.collision[ty][tx] !== TILE_ID.EMPTY) {
+      if (this.mapDef.collision[ty][tx] !== TILE_ID.EMPTY) {
         return true;
       }
     }
+
+    // Selama escort, jangan halangi tubuh sendiri dengan Ardi yang berjalan di belakang
+    const storyStep = useGameStore.getState().storyStep;
+    if (this.patientActor && storyStep !== "escort_patient") {
+      const dist = Math.hypot(
+        worldX - this.patientActor.x,
+        worldY - this.patientActor.y,
+      );
+      if (dist < 18) {
+        return true;
+      }
+    }
+
     return false;
-  }
-
-  private findAudioZone(worldX: number, worldY: number) {
-    const tx = Math.floor(worldX / TILE_SIZE);
-    const ty = Math.floor(worldY / TILE_SIZE);
-    return this.currentMap.audioZones.find(
-      (z) =>
-        tx >= z.tileX &&
-        tx < z.tileX + z.widthTiles &&
-        ty >= z.tileY &&
-        ty < z.tileY + z.heightTiles,
-    );
-  }
-
-  private findNearbyPortal(
-    worldX: number,
-    worldY: number,
-  ): PortalDefinition | null {
-    const tx = Math.floor(worldX / TILE_SIZE);
-    const ty = Math.floor(worldY / TILE_SIZE);
-    return (
-      this.currentMap.portals.find(
-        (p) =>
-          tx >= p.tileX - 1 &&
-          tx <= p.tileX + p.widthTiles &&
-          ty >= p.tileY - 1 &&
-          ty <= p.tileY + p.heightTiles,
-      ) ?? null
-    );
-  }
-
-  private syncRemoteActors(
-    snapshots: Record<string, RemotePlayerSnapshot>,
-  ): void {
-    const activeIds = new Set(Object.keys(snapshots));
-
-    // Hapus yang sudah keluar
-    for (const [id, actor] of this.remoteActors.entries()) {
-      if (!activeIds.has(id)) {
-        actor.container.destroy(true);
-        this.remoteActors.delete(id);
-      }
-    }
-
-    // Tambah / update
-    for (const snap of Object.values(snapshots)) {
-      const existing = this.remoteActors.get(snap.sessionId);
-      if (existing) {
-        existing.targetX = snap.x;
-        existing.targetY = snap.y;
-        existing.direction = snap.direction;
-        existing.isMoving = snap.isMoving;
-        existing.speakingRing.setVisible(snap.isSpeaking);
-        existing.container.setAlpha(snap.isObserver ? 0.45 : 1);
-      } else {
-        const speakingRing = this.add
-          .circle(0, 10, 14, 0x22c55e, 0.25)
-          .setStrokeStyle(2, 0x4ade80, 0.9)
-          .setVisible(snap.isSpeaking);
-
-        const sprite = this.add.sprite(0, 0, `avatar_${snap.avatarId}`, "0");
-        const roleTag = snap.role === "dosen" ? "[Dosen] " : "";
-        const label = this.add
-          .text(0, -22, `${roleTag}${snap.name}`, {
-            fontFamily: "monospace",
-            fontSize: "10px",
-            color: snap.role === "dosen" ? "#fde68a" : "#e2e8f0",
-            backgroundColor: "rgba(15, 23, 42, 0.78)",
-            padding: { x: 4, y: 1 },
-          })
-          .setOrigin(0.5, 1);
-
-        const container = this.add.container(snap.x, snap.y, [
-          speakingRing,
-          sprite,
-          label,
-        ]);
-        container.setDepth(snap.y);
-        container.setAlpha(snap.isObserver ? 0.45 : 1);
-
-        this.remoteActors.set(snap.sessionId, {
-          container,
-          sprite,
-          label,
-          speakingRing,
-          targetX: snap.x,
-          targetY: snap.y,
-          avatarId: snap.avatarId,
-          direction: snap.direction,
-          isMoving: snap.isMoving,
-        });
-      }
-    }
-  }
-
-  private createBubbleObject(text: string): Phaser.GameObjects.Container {
-    const clipped = text.length > 48 ? `${text.slice(0, 47)}…` : text;
-    const txt = this.add
-      .text(0, 0, clipped, {
-        fontFamily: "monospace",
-        fontSize: "10px",
-        color: "#0f172a",
-        wordWrap: { width: 140 },
-        align: "center",
-      })
-      .setOrigin(0.5, 0.5);
-
-    const bg = this.add
-      .rectangle(0, 0, txt.width + 12, txt.height + 8, 0xffffff, 0.95)
-      .setStrokeStyle(1.5, 0x334155, 1);
-
-    return this.add.container(0, -44, [bg, txt]);
-  }
-
-  private showLocalBubble(text: string): void {
-    this.localBubble?.destroy(true);
-    this.localBubbleTimer?.remove(false);
-    this.localBubble = this.createBubbleObject(text);
-    this.localContainer.add(this.localBubble);
-    this.localBubbleTimer = this.time.delayedCall(5000, () => {
-      this.localBubble?.destroy(true);
-      this.localBubble = undefined;
-    });
-  }
-
-  private showRemoteBubble(sessionId: string, text: string): void {
-    const actor = this.remoteActors.get(sessionId);
-    if (!actor) return;
-    actor.bubble?.destroy(true);
-    actor.bubbleTimer?.remove(false);
-    actor.bubble = this.createBubbleObject(text);
-    actor.container.add(actor.bubble);
-    actor.bubbleTimer = this.time.delayedCall(5000, () => {
-      actor.bubble?.destroy(true);
-      actor.bubble = undefined;
-    });
   }
 }

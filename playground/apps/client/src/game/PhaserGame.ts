@@ -5,7 +5,7 @@ export function createPlaygroundGame(parent: HTMLElement): Phaser.Game {
   return new Phaser.Game({
     type: Phaser.AUTO,
     parent,
-    backgroundColor: "#0f172a",
+    backgroundColor: "#DCE6EC",
     pixelArt: true,
     antialias: false,
     roundPixels: true,

@@ -1,44 +1,96 @@
 import { useEffect, useRef } from "react";
 import type Phaser from "phaser";
-import type { PortalDefinition } from "@playground/shared";
 import { createPlaygroundGame } from "./game/PhaserGame";
-import type { WorldScene } from "./game/scenes/WorldScene";
 import { JoinModal } from "./components/JoinModal";
 import { HudOverlay } from "./components/HudOverlay";
 import { MobileJoystick } from "./components/MobileJoystick";
+import { NurseStationModal } from "./components/NurseStationModal";
+import { DialogueBox } from "./components/DialogueBox";
+import { VoiceSessionOverlay } from "./components/VoiceSessionOverlay";
+import { TranscriptDrawer } from "./components/TranscriptDrawer";
+import { ShiftChapterBanner } from "./components/ShiftChapterBanner";
+import { WaypointIndicator } from "./components/WaypointIndicator";
+import { ShiftSummaryModal } from "./components/ShiftSummaryModal";
 import { useGameStore } from "./store/useGameStore";
+import {
+  triggerPatientInteraction,
+  triggerPreceptorInteraction,
+} from "./story/shiftDialogues";
 
 export function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const joined = useGameStore((s) => s.joined);
+  const activeDialogue = useGameStore((s) => s.activeDialogue);
+  const voiceSession = useGameStore((s) => s.voiceSession);
+
+  const inConversation = Boolean(activeDialogue || voiceSession);
 
   useEffect(() => {
-    if (!joined || !containerRef.current || gameRef.current) return;
+    if (!containerRef.current || gameRef.current) return;
     gameRef.current = createPlaygroundGame(containerRef.current);
 
     return () => {
       gameRef.current?.destroy(true);
       gameRef.current = null;
     };
-  }, [joined]);
+  }, []);
 
-  const handleUsePortal = (portal: PortalDefinition) => {
-    const scene = gameRef.current?.scene.getScene("WorldScene") as
-      | WorldScene
-      | undefined;
-    scene?.triggerPortal(portal);
-  };
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const store = useGameStore.getState();
+      if (
+        !store.joined ||
+        store.nurseModalOpen ||
+        store.shiftSummaryOpen ||
+        store.activeDialogue ||
+        store.voiceSession
+      ) {
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "m") {
+        e.preventDefault();
+        store.toggleMinimap();
+      } else if (key === "e") {
+        if (store.nearActivePatient && store.activeCaseId) {
+          e.preventDefault();
+          triggerPatientInteraction();
+        } else if (store.nearNurseStation) {
+          e.preventDefault();
+          if (store.storyStep === "pick_case") {
+            store.openNurseModal("cases");
+          } else {
+            triggerPreceptorInteraction();
+          }
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
-    <main className="relative h-dvh w-screen overflow-hidden bg-slate-950">
+    <main className="relative h-dvh w-screen overflow-hidden bg-[#DCE6EC]">
       <div ref={containerRef} className="h-full w-full" />
       {!joined ? (
         <JoinModal />
       ) : (
         <>
-          <HudOverlay onUsePortal={handleUsePortal} />
-          <MobileJoystick />
+          <HudOverlay />
+          <ShiftChapterBanner />
+          <WaypointIndicator />
+          {!inConversation && <MobileJoystick />}
+          <DialogueBox />
+          <VoiceSessionOverlay />
+          <TranscriptDrawer />
+          <NurseStationModal />
+          <ShiftSummaryModal />
         </>
       )}
     </main>

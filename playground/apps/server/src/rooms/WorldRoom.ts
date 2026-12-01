@@ -18,12 +18,12 @@ import {
 import { Player, WorldState } from "./schema/WorldState.js";
 import { sessionLogger } from "../services/sessionLogger.js";
 
-const VALID_MAPS = new Set<MapId>(["park", "discussion_room"]);
+const VALID_MAPS = new Set<MapId>(["ward"]);
 
 export class WorldRoom extends Room<WorldState> {
   onCreate(options: Partial<JoinOptions>): void {
     const mapId: MapId =
-      options.mapId && VALID_MAPS.has(options.mapId) ? options.mapId : "park";
+      options.mapId && VALID_MAPS.has(options.mapId) ? options.mapId : "ward";
     const sessionCode = (options.sessionCode || "LATIHAN-1").trim().toUpperCase();
 
     this.maxClients = ROOM_CAPACITY[mapId];
@@ -121,7 +121,7 @@ export class WorldRoom extends Room<WorldState> {
   }
 
   onJoin(client: Client, options: Partial<JoinOptions>): void {
-    const mapId = (this.state.mapId as MapId) || "park";
+    const mapId = (this.state.mapId as MapId) || "ward";
     const mapDef = MAPS[mapId];
     const spawn =
       mapDef.spawns.find((s) => s.name === options.spawnName) ?? mapDef.spawns[0];
@@ -131,7 +131,7 @@ export class WorldRoom extends Room<WorldState> {
     player.name = (options.name || "Peserta").trim().slice(0, 28) || "Peserta";
     player.studentId = (options.studentId || "").trim().slice(0, 24);
     player.role = options.role === "dosen" ? "dosen" : "mahasiswa";
-    player.avatarId = options.avatarId || (player.role === "dosen" ? "lecturer_navy" : "student_blue");
+    player.avatarId = options.avatarId || "nurse_blue";
     player.x = spawn.tileX * TILE_SIZE + TILE_SIZE / 2;
     player.y = spawn.tileY * TILE_SIZE + TILE_SIZE / 2;
     player.direction = "down";

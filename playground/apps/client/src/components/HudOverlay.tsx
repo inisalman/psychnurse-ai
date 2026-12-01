@@ -1,212 +1,267 @@
-import { useState, type FormEvent } from "react";
-import { MAPS, type PortalDefinition } from "@playground/shared";
-import { networkClient, SERVER_HTTP_URL } from "../network/ColyseusClient";
+import {
+  getStoryObjectiveMeta,
+  getWardCaseById,
+} from "@playground/shared";
 import { useGameStore } from "../store/useGameStore";
+import {
+  triggerPatientInteraction,
+  triggerPreceptorInteraction,
+} from "../story/shiftDialogues";
+import {
+  ChatSpeechIcon,
+  ClipboardCaseIcon,
+  CloseIcon,
+  LocationPinIcon,
+  LockPrivacyIcon,
+  UserPatientIcon,
+} from "./Icons";
+import { WardMinimap } from "./WardMinimap";
 
-interface HudOverlayProps {
-  onUsePortal: (portal: PortalDefinition) => void;
-}
-
-export function HudOverlay({ onUsePortal }: HudOverlayProps) {
-  const [chatText, setChatText] = useState("");
-  const [mobileChatOpen, setMobileChatOpen] = useState(false);
-
-  const profile = useGameStore((s) => s.profile);
-  const currentMapId = useGameStore((s) => s.currentMapId);
+export function HudOverlay() {
+  const currentSection = useGameStore((s) => s.currentSection);
   const currentZoneLabel = useGameStore((s) => s.currentZoneLabel);
-  const currentZoneId = useGameStore((s) => s.currentZoneId);
-  const nearbyPortal = useGameStore((s) => s.nearbyPortal);
-  const playerCount = useGameStore((s) => s.playerCount);
-  const connectionStatus = useGameStore((s) => s.connectionStatus);
-  const messages = useGameStore((s) => s.messages);
-  const isObserver = useGameStore((s) => s.isObserver);
-  const setObserver = useGameStore((s) => s.setObserver);
-  const setChatFocused = useGameStore((s) => s.setChatFocused);
+  const currentPrivacy = useGameStore((s) => s.currentPrivacy);
+  const nearNurseStation = useGameStore((s) => s.nearNurseStation);
+  const nearActivePatient = useGameStore((s) => s.nearActivePatient);
+  const activeCaseId = useGameStore((s) => s.activeCaseId);
+  const storyStep = useGameStore((s) => s.storyStep);
+  const escortDestination = useGameStore((s) => s.escortDestination);
+  const activeDialogue = useGameStore((s) => s.activeDialogue);
+  const voiceSession = useGameStore((s) => s.voiceSession);
+  const hudPanelOpen = useGameStore((s) => s.hudPanelOpen);
+  const toggleHudPanel = useGameStore((s) => s.toggleHudPanel);
+  const controlsHintVisible = useGameStore((s) => s.controlsHintVisible);
 
-  const mapMeta = MAPS[currentMapId];
+  const inConversation = Boolean(activeDialogue || voiceSession);
 
-  const handleSendChat = (e: FormEvent) => {
-    e.preventDefault();
-    if (!chatText.trim()) return;
-    networkClient.sendChat(chatText);
-    setChatText("");
+  const openNurseModal = useGameStore((s) => s.openNurseModal);
+  const setControlsHintVisible = useGameStore((s) => s.setControlsHintVisible);
+
+  const activeCase = getWardCaseById(activeCaseId);
+  const objective = getStoryObjectiveMeta(storyStep, escortDestination);
+  const sectionTitle =
+    currentSection === "indoor" ? "Bangsal Jiwa" : "Taman Bangsal";
+
+  const privacyBadge =
+    currentPrivacy === "private"
+      ? {
+          text: `Privat: ${currentZoneLabel}`,
+          className: "bg-[#E6F4F4] text-[#0A5B5E] border-[#0D7377]/35",
+          showLock: true,
+        }
+      : currentPrivacy === "semi_private"
+        ? {
+            text: `Semi-Privat: ${currentZoneLabel}`,
+            className: "bg-[#E6F4F4] text-[#0A5B5E] border-[#0D7377]/30",
+            showLock: false,
+          }
+        : {
+            text: currentZoneLabel,
+            className: "bg-[#F4F8FA] text-[#415A6B] border-[#CBD9E2]",
+            showLock: false,
+          };
+
+  const showContextualAction =
+    !inConversation && (nearNurseStation || (nearActivePatient && activeCase));
+
+  const getNurseAction = () => {
+    if (storyStep === "report_preceptor") {
+      return {
+        label: "Lapor Shift ke Ns. Rina",
+        onClick: () => triggerPreceptorInteraction(),
+        icon: "chat" as const,
+      };
+    }
+    if (storyStep === "pick_case") {
+      return {
+        label: "Buka Papan Operan Kasus",
+        onClick: () => openNurseModal("cases"),
+        icon: "board" as const,
+      };
+    }
+    if (storyStep === "return_debrief") {
+      return {
+        label: "Lapor Akhir Shift ke Ns. Rina",
+        onClick: () => triggerPreceptorInteraction(),
+        icon: "chat" as const,
+      };
+    }
+    return {
+      label: "Bicara dengan Ns. Rina",
+      onClick: () => triggerPreceptorInteraction(),
+      icon: "chat" as const,
+    };
   };
 
-  const handleToggleObserver = () => {
-    const next = !isObserver;
-    setObserver(next);
-    networkClient.sendObserverToggle(next, currentZoneId);
-  };
-
-  const handleExportCsv = () => {
-    if (!profile) return;
-    const url = `${SERVER_HTTP_URL}/api/sessions/${encodeURIComponent(
-      profile.sessionCode,
-    )}/export?format=csv&passcode=${encodeURIComponent(profile.lecturerPasscode)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
+  const nurseAction = getNurseAction();
 
   return (
     <>
-      {/* Top HUD Bar */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3">
-        <div className="pointer-events-auto rounded-xl border border-slate-700/80 bg-slate-900/85 px-3 py-2 backdrop-blur-sm">
-          <div className="flex items-center gap-2">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                connectionStatus === "connected"
-                  ? "bg-emerald-400"
-                  : "bg-amber-400"
-              }`}
-            />
-            <span className="text-xs font-bold text-white sm:text-sm">
-              {mapMeta.title}
-            </span>
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
-              {playerCount} online
-            </span>
-          </div>
-          <p className="mt-0.5 text-[11px] text-sky-300">
-            Zona: {currentZoneLabel}
-          </p>
-        </div>
-
-        {/* Kontrol Cepat Role Dosen */}
-        {profile?.role === "dosen" && (
-          <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
-            <button
-              type="button"
-              onClick={handleToggleObserver}
-              className={`rounded-xl border px-2.5 py-1.5 text-xs font-medium backdrop-blur-sm transition ${
-                isObserver
-                  ? "border-amber-400 bg-amber-500/25 text-amber-200"
-                  : "border-slate-700 bg-slate-900/85 text-slate-200 hover:border-slate-500"
-              }`}
-            >
-              {isObserver ? "Mode Observer: ON" : "Mode Observer: OFF"}
-            </button>
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              className="rounded-xl border border-emerald-500/50 bg-emerald-500/20 px-2.5 py-1.5 text-xs font-medium text-emerald-200 backdrop-blur-sm hover:bg-emerald-500/30"
-            >
-              Export Log CSV
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Tombol Portal Saat Dekat Pintu */}
-      {nearbyPortal && (
-        <div className="fixed bottom-28 left-1/2 z-30 -translate-x-1/2 md:bottom-8">
+      {/* Top HUD Bar (otomatis menyingkir saat dialog/sesi voice aktif agar latar ruangan tampil penuh) */}
+      {!inConversation && (
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 sm:p-4">
+        {/* Kiri Atas: Toggle Ringkas + Panel Lokasi, Privasi & Shift Objective */}
+        <div className="pointer-events-auto flex flex-col items-start gap-2">
           <button
             type="button"
-            onClick={() => onUsePortal(nearbyPortal)}
-            className="rounded-full border-2 border-amber-300 bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 shadow-xl transition hover:bg-amber-400"
+            onClick={toggleHudPanel}
+            aria-expanded={hudPanelOpen}
+            aria-controls="shift-hud-panel"
+            className="flex min-h-11 items-center gap-2 rounded-lg border border-[#7A94A6] bg-white px-3 py-2 text-xs font-semibold text-[#0F2430] shadow-[0_4px_14px_rgba(15,36,48,0.10)] transition-colors hover:bg-[#F4F8FA]"
           >
-            🚪 {nearbyPortal.label}
+            <LocationPinIcon className="h-4 w-4 shrink-0 text-[#0D7377]" />
+            <span>
+              {hudPanelOpen
+                ? "Tutup Info"
+                : storyStep === "free_roam"
+                  ? "Info Shift"
+                  : `Tugas ${objective.stepNumber}/${objective.totalSteps}`}
+            </span>
+            {!hudPanelOpen && activeCase && (
+              <span className="h-2 w-2 rounded-full bg-[#B45309]" aria-hidden="true" />
+            )}
           </button>
+
+          {hudPanelOpen && (
+            <section
+              id="shift-hud-panel"
+              aria-label="Informasi Lokasi dan Tugas Shift"
+              className="fixed left-3 top-[4.25rem] z-40 w-[min(19.5rem,calc(100vw-1.5rem))] rounded-xl border border-[#CBD9E2] bg-white px-3.5 py-2.5 shadow-[0_4px_14px_rgba(15,36,48,0.12)] sm:static sm:w-80"
+            >
+              {/* Baris Lokasi + Tombol Perkecil */}
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <span className="flex items-center gap-1.5 text-sm font-bold text-[#0F2430]">
+                    <LocationPinIcon className="h-4 w-4 shrink-0 text-[#0D7377]" />
+                    <span>{sectionTitle}</span>
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors ${privacyBadge.className}`}
+                  >
+                    {privacyBadge.showLock && (
+                      <LockPrivacyIcon className="h-3 w-3 shrink-0" />
+                    )}
+                    <span className="truncate">{privacyBadge.text}</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleHudPanel}
+                  aria-label="Perkecil panel info shift"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#415A6B] transition-colors hover:bg-[#F4F8FA] hover:text-[#0F2430]"
+                >
+                  <CloseIcon className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {/* Shift Objective Tracker */}
+              <div className="mt-2 border-t border-[#E6EEF3] pt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-code rounded bg-[#E6F4F4] px-1.5 py-0.5 text-[10px] font-semibold text-[#0A5B5E]">
+                    {storyStep === "free_roam"
+                      ? "SELESAI"
+                      : `TUGAS ${objective.stepNumber}/${objective.totalSteps}`}
+                  </span>
+                  {activeCase && (
+                    <button
+                      type="button"
+                      onClick={() => openNurseModal("cases")}
+                      className="inline-flex min-h-8 items-center gap-1 rounded bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#92400E] transition-colors hover:bg-[#FDE68A]"
+                    >
+                      <ClipboardCaseIcon className="h-3 w-3 shrink-0" />
+                      <span>Handover {activeCase.patientName}</span>
+                    </button>
+                  )}
+                </div>
+                <p className="mt-1.5 text-xs font-bold leading-snug text-[#0F2430]">
+                  {objective.shortTitle}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-[#415A6B]">
+                  {objective.detail}
+                </p>
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Kanan Atas: Denah Bangsal Interaktif */}
+        <WardMinimap />
+      </header>
+      )}
+
+      {/* Tombol Aksi Kontekstual (tersembunyi otomatis saat kotak dialog terbuka) */}
+      {showContextualAction && (
+        <div
+          className="fixed bottom-32 left-1/2 z-30 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 md:bottom-7"
+          style={{
+            paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          }}
+        >
+          {nearActivePatient && activeCase ? (
+            <button
+              type="button"
+              onClick={triggerPatientInteraction}
+              className="flex min-h-11 items-center gap-2.5 rounded-lg border border-[#92400E] bg-[#B45309] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(15,36,48,0.18)] transition-colors hover:bg-[#92400E] sm:text-sm"
+            >
+              <UserPatientIcon className="h-4 w-4 shrink-0" />
+              <span>
+                {storyStep === "find_patient"
+                  ? `Dekati & Sapa ${activeCase.patientName}`
+                  : `Bicara dengan ${activeCase.patientName}`}
+              </span>
+              <kbd className="font-mono-code hidden rounded bg-white/20 px-1.5 py-0.5 text-[11px] font-semibold text-white md:inline">
+                E
+              </kbd>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={nurseAction.onClick}
+              className="flex min-h-11 items-center gap-2.5 rounded-lg border border-[#0A5B5E] bg-[#0D7377] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(15,36,48,0.18)] transition-colors hover:bg-[#0A5B5E] sm:text-sm"
+            >
+              {nurseAction.icon === "chat" ? (
+                <ChatSpeechIcon className="h-4 w-4 shrink-0" />
+              ) : (
+                <ClipboardCaseIcon className="h-4 w-4 shrink-0" />
+              )}
+              <span>{nurseAction.label}</span>
+              <kbd className="font-mono-code hidden rounded bg-white/20 px-1.5 py-0.5 text-[11px] font-semibold text-white md:inline">
+                E
+              </kbd>
+            </button>
+          )}
         </div>
       )}
 
-      {/* Desktop Chat Panel */}
-      <div className="fixed bottom-4 left-4 z-30 hidden w-80 flex-col rounded-2xl border border-slate-700/80 bg-slate-900/80 backdrop-blur-md md:flex">
-        <div className="max-h-44 space-y-1.5 overflow-y-auto p-3 text-xs">
-          {messages.length === 0 ? (
-            <p className="text-slate-400">
-              Gunakan WASD / panah untuk jalan. Ketik pesan untuk memunculkan speech bubble.
-            </p>
-          ) : (
-            messages.map((m) => (
-              <div key={m.id} className="leading-relaxed">
-                <span
-                  className={`font-semibold ${
-                    m.role === "dosen" ? "text-amber-300" : "text-emerald-300"
-                  }`}
-                >
-                  {m.role === "dosen" ? "[Dosen] " : ""}
-                  {m.senderName}:
-                </span>{" "}
-                <span className="text-slate-100">{m.text}</span>
-              </div>
-            ))
-          )}
-        </div>
-        <form
-          onSubmit={handleSendChat}
-          className="flex border-t border-slate-700/70 p-2"
-        >
-          <input
-            type="text"
-            value={chatText}
-            onFocus={() => setChatFocused(true)}
-            onBlur={() => setChatFocused(false)}
-            onChange={(e) => setChatText(e.target.value)}
-            placeholder="Tulis pesan..."
-            className="flex-1 bg-transparent px-2 text-xs text-white outline-none placeholder:text-slate-400"
-          />
+      {/* Desktop Controls Hint Ringkas (Kiri Bawah, hanya layar >= 1024px dan saat percakapan tertutup) */}
+      {controlsHintVisible && !inConversation && (
+        <div className="fixed bottom-4 left-4 z-30 hidden items-center gap-3 rounded-lg border border-[#CBD9E2] bg-white px-3 py-2 text-xs text-[#415A6B] shadow-[0_4px_14px_rgba(15,36,48,0.08)] lg:flex">
+          <span className="flex items-center gap-1.5">
+            <kbd className="font-mono-code rounded border border-[#CBD9E2] bg-[#F4F8FA] px-1.5 py-0.5 text-[11px] font-semibold text-[#0F2430]">
+              WASD
+            </kbd>
+            <span>Jalan</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <kbd className="font-mono-code rounded border border-[#CBD9E2] bg-[#F4F8FA] px-1.5 py-0.5 text-[11px] font-semibold text-[#0F2430]">
+              E
+            </kbd>
+            <span>Interaksi</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <kbd className="font-mono-code rounded border border-[#CBD9E2] bg-[#F4F8FA] px-1.5 py-0.5 text-[11px] font-semibold text-[#0F2430]">
+              M
+            </kbd>
+            <span>Denah</span>
+          </span>
           <button
-            type="submit"
-            className="rounded-lg bg-emerald-500 px-3 py-1 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+            type="button"
+            onClick={() => setControlsHintVisible(false)}
+            aria-label="Sembunyikan petunjuk tombol"
+            className="ml-1 flex h-6 w-6 items-center justify-center rounded text-[#415A6B] transition-colors hover:bg-[#F4F8FA] hover:text-[#0F2430]"
           >
-            Kirim
+            <CloseIcon className="h-3.5 w-3.5" />
           </button>
-        </form>
-      </div>
-
-      {/* Mobile Floating Chat Trigger + Drawer */}
-      <button
-        type="button"
-        onClick={() => setMobileChatOpen((v) => !v)}
-        className="fixed bottom-6 right-6 z-30 flex h-12 items-center gap-1.5 rounded-full border border-slate-600 bg-slate-900/90 px-4 text-xs font-semibold text-white shadow-lg md:hidden"
-      >
-        💬 Chat {messages.length > 0 ? `(${messages.length})` : ""}
-      </button>
-
-      {mobileChatOpen && (
-        <div className="fixed inset-x-3 bottom-20 z-40 flex flex-col rounded-2xl border border-slate-700 bg-slate-900/95 shadow-2xl backdrop-blur-md md:hidden">
-          <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2">
-            <span className="text-xs font-semibold text-slate-200">
-              Chat — {mapMeta.title}
-            </span>
-            <button
-              type="button"
-              onClick={() => setMobileChatOpen(false)}
-              className="text-xs text-slate-400"
-            >
-              Tutup
-            </button>
-          </div>
-          <div className="max-h-40 space-y-1.5 overflow-y-auto p-3 text-xs">
-            {messages.map((m) => (
-              <div key={m.id}>
-                <span className="font-semibold text-emerald-300">
-                  {m.senderName}:
-                </span>{" "}
-                <span className="text-slate-100">{m.text}</span>
-              </div>
-            ))}
-          </div>
-          <form
-            onSubmit={handleSendChat}
-            className="flex border-t border-slate-800 p-2"
-          >
-            <input
-              type="text"
-              value={chatText}
-              onFocus={() => setChatFocused(true)}
-              onBlur={() => setChatFocused(false)}
-              onChange={(e) => setChatText(e.target.value)}
-              placeholder="Ketik pesan..."
-              className="flex-1 bg-transparent px-2 text-xs text-white outline-none"
-            />
-            <button
-              type="submit"
-              className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950"
-            >
-              Kirim
-            </button>
-          </form>
         </div>
       )}
     </>

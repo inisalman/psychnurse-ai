@@ -1,14 +1,121 @@
-export type MapId = "park" | "discussion_room";
+export type MapId = "ward";
+
+export type AreaSection = "indoor" | "outdoor";
+
+export type PrivacyLevel = "open" | "semi_private" | "private";
 
 export type UserRole = "mahasiswa" | "dosen";
 
 export type Direction = "up" | "down" | "left" | "right";
 
 export type AvatarId =
-  | "student_blue"
-  | "student_green"
-  | "student_amber"
-  | "lecturer_navy";
+  | "nurse_blue"
+  | "nurse_teal"
+  | "nurse_white";
+
+export type CaseStatus = "available" | "coming_soon";
+
+export interface WardCaseSpSummary {
+  spId: string;
+  label: string;
+  summary: string;
+}
+
+export interface WardCaseDefinition {
+  id: string;
+  diagnosisCode: string;
+  diagnosisLabel: string;
+  status: CaseStatus;
+  patientName: string | null;
+  patientAge: number | null;
+  patientGender: string | null;
+  activeSpLabel: string;
+  locationHint: string;
+  npcSpawn?: {
+    tileX: number;
+    tileY: number;
+    areaLabel: string;
+  };
+  handoverSummary?: string;
+  approachNotes?: string[];
+  spGoals?: string[];
+  spRoadmap?: WardCaseSpSummary[];
+  clinicalBoundaries?: string[];
+  sourceNote?: string;
+}
+
+export interface ZoneGuidanceItem {
+  id: string;
+  title: string;
+  areaLabel: string;
+  privacyLabel: string;
+  description: string;
+}
+
+export interface InteractablePoint {
+  id: "nurse_station";
+  label: string;
+  actionLabel: string;
+  tileX: number;
+  tileY: number;
+  widthTiles: number;
+  heightTiles: number;
+}
+
+export interface SpawnPoint {
+  name: string;
+  tileX: number;
+  tileY: number;
+}
+
+export interface AudioZoneDefinition {
+  zoneId: string;
+  label: string;
+  shortLabel: string;
+  section: AreaSection;
+  privacy: PrivacyLevel;
+  tileX: number;
+  tileY: number;
+  widthTiles: number;
+  heightTiles: number;
+}
+
+export interface MultiTileProp {
+  id: string;
+  kind:
+    | "nurse_counter"
+    | "case_board"
+    | "whiteboard"
+    | "tak_table"
+    | "counseling_set"
+    | "gazebo_roof"
+    | "fountain"
+    | "bench"
+    | "tree"
+    | "potted_plant"
+    | "waiting_bench";
+  tileX: number;
+  tileY: number;
+  widthTiles: number;
+  heightTiles: number;
+  layer: "decor" | "object" | "foreground";
+  zoneId?: string;
+}
+
+export interface MapDefinition {
+  id: MapId;
+  title: string;
+  subtitle: string;
+  width: number;
+  height: number;
+  indoorMaxRow: number;
+  ground: number[][];
+  collision: number[][];
+  spawns: SpawnPoint[];
+  audioZones: AudioZoneDefinition[];
+  interactables: InteractablePoint[];
+  props: MultiTileProp[];
+}
 
 export interface JoinOptions {
   name: string;
@@ -53,45 +160,6 @@ export interface VoiceStatePayload {
 export interface ObserverTogglePayload {
   isObserver: boolean;
   listenZoneId: string;
-}
-
-export interface SpawnPoint {
-  name: string;
-  tileX: number;
-  tileY: number;
-}
-
-export interface PortalDefinition {
-  id: string;
-  label: string;
-  tileX: number;
-  tileY: number;
-  widthTiles: number;
-  heightTiles: number;
-  targetMap: MapId;
-  targetSpawn: string;
-}
-
-export interface AudioZoneDefinition {
-  zoneId: string;
-  label: string;
-  tileX: number;
-  tileY: number;
-  widthTiles: number;
-  heightTiles: number;
-}
-
-export interface MapDefinition {
-  id: MapId;
-  title: string;
-  subtitle: string;
-  width: number;
-  height: number;
-  ground: number[][];
-  collision: number[][];
-  spawns: SpawnPoint[];
-  portals: PortalDefinition[];
-  audioZones: AudioZoneDefinition[];
 }
 
 export interface ParticipantLog {

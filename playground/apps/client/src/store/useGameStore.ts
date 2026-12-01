@@ -1,138 +1,488 @@
 import { create } from "zustand";
-import type {
-  AvatarId,
-  ChatMessage,
-  MapId,
-  PortalDefinition,
-  UserRole,
+import {
+  TILE_SIZE,
+  WARD_MAP,
+  type AreaSection,
+  type AvatarId,
+  type EscortDestinationId,
+  type OpeningApproachStyle,
+  type PrivacyLevel,
+  type ShiftStoryStep,
 } from "@playground/shared";
+import type { SessionTranscriptTurn } from "../services/sessionAdapter";
+import { stopSpeaking } from "../services/voiceService";
 
-export interface LocalProfile {
+export interface StudentProfile {
   name: string;
   studentId: string;
-  role: UserRole;
   avatarId: AvatarId;
-  sessionCode: string;
-  lecturerPasscode: string;
 }
 
-export interface RemotePlayerSnapshot {
-  sessionId: string;
-  name: string;
-  studentId: string;
-  role: UserRole;
-  avatarId: AvatarId;
-  x: number;
-  y: number;
-  direction: "up" | "down" | "left" | "right";
-  isMoving: boolean;
-  zoneId: string;
-  isMuted: boolean;
-  isSpeaking: boolean;
-  isObserver: boolean;
+export type NurseModalTab = "cases" | "guide";
+
+export type SpeakerKind = "preceptor" | "patient" | "narrator";
+
+export interface DialogueChoice {
+  id: string;
+  label: string;
+  tone?: "primary" | "secondary" | "amber";
+  onSelect: () => void;
+}
+
+export interface DialogueFrame {
+  speakerKind: SpeakerKind;
+  speakerName: string;
+  speakerRole?: string;
+  text: string;
+  choices?: DialogueChoice[];
+}
+
+export interface ActiveDialogue {
+  id: string;
+  frames: DialogueFrame[];
+  frameIndex: number;
+  onComplete?: () => void;
+}
+
+export interface WaypointHint {
+  visible: boolean;
+  angleRad: number;
+  label: string;
+  distanceTiles: number;
+}
+
+export interface DialogueAnchor {
+  screenX: number;
+  screenY: number;
+  viewportW: number;
+  viewportH: number;
+  hasSpeaker: boolean;
+}
+
+export interface ActiveVoiceSession {
+  caseId: string;
+  patientName: string;
+  locationLabel: string;
+  turns: SessionTranscriptTurn[];
+}
+
+const defaultSpawn = WARD_MAP.spawns[0];
+const initialPlayerX = defaultSpawn.tileX * TILE_SIZE + TILE_SIZE / 2;
+const initialPlayerY = defaultSpawn.tileY * TILE_SIZE + TILE_SIZE / 2;
+
+function getDefaultMinimapOpen(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.innerWidth >= 1024;
+}
+
+function getDefaultHudPanelOpen(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.innerWidth >= 768;
 }
 
 interface GameStoreState {
   joined: boolean;
-  connectionStatus: "idle" | "connecting" | "connected" | "offline" | "error";
-  connectionError: string | null;
-  profile: LocalProfile | null;
-  currentMapId: MapId;
-  currentSpawnName: string;
+  profile: StudentProfile | null;
+
+  // Story Shift State Machine
+  storyStep: ShiftStoryStep;
+  showChapterBanner: boolean;
+  escortDestination: EscortDestinationId | null;
+  chosenMeetingLocation: string | null;
+  openingApproach: OpeningApproachStyle | null;
+  sessionTurnCount: number;
+  replayNonce: number;
+
+  // Audio & Live Voice Session
+  audioEnabled: boolean;
+  voiceSession: ActiveVoiceSession | null;
+  transcriptDrawerOpen: boolean;
+
+  // Spatial State
+  playerPos: { x: number; y: number };
+  patientPos: { x: number; y: number } | null;
+  waypointHint: WaypointHint | null;
+  currentSection: AreaSection;
   currentZoneId: string;
   currentZoneLabel: string;
-  nearbyPortal: PortalDefinition | null;
-  playerCount: number;
-  isChatFocused: boolean;
-  isMuted: boolean;
-  isObserver: boolean;
-  joystickVector: { x: number; y: number };
-  messages: ChatMessage[];
-  remotePlayers: Record<string, RemotePlayerSnapshot>;
+  currentPrivacy: PrivacyLevel;
+  nearNurseStation: boolean;
+  nearActivePatient: boolean;
+  activeCaseId: string | null;
 
-  setProfileAndJoin: (profile: LocalProfile) => void;
-  setConnectionStatus: (
-    status: GameStoreState["connectionStatus"],
-    error?: string | null,
-  ) => void;
-  setCurrentMap: (mapId: MapId, spawnName?: string) => void;
-  setCurrentZone: (zoneId: string, zoneLabel: string) => void;
-  setNearbyPortal: (portal: PortalDefinition | null) => void;
-  setPlayerCount: (count: number) => void;
-  setChatFocused: (focused: boolean) => void;
-  toggleMuted: () => void;
-  setObserver: (isObserver: boolean) => void;
+  // Overlays & Dialogs
+  activeDialogue: ActiveDialogue | null;
+  dialogueAnchor: DialogueAnchor | null;
+  nurseModalOpen: boolean;
+  nurseModalTab: NurseModalTab;
+  shiftSummaryOpen: boolean;
+  hudPanelOpen: boolean;
+  minimapOpen: boolean;
+  controlsHintVisible: boolean;
+  joystickVector: { x: number; y: number };
+
+  setProfileAndJoin: (profile: StudentProfile) => void;
+  dismissChapterBanner: () => void;
+  setStoryStep: (step: ShiftStoryStep) => void;
+  setEscortDestination: (dest: EscortDestinationId | null) => void;
+  setChosenMeetingLocation: (location: string | null) => void;
+  setOpeningApproach: (approach: OpeningApproachStyle | null) => void;
+  setPatientPos: (pos: { x: number; y: number } | null) => void;
+  setWaypointHint: (hint: WaypointHint | null) => void;
+  setDialogueAnchor: (anchor: DialogueAnchor | null) => void;
+
+  toggleAudioEnabled: () => void;
+  startVoiceSession: (params: {
+    caseId: string;
+    patientName: string;
+    locationLabel: string;
+    openingPatientLine: string;
+  }) => void;
+  appendVoiceTurn: (turn: SessionTranscriptTurn) => void;
+  closeVoiceSession: () => void;
+  setTranscriptDrawerOpen: (open: boolean) => void;
+  toggleTranscriptDrawer: () => void;
+
+  openDialogue: (dialogue: Omit<ActiveDialogue, "frameIndex">) => void;
+  advanceDialogue: () => void;
+  closeDialogue: () => void;
+
+  updateSpatialState: (patch: {
+    x: number;
+    y: number;
+    section: AreaSection;
+    zoneId: string;
+    zoneLabel: string;
+    privacy: PrivacyLevel;
+    nearNurseStation: boolean;
+    nearActivePatient: boolean;
+  }) => void;
+  setActiveCase: (caseId: string | null) => void;
+  openNurseModal: (tab?: NurseModalTab) => void;
+  closeNurseModal: () => void;
+  openShiftSummary: () => void;
+  closeShiftSummary: () => void;
+  resetShiftStory: () => void;
+
+  setHudPanelOpen: (open: boolean) => void;
+  toggleHudPanel: () => void;
+  setMinimapOpen: (open: boolean) => void;
+  toggleMinimap: () => void;
+  setControlsHintVisible: (visible: boolean) => void;
   setJoystickVector: (x: number, y: number) => void;
-  addMessage: (message: ChatMessage) => void;
-  upsertRemotePlayer: (player: RemotePlayerSnapshot) => void;
-  removeRemotePlayer: (sessionId: string) => void;
-  clearRemotePlayers: () => void;
 }
 
-export const useGameStore = create<GameStoreState>((set) => ({
+export const useGameStore = create<GameStoreState>((set, get) => ({
   joined: false,
-  connectionStatus: "idle",
-  connectionError: null,
   profile: null,
-  currentMapId: "park",
-  currentSpawnName: "default",
+
+  storyStep: "report_preceptor",
+  showChapterBanner: false,
+  escortDestination: null,
+  chosenMeetingLocation: null,
+  openingApproach: null,
+  sessionTurnCount: 0,
+  replayNonce: 0,
+
+  audioEnabled: true,
+  voiceSession: null,
+  transcriptDrawerOpen: false,
+
+  playerPos: { x: initialPlayerX, y: initialPlayerY },
+  patientPos: null,
+  waypointHint: null,
+  currentSection: "indoor",
   currentZoneId: "",
-  currentZoneLabel: "Area Terbuka",
-  nearbyPortal: null,
-  playerCount: 1,
-  isChatFocused: false,
-  isMuted: true,
-  isObserver: false,
+  currentZoneLabel: "Lobi Nurse Station",
+  currentPrivacy: "open",
+  nearNurseStation: true,
+  nearActivePatient: false,
+  activeCaseId: null,
+
+  activeDialogue: null,
+  dialogueAnchor: null,
+  nurseModalOpen: false,
+  nurseModalTab: "cases",
+  shiftSummaryOpen: false,
+  hudPanelOpen: getDefaultHudPanelOpen(),
+  minimapOpen: getDefaultMinimapOpen(),
+  controlsHintVisible: true,
   joystickVector: { x: 0, y: 0 },
-  messages: [],
-  remotePlayers: {},
 
   setProfileAndJoin: (profile) =>
     set({
       profile,
       joined: true,
-      connectionError: null,
+      storyStep: "report_preceptor",
+      showChapterBanner: true,
+      hudPanelOpen: getDefaultHudPanelOpen(),
+      minimapOpen: getDefaultMinimapOpen(),
     }),
 
-  setConnectionStatus: (connectionStatus, error = null) =>
-    set({ connectionStatus, connectionError: error }),
+  dismissChapterBanner: () => set({ showChapterBanner: false }),
+  setStoryStep: (storyStep) => set({ storyStep }),
+  setEscortDestination: (escortDestination) => set({ escortDestination }),
+  setChosenMeetingLocation: (chosenMeetingLocation) =>
+    set({ chosenMeetingLocation }),
+  setOpeningApproach: (openingApproach) => set({ openingApproach }),
 
-  setCurrentMap: (currentMapId, currentSpawnName = "default") =>
-    set({
-      currentMapId,
-      currentSpawnName,
-      currentZoneId: "",
-      currentZoneLabel: "Area Terbuka",
-      nearbyPortal: null,
-      remotePlayers: {},
+  setPatientPos: (pos) =>
+    set((state) => {
+      if (!pos && !state.patientPos) return state;
+      if (
+        pos &&
+        state.patientPos &&
+        Math.abs(pos.x - state.patientPos.x) < 6 &&
+        Math.abs(pos.y - state.patientPos.y) < 6
+      ) {
+        return state;
+      }
+      return { patientPos: pos };
     }),
 
-  setCurrentZone: (currentZoneId, currentZoneLabel) =>
-    set({ currentZoneId, currentZoneLabel }),
+  setWaypointHint: (hint) =>
+    set((state) => {
+      const prev = state.waypointHint;
+      if (!hint && !prev) return state;
+      if (
+        hint &&
+        prev &&
+        hint.visible === prev.visible &&
+        hint.label === prev.label &&
+        hint.distanceTiles === prev.distanceTiles &&
+        Math.abs(hint.angleRad - prev.angleRad) < 0.08
+      ) {
+        return state;
+      }
+      return { waypointHint: hint };
+    }),
 
-  setNearbyPortal: (nearbyPortal) => set({ nearbyPortal }),
-  setPlayerCount: (playerCount) => set({ playerCount }),
-  setChatFocused: (isChatFocused) => set({ isChatFocused }),
-  toggleMuted: () => set((s) => ({ isMuted: !s.isMuted })),
-  setObserver: (isObserver) =>
-    set((s) => ({
-      isObserver,
-      isMuted: isObserver ? true : s.isMuted,
-    })),
-  setJoystickVector: (x, y) => set({ joystickVector: { x, y } }),
-  addMessage: (message) =>
-    set((s) => ({
-      messages: [...s.messages.slice(-79), message],
-    })),
-  upsertRemotePlayer: (player) =>
-    set((s) => ({
-      remotePlayers: { ...s.remotePlayers, [player.sessionId]: player },
-    })),
-  removeRemotePlayer: (sessionId) =>
+  setDialogueAnchor: (anchor) =>
+    set((state) => {
+      const prev = state.dialogueAnchor;
+      if (!anchor && !prev) return state;
+      if (
+        anchor &&
+        prev &&
+        anchor.hasSpeaker === prev.hasSpeaker &&
+        Math.abs(anchor.screenX - prev.screenX) < 2 &&
+        Math.abs(anchor.screenY - prev.screenY) < 2 &&
+        anchor.viewportW === prev.viewportW &&
+        anchor.viewportH === prev.viewportH
+      ) {
+        return state;
+      }
+      return { dialogueAnchor: anchor };
+    }),
+
+  toggleAudioEnabled: () =>
     set((s) => {
-      const next = { ...s.remotePlayers };
-      delete next[sessionId];
-      return { remotePlayers: next };
+      const next = !s.audioEnabled;
+      if (!next) stopSpeaking();
+      return { audioEnabled: next };
     }),
-  clearRemotePlayers: () => set({ remotePlayers: {} }),
+
+  startVoiceSession: ({
+    caseId,
+    patientName,
+    locationLabel,
+    openingPatientLine,
+  }) => {
+    stopSpeaking();
+    set({
+      activeDialogue: null,
+      nurseModalOpen: false,
+      shiftSummaryOpen: false,
+      showChapterBanner: false,
+      transcriptDrawerOpen: false,
+      voiceSession: {
+        caseId,
+        patientName,
+        locationLabel,
+        turns: [
+          {
+            id: `turn-open-${Date.now()}`,
+            speaker: "patient",
+            speakerName: patientName,
+            text: openingPatientLine,
+            timestamp: Date.now(),
+          },
+        ],
+      },
+    });
+  },
+
+  appendVoiceTurn: (turn) =>
+    set((state) => {
+      if (!state.voiceSession) return state;
+      const turns = [...state.voiceSession.turns, turn];
+      const studentTurns = turns.filter((t) => t.speaker === "student").length;
+      return {
+        sessionTurnCount: studentTurns,
+        voiceSession: {
+          ...state.voiceSession,
+          turns,
+        },
+      };
+    }),
+
+  closeVoiceSession: () => {
+    stopSpeaking();
+    set({
+      voiceSession: null,
+      transcriptDrawerOpen: false,
+    });
+  },
+
+  setTranscriptDrawerOpen: (transcriptDrawerOpen) =>
+    set({ transcriptDrawerOpen }),
+  toggleTranscriptDrawer: () =>
+    set((s) => ({ transcriptDrawerOpen: !s.transcriptDrawerOpen })),
+
+  openDialogue: (dialogue) => {
+    stopSpeaking();
+    set({
+      activeDialogue: { ...dialogue, frameIndex: 0 },
+      voiceSession: null,
+      transcriptDrawerOpen: false,
+      showChapterBanner: false,
+      nurseModalOpen: false,
+      shiftSummaryOpen: false,
+    });
+  },
+
+  advanceDialogue: () => {
+    const current = get().activeDialogue;
+    if (!current) return;
+    const frame = current.frames[current.frameIndex];
+    if (frame?.choices && frame.choices.length > 0) return;
+
+    stopSpeaking();
+    if (current.frameIndex < current.frames.length - 1) {
+      set({
+        activeDialogue: {
+          ...current,
+          frameIndex: current.frameIndex + 1,
+        },
+      });
+    } else {
+      const cb = current.onComplete;
+      set({ activeDialogue: null, dialogueAnchor: null });
+      cb?.();
+    }
+  },
+
+  closeDialogue: () => {
+    stopSpeaking();
+    set({ activeDialogue: null, dialogueAnchor: null });
+  },
+
+  updateSpatialState: (patch) =>
+    set((state) => {
+      const posMoved =
+        Math.abs(state.playerPos.x - patch.x) >= 4 ||
+        Math.abs(state.playerPos.y - patch.y) >= 4;
+      const metaChanged =
+        state.currentSection !== patch.section ||
+        state.currentZoneId !== patch.zoneId ||
+        state.currentZoneLabel !== patch.zoneLabel ||
+        state.currentPrivacy !== patch.privacy ||
+        state.nearNurseStation !== patch.nearNurseStation ||
+        state.nearActivePatient !== patch.nearActivePatient;
+
+      if (!posMoved && !metaChanged) return state;
+
+      return {
+        playerPos: posMoved ? { x: patch.x, y: patch.y } : state.playerPos,
+        currentSection: patch.section,
+        currentZoneId: patch.zoneId,
+        currentZoneLabel: patch.zoneLabel,
+        currentPrivacy: patch.privacy,
+        nearNurseStation: patch.nearNurseStation,
+        nearActivePatient: patch.nearActivePatient,
+      };
+    }),
+
+  setActiveCase: (activeCaseId) => set({ activeCaseId }),
+
+  openNurseModal: (tab = "cases") => {
+    stopSpeaking();
+    set({
+      nurseModalOpen: true,
+      nurseModalTab: tab,
+      activeDialogue: null,
+      shiftSummaryOpen: false,
+      showChapterBanner: false,
+    });
+  },
+
+  closeNurseModal: () => set({ nurseModalOpen: false }),
+
+  openShiftSummary: () => {
+    stopSpeaking();
+    set({
+      shiftSummaryOpen: true,
+      activeDialogue: null,
+      voiceSession: null,
+      transcriptDrawerOpen: false,
+      nurseModalOpen: false,
+    });
+  },
+
+  closeShiftSummary: () => set({ shiftSummaryOpen: false }),
+
+  resetShiftStory: () => {
+    stopSpeaking();
+    set((state) => ({
+      storyStep: "report_preceptor",
+      showChapterBanner: true,
+      escortDestination: null,
+      chosenMeetingLocation: null,
+      openingApproach: null,
+      sessionTurnCount: 0,
+      activeCaseId: null,
+      patientPos: null,
+      waypointHint: null,
+      activeDialogue: null,
+      voiceSession: null,
+      transcriptDrawerOpen: false,
+      nurseModalOpen: false,
+      shiftSummaryOpen: false,
+      hudPanelOpen: getDefaultHudPanelOpen(),
+      minimapOpen: getDefaultMinimapOpen(),
+      playerPos: { x: initialPlayerX, y: initialPlayerY },
+      currentSection: "indoor",
+      currentZoneId: "",
+      currentZoneLabel: "Lobi Nurse Station",
+      currentPrivacy: "open",
+      nearNurseStation: true,
+      nearActivePatient: false,
+      replayNonce: state.replayNonce + 1,
+    }));
+  },
+
+  setHudPanelOpen: (hudPanelOpen) => set({ hudPanelOpen }),
+  toggleHudPanel: () =>
+    set((s) => {
+      const next = !s.hudPanelOpen;
+      const isNarrow =
+        typeof window !== "undefined" && window.innerWidth < 640;
+      return {
+        hudPanelOpen: next,
+        minimapOpen: next && isNarrow ? false : s.minimapOpen,
+      };
+    }),
+  setMinimapOpen: (minimapOpen) => set({ minimapOpen }),
+  toggleMinimap: () =>
+    set((s) => {
+      const next = !s.minimapOpen;
+      const isNarrow =
+        typeof window !== "undefined" && window.innerWidth < 640;
+      return {
+        minimapOpen: next,
+        hudPanelOpen: next && isNarrow ? false : s.hudPanelOpen,
+      };
+    }),
+  setControlsHintVisible: (controlsHintVisible) => set({ controlsHintVisible }),
+  setJoystickVector: (x, y) => set({ joystickVector: { x, y } }),
 }));
