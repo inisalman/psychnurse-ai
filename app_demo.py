@@ -1,7 +1,7 @@
 """Run: python3 app_demo.py; local demonstration without model dependencies.
 
-Optional experimental live LLM rewrite (OpenAI-compatible / llama-server):
-  python3 app_demo.py --llm-url http://127.0.0.1:8081 --llm-model qwen3-4b-q4
+Optional live LLM rewrite (OpenAI-compatible / llama-server):
+  python3 app_demo.py --llm-url http://127.0.0.1:8081 --llm-model student-qwen3-1.7b-sp1-sp4-v2 --llm-sps SP1,SP2,SP3,SP4 --llm-rewrite-sp-core
 """
 
 import argparse
@@ -14,7 +14,17 @@ from scenarios.demo_runtime import DemoStore, ROOT
 from scenarios.live_rewrite import LiveRewriteAdapter
 
 
-def make_handler(store):
+def make_handler(store, *, status_info=None):
+    runtime_status = status_info or {
+        "ok": True,
+        "service": "psychnurse-demo",
+        "mode": "DETERMINISTIC RULES BASELINE",
+        "llm_enabled": False,
+        "llm_model": None,
+        "allowed_sps": ["SP1", "SP2", "SP3", "SP4"],
+        "rewrite_sp_core": False,
+    }
+
     class Handler(BaseHTTPRequestHandler):
         def send(self, status, data, content_type="application/json; charset=utf-8"):
             body = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode()
@@ -27,8 +37,11 @@ def make_handler(store):
             self.wfile.write(body)
 
         def do_GET(self):
-            if self.path == "/":
+            path = urlparse(self.path).path.rstrip("/") or "/"
+            if path == "/":
                 return self.send(200, (ROOT / "web/demo.html").read_bytes(), "text/html; charset=utf-8")
+            if path == "/api/status":
+                return self.send(200, runtime_status)
             self.send(404, {"error": "Halaman tidak ditemukan"})
 
         def do_POST(self):
@@ -63,15 +76,26 @@ def build_parser():
     parser.add_argument(
         "--llm-url",
         default=None,
-        help="Opsional: URL server OpenAI-compatible (mis. http://127.0.0.1:8081) untuk mode rewrite eksperimental.",
+        help="Opsional: URL server OpenAI-compatible (mis. http://127.0.0.1:8081) untuk mode rewrite.",
     )
-    parser.add_argument("--llm-model", default="qwen3-4b-q4")
+    parser.add_argument("--llm-model", default="student-qwen3-1.7b-sp1-sp4-v2")
     parser.add_argument("--llm-max-retries", type=int, default=1, choices=[0, 1])
+    parser.add_argument(
+        "--llm-sps",
+        default="SP1",
+        help="Daftar SP dipisah koma yang diizinkan di-rewrite LLM (default: SP1; mis. SP1,SP2,SP3,SP4).",
+    )
+    parser.add_argument(
+        "--llm-rewrite-sp-core",
+        action="store_true",
+        help="Izinkan LLM me-rewrite turn inti sp2_*/sp3_*/sp4_* (khusus untuk student v2 yang sudah lulus release gate SP2-SP4).",
+    )
     return parser
 
 
 if __name__ == "__main__":
     args = build_parser().parse_args()
+    parsed_sps = tuple(s.strip().upper() for s in args.llm_sps.split(",") if s.strip()) or ("SP1",)
     base_store = DemoStore(ROOT / "data/local_demo/sessions.sqlite3")
     store = (
         LiveRewriteAdapter(
@@ -79,12 +103,28 @@ if __name__ == "__main__":
             llm_url=args.llm_url,
             llm_model=args.llm_model,
             max_retries=args.llm_max_retries,
+            allowed_sps=parsed_sps,
+            rewrite_sp_core=args.llm_rewrite_sp_core,
         )
         if args.llm_url
         else base_store
     )
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(store))
-    mode = f"EXPERIMENTAL LLM REWRITE ({args.llm_model} @ {args.llm_url})" if args.llm_url else "DETERMINISTIC RULES BASELINE"
+    sps_label = ",".join(sorted(parsed_sps))
+    mode = (
+        f"LLM REWRITE ({args.llm_model} @ {args.llm_url} [{sps_label}])"
+        if args.llm_url
+        else "DETERMINISTIC RULES BASELINE"
+    )
+    status_info = {
+        "ok": True,
+        "service": "psychnurse-demo",
+        "mode": mode,
+        "llm_enabled": bool(args.llm_url),
+        "llm_model": args.llm_model if args.llm_url else None,
+        "allowed_sps": list(sorted(parsed_sps)),
+        "rewrite_sp_core": bool(args.llm_rewrite_sp_core) if args.llm_url else False,
+    }
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(store, status_info=status_info))
     print(f"PsychNurse demo: http://127.0.0.1:{args.port} [{mode}]", flush=True)
     try:
         server.serve_forever()

@@ -331,6 +331,11 @@ def _facts_for(routing, rule_response):
     if routing == "sp1_attempt_correct":
         return ["Ucapkan: Pergi. Saya tidak mau dengar."]
     if routing == "guarded":
+        low_rule = (rule_response or "").casefold()
+        if "tidak dihargai" in low_rule:
+            return ["Merasa tidak dihargai dan tidak nyaman. Belum mau cerita lebih jauh."]
+        if "tidak dipercaya" in low_rule:
+            return ["Merasa tidak dipercaya. Belum nyaman cerita lebih jauh."]
         return ["Belum nyaman cerita lebih jauh."]
     if routing in {"student_closure", "closure", "closing_acknowledged"}:
         return ["Sesi diakhiri."]
@@ -392,7 +397,7 @@ def _facts_for(routing, rule_response):
     if routing == "sp4_boundary_correction":
         return ["Kegiatannya baru direncanakan bersama dan belum dilakukan sekarang."]
     if routing == "sp4_student_evaluation" and ("masuk akal" in low or "dicoba nanti" in low):
-        return ["Rencananya cukup masuk akal dan tidak terlalu berat untuk dicoba nanti, dan belum dilakukan sekarang."]
+        return ["Rencananya cukup masuk akal dan tidak terlalu berat untuk dicoba nanti, dan saya belum melakukannya sekarang."]
     if rule_response:
         return [rule_response]
     return ["Tidak ada fakta tambahan."]
@@ -446,6 +451,11 @@ def plan_from_store_result(result):
         }
     routing = result.get("routing") or result.get("notice")
     rule_response = result.get("response")
+    patient_state_line = _patient_state_line(state)
+    tone = _tone(state)
+    if routing == "guarded":
+        tone = "pendek dan hati-hati"
+        patient_state_line = f"tertutup, openness {state.get('openness')}, {state.get('lifecycle') or 'active'}"
     return {
         "call_model": True,
         "reason": None,
@@ -456,8 +466,8 @@ def plan_from_store_result(result):
         "intent": INTENT_BY_ROUTING.get(routing, "Sampaikan isi yang diberi sebagai pasien."),
         "facts": _facts_for(routing, rule_response),
         "unknown": _unknown_for(routing, rule_response),
-        "tone": _tone(state),
-        "patient_state": _patient_state_line(state),
+        "tone": tone,
+        "patient_state": patient_state_line,
     }
 
 

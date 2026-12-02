@@ -1,6 +1,22 @@
-// Kontrak adapter sesi percakapan pasien (siap dihubungkan ke endpoint LLM PsychNurse).
-// Saat ini menyediakan responder pratinjau lokal berbasis fakta docs/sp1-ardi/SPEC.md
-// agar alur UI percakapan 2 arah (Mahasiswa <-> Pasien) + Voice dapat diuji penuh.
+// Adapter sesi percakapan pasien untuk Playground PsychNurse AI.
+// Menghubungkan Playground ke backend PsychNurse AI (Student v2 SP1-SP4 + Guardrail Klinis
+// + Quote-Verified Debrief) melalui proxy `/api/sim/*` di server Playground, dengan fallback
+// otomatis ke responder pratinjau lokal apabila backend simulator sedang tidak aktif.
+
+export type SpId = "SP1" | "SP2" | "SP3" | "SP4";
+
+export const SP_OPTIONS: ReadonlyArray<{
+  id: SpId;
+  shortLabel: string;
+  title: string;
+}> = [
+  { id: "SP1", shortLabel: "SP1", title: "Pengkajian & Menghardik" },
+  { id: "SP2", shortLabel: "SP2", title: "Patuh Minum Obat" },
+  { id: "SP3", shortLabel: "SP3", title: "Bercakap-cakap" },
+  { id: "SP4", shortLabel: "SP4", title: "Aktivitas Terjadwal" },
+];
+
+export type SimRuntimeMode = "live_llm" | "rules_guardrail" | "preview_local";
 
 export interface SessionTranscriptTurn {
   id: string;
@@ -9,11 +25,86 @@ export interface SessionTranscriptTurn {
   text: string;
   timestamp: number;
   viaVoice?: boolean;
+  runtimeMode?: SimRuntimeMode;
+  routing?: string;
+}
+
+export interface SimRewriteMeta {
+  mode?: string;
+  model?: string;
+  sp?: string;
+  routing?: string;
+  fallback?: string | null;
+  retries?: number;
+  latency_s?: number;
+  reason?: string;
+}
+
+export interface SimDebriefCriterion {
+  status: string;
+  quotes: string[];
+  note?: string;
+}
+
+export interface SimDebriefVerification {
+  verified: boolean;
+  issues: string[];
+  checked_quotes: number;
+  rejected_proposals?: unknown[];
+}
+
+export interface SimDebrief {
+  sp?: SpId | string;
+  skill_id?: string;
+  communication: Record<string, SimDebriefCriterion>;
+  sp_execution: Record<string, SimDebriefCriterion>;
+  practice_status: string;
+  next_attempt_suggestion?: {
+    action: string;
+    targets_criterion?: string;
+  };
+  summary: string;
+  evaluator_version?: string;
+  verification?: SimDebriefVerification;
+}
+
+export interface SimStatusResponse {
+  connected: boolean;
+  simUrl?: string;
+  mode?: string;
+  llm_enabled?: boolean;
+  llm_model?: string | null;
+  allowed_sps?: string[];
+  rewrite_sp_core?: boolean;
+  error?: string;
+}
+
+export interface SimBackendSession {
+  id: string;
+  learner: string;
+  sp: SpId;
+  briefing?: string;
+  revision: number;
+  state: {
+    trust: number;
+    distress: number;
+    openness: number;
+    lifecycle: "active" | "closing" | "closed";
+  };
+  debrief?: SimDebrief;
 }
 
 export interface PatientReplyResult {
-  replyText: string;
-  mode: "preview_local" | "live_llm";
+  replyText: string | null;
+  mode: SimRuntimeMode;
+  reviewRequired?: boolean;
+  notice?: string | null;
+  routing?: string | null;
+  rewriteMeta?: SimRewriteMeta | null;
+  revision?: number;
+  sp?: SpId;
+  lifecycle?: "active" | "closing" | "closed";
+  debrief?: SimDebrief | null;
 }
 
 export interface PatientSessionAdapter {
@@ -25,6 +116,51 @@ export interface PatientSessionAdapter {
     studentText: string;
     history: SessionTranscriptTurn[];
   }): Promise<PatientReplyResult>;
+}
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
+function getLocalDirectFallbackBase(): string | null {
+  if (API_BASE || typeof window === "undefined") return null;
+  const { hostname, port, protocol } = window.location;
+  const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
+  if (!isLocal || port === "2567") return null;
+  return `${protocol}//${hostname}:2567`;
+}
+
+async function fetchSimApi(
+  path: string,
+  init?: RequestInit,
+): Promise<Response> {
+  const primaryUrl = `${API_BASE}${path}`;
+  try {
+    const resp = await fetch(primaryUrl, init);
+    if (resp.status !== 404 && resp.status !== 502 && resp.status !== 504) {
+      return resp;
+    }
+    const fallbackBase = getLocalDirectFallbackBase();
+    if (!fallbackBase) return resp;
+    return await fetch(`${fallbackBase}${path}`, init);
+  } catch (err) {
+    const fallbackBase = getLocalDirectFallbackBase();
+    if (!fallbackBase) throw err;
+    return await fetch(`${fallbackBase}${path}`, init);
+  }
+}
+
+function normalizeLearnerId(name?: string | null, studentId?: string | null): string {
+  const raw = `${(name || "").trim()}${studentId ? `-${studentId.trim()}` : ""}`
+    .replace(/\s+/g, " ")
+    .trim();
+  if (raw.length >= 2) {
+    return raw.slice(0, 60);
+  }
+  return "mahasiswa-playground";
+}
+
+function makeRequestId(prefix: string): string {
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `${prefix}-${Date.now()}-${rand}`;
 }
 
 function buildArdiPreviewReply(studentText: string, locationLabel: string): string {
@@ -66,13 +202,304 @@ function buildArdiPreviewReply(studentText: string, locationLabel: string): stri
 }
 
 export const previewArdiAdapter: PatientSessionAdapter = {
-  modeLabel: "Pratinjau Alur Voice (Siap Hubungkan ke LLM)",
+  modeLabel: "Pratinjau Offline (Fallback Lokal)",
   async sendStudentTurn({ studentText, locationLabel }) {
-    // Jeda singkat alami untuk menyimulasikan waktu pikir respons LLM
-    await new Promise((resolve) => window.setTimeout(resolve, 650));
+    await new Promise((resolve) => window.setTimeout(resolve, 450));
     return {
       replyText: buildArdiPreviewReply(studentText, locationLabel),
       mode: "preview_local",
+      reviewRequired: false,
+      notice: null,
     };
+  },
+};
+
+export interface CreateSimSessionResult {
+  ok: boolean;
+  sessionId: string | null;
+  learner: string;
+  revision: number;
+  sp: SpId;
+  briefing: string | null;
+  lifecycle: "active" | "closing" | "closed";
+  runtimeMode: SimRuntimeMode;
+  llmModelLabel: string | null;
+  error?: string;
+}
+
+export interface SwitchSpResult {
+  ok: boolean;
+  revision?: number;
+  sp?: SpId;
+  briefing?: string | null;
+  lifecycle?: "active" | "closing" | "closed";
+  error?: string;
+}
+
+export interface CloseSimSessionResult {
+  ok: boolean;
+  revision?: number;
+  debrief: SimDebrief | null;
+  error?: string;
+}
+
+export const livePsychNurseAdapter = {
+  async checkStatus(): Promise<SimStatusResponse> {
+    try {
+      const resp = await fetchSimApi("/api/sim/status", { method: "GET" });
+      if (!resp.ok) {
+        return { connected: false, error: `HTTP ${resp.status}` };
+      }
+      return (await resp.json()) as SimStatusResponse;
+    } catch {
+      return { connected: false, error: "Backend simulator tidak terjangkau." };
+    }
+  },
+
+  async createSession(params: {
+    studentName?: string | null;
+    studentId?: string | null;
+    sp?: SpId;
+  }): Promise<CreateSimSessionResult> {
+    const learner = normalizeLearnerId(params.studentName, params.studentId);
+    const sp: SpId = params.sp || "SP1";
+
+    try {
+      const [status, createResp] = await Promise.all([
+        this.checkStatus(),
+        fetchSimApi("/api/sim/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ learner, sp }),
+        }),
+      ]);
+
+      if (!createResp.ok) {
+        const errBody = (await createResp.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        return {
+          ok: false,
+          sessionId: null,
+          learner,
+          revision: 0,
+          sp,
+          briefing: null,
+          lifecycle: "active",
+          runtimeMode: "preview_local",
+          llmModelLabel: null,
+          error: errBody.error || `Gagal membuat sesi (HTTP ${createResp.status}).`,
+        };
+      }
+
+      const session = (await createResp.json()) as SimBackendSession;
+      const llmOn = Boolean(status.connected && status.llm_enabled);
+      return {
+        ok: true,
+        sessionId: session.id,
+        learner: session.learner || learner,
+        revision: session.revision ?? 1,
+        sp: (session.sp as SpId) || sp,
+        briefing: session.briefing ?? null,
+        lifecycle: session.state?.lifecycle || "active",
+        runtimeMode: llmOn ? "live_llm" : "rules_guardrail",
+        llmModelLabel: status.llm_model ?? null,
+      };
+    } catch {
+      return {
+        ok: false,
+        sessionId: null,
+        learner,
+        revision: 0,
+        sp,
+        briefing: null,
+        lifecycle: "active",
+        runtimeMode: "preview_local",
+        llmModelLabel: null,
+        error: "Simulator PsychNurse AI tidak terjangkau.",
+      };
+    }
+  },
+
+  async switchSp(params: {
+    sessionId: string;
+    learner: string;
+    revision: number;
+    sp: SpId;
+  }): Promise<SwitchSpResult> {
+    try {
+      const resp = await fetchSimApi("/api/sim/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: params.sessionId,
+          learner: params.learner,
+          revision: params.revision,
+          request_id: makeRequestId("sp"),
+          kind: "sp",
+          sp: params.sp,
+        }),
+      });
+      const data = (await resp.json().catch(() => ({}))) as {
+        error?: string;
+        session?: SimBackendSession;
+      };
+      if (!resp.ok || !data.session) {
+        return {
+          ok: false,
+          error: data.error || `Gagal pindah SP (HTTP ${resp.status}).`,
+        };
+      }
+      return {
+        ok: true,
+        revision: data.session.revision,
+        sp: data.session.sp,
+        briefing: data.session.briefing ?? null,
+        lifecycle: data.session.state?.lifecycle || "active",
+      };
+    } catch {
+      return { ok: false, error: "Simulator tidak terjangkau saat berpindah SP." };
+    }
+  },
+
+  async sendStudentTurn(params: {
+    sessionId: string | null;
+    learner: string;
+    revision: number;
+    caseId: string;
+    locationLabel: string;
+    studentName: string;
+    studentText: string;
+    history: SessionTranscriptTurn[];
+  }): Promise<PatientReplyResult> {
+    if (!params.sessionId) {
+      return previewArdiAdapter.sendStudentTurn(params);
+    }
+
+    try {
+      const resp = await fetchSimApi("/api/sim/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: params.sessionId,
+          learner: params.learner,
+          revision: params.revision,
+          request_id: makeRequestId("msg"),
+          kind: "message",
+          message: params.studentText,
+        }),
+      });
+
+      const data = (await resp.json().catch(() => ({}))) as {
+        error?: string;
+        code?: string;
+        response?: string | null;
+        review_required?: boolean;
+        notice?: string | null;
+        routing?: string | null;
+        rewrite_meta?: SimRewriteMeta | null;
+        session?: SimBackendSession;
+        debrief?: SimDebrief | null;
+      };
+
+      if (resp.status === 503 || data.code === "sim_unreachable") {
+        const fallback = await previewArdiAdapter.sendStudentTurn(params);
+        return {
+          ...fallback,
+          notice: "Backend AI tidak terjangkau; menggunakan pratinjau lokal sementara.",
+        };
+      }
+
+      if (!resp.ok || !data.session) {
+        return {
+          replyText: null,
+          mode: "rules_guardrail",
+          reviewRequired: true,
+          notice: data.error || `Permintaan ditolak simulator (HTTP ${resp.status}).`,
+          revision: params.revision,
+        };
+      }
+
+      if (data.review_required || data.response == null) {
+        return {
+          replyText: null,
+          mode: "rules_guardrail",
+          reviewRequired: true,
+          notice:
+            data.notice ||
+            "Ucapan memerlukan peninjauan klinis sebelum dapat dilanjutkan.",
+          routing: data.routing ?? null,
+          revision: data.session.revision,
+          sp: data.session.sp,
+          lifecycle: data.session.state?.lifecycle || "active",
+        };
+      }
+
+      const rewriteMode = data.rewrite_meta?.mode;
+      const runtimeMode: SimRuntimeMode =
+        rewriteMode === "llm_rewrite" ? "live_llm" : "rules_guardrail";
+
+      return {
+        replyText: data.response,
+        mode: runtimeMode,
+        reviewRequired: false,
+        notice: null,
+        routing: data.routing ?? null,
+        rewriteMeta: data.rewrite_meta ?? null,
+        revision: data.session.revision,
+        sp: data.session.sp,
+        lifecycle: data.session.state?.lifecycle || "active",
+        debrief: data.debrief ?? data.session.debrief ?? null,
+      };
+    } catch {
+      const fallback = await previewArdiAdapter.sendStudentTurn(params);
+      return {
+        ...fallback,
+        notice: "Koneksi ke backend AI terputus; beralih ke pratinjau lokal.",
+      };
+    }
+  },
+
+  async closeSession(params: {
+    sessionId: string;
+    learner: string;
+    revision: number;
+  }): Promise<CloseSimSessionResult> {
+    try {
+      const resp = await fetchSimApi("/api/sim/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: params.sessionId,
+          learner: params.learner,
+          revision: params.revision,
+          request_id: makeRequestId("close"),
+          kind: "close",
+        }),
+      });
+      const data = (await resp.json().catch(() => ({}))) as {
+        error?: string;
+        session?: SimBackendSession;
+        debrief?: SimDebrief | null;
+      };
+      if (!resp.ok) {
+        return {
+          ok: false,
+          debrief: null,
+          error: data.error || `Gagal menutup sesi (HTTP ${resp.status}).`,
+        };
+      }
+      return {
+        ok: true,
+        revision: data.session?.revision,
+        debrief: data.debrief ?? data.session?.debrief ?? null,
+      };
+    } catch {
+      return {
+        ok: false,
+        debrief: null,
+        error: "Tidak dapat menghubungi simulator untuk mengambil debrief.",
+      };
+    }
   },
 };

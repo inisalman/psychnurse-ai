@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AVATAR_PRESETS } from "@playground/shared";
 import { useGameStore } from "../store/useGameStore";
-import { previewArdiAdapter } from "../services/sessionAdapter";
+import {
+  livePsychNurseAdapter,
+  SP_OPTIONS,
+  type SpId,
+} from "../services/sessionAdapter";
 import {
   createIndonesianRecognizer,
   isSpeechRecognitionSupported,
@@ -40,6 +44,8 @@ export function VoiceSessionOverlay() {
   const setTtsNotice = useGameStore((s) => s.setTtsNotice);
   const toggleTranscriptDrawer = useGameStore((s) => s.toggleTranscriptDrawer);
   const appendVoiceTurn = useGameStore((s) => s.appendVoiceTurn);
+  const patchVoiceSession = useGameStore((s) => s.patchVoiceSession);
+  const setLatestDebrief = useGameStore((s) => s.setLatestDebrief);
 
   const [draft, setDraft] = useState("");
   const [draftFromVoice, setDraftFromVoice] = useState(false);
@@ -48,20 +54,75 @@ export function VoiceSessionOverlay() {
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [isSpeakingAudio, setIsSpeakingAudio] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
+  const [isConnectingSim, setIsConnectingSim] = useState(false);
+  const [isSwitchingSp, setIsSwitchingSp] = useState(false);
+  const [isClosingSession, setIsClosingSession] = useState(false);
 
   const recognizerRef = useRef<SttController | null>(null);
   const lastSpokenTurnIdRef = useRef<string | null>(null);
+  const initializedKeyRef = useRef<string | null>(null);
+  const initPromiseRef = useRef<Promise<void> | null>(null);
 
   const sttSupported = isSpeechRecognitionSupported();
   const studentPreset =
     AVATAR_PRESETS.find((p) => p.id === profile?.avatarId) ?? AVATAR_PRESETS[0];
+
+  const openingTurnId = voiceSession?.turns[0]?.id ?? null;
+
+  // Buat sesi live di backend PsychNurse AI segera saat overlay percakapan dibuka
+  useEffect(() => {
+    if (!voiceSession || !openingTurnId) {
+      initializedKeyRef.current = null;
+      initPromiseRef.current = null;
+      return;
+    }
+    if (voiceSession.backendSessionId || initializedKeyRef.current === openingTurnId) {
+      return;
+    }
+
+    initializedKeyRef.current = openingTurnId;
+    let cancelled = false;
+    setIsConnectingSim(true);
+
+    const run = (async () => {
+      const created = await livePsychNurseAdapter.createSession({
+        studentName: profile?.name,
+        studentId: profile?.studentId,
+        sp: voiceSession.activeSp,
+      });
+      if (cancelled) return;
+      setIsConnectingSim(false);
+      if (created.ok && created.sessionId) {
+        useGameStore.getState().patchVoiceSession({
+          backendSessionId: created.sessionId,
+          backendRevision: created.revision,
+          backendLearner: created.learner,
+          activeSp: created.sp,
+          runtimeMode: created.runtimeMode,
+          llmModelLabel: created.llmModelLabel,
+          patientLifecycle: created.lifecycle,
+          clinicalNotice: null,
+        });
+      } else {
+        useGameStore.getState().patchVoiceSession({
+          runtimeMode: "preview_local",
+          llmModelLabel: null,
+        });
+      }
+    })();
+
+    initPromiseRef.current = run;
+    return () => {
+      cancelled = true;
+    };
+  }, [voiceSession, openingTurnId, profile?.name, profile?.studentId]);
 
   const latestPatientTurn = voiceSession
     ? [...voiceSession.turns].reverse().find((t) => t.speaker === "patient") ??
       null
     : null;
 
-  // Bacakan jawaban pasien terbaru otomatis saat giliran Ardi
+  // Bacakan jawaban pasien terbaru otomatis saat giliran Ardi (default ElevenLabs)
   useEffect(() => {
     if (!voiceSession || !latestPatientTurn) return;
     if (lastSpokenTurnIdRef.current === latestPatientTurn.id) return;
@@ -95,7 +156,7 @@ export function VoiceSessionOverlay() {
     } else {
       setIsLoadingAudio(false);
       setIsSpeakingAudio(false);
-      setPhase("patient_speaking");
+      setPhase("student_turn");
     }
   }, [voiceSession, latestPatientTurn, audioEnabled, ttsProvider, setTtsNotice]);
 
@@ -107,6 +168,10 @@ export function VoiceSessionOverlay() {
   }, []);
 
   if (!voiceSession) return null;
+
+  const isClosed = voiceSession.patientLifecycle === "closed";
+  const activeSpMeta =
+    SP_OPTIONS.find((item) => item.id === voiceSession.activeSp) ?? SP_OPTIONS[0];
 
   const studentActive =
     phase === "student_recording" ||
@@ -121,7 +186,7 @@ export function VoiceSessionOverlay() {
   const ribbonOnLeft = studentActive && !patientActive;
 
   const handleToggleRecord = () => {
-    if (!sttSupported) return;
+    if (!sttSupported || isClosed) return;
     setVoiceNotice(null);
 
     if (phase === "student_recording") {
@@ -161,48 +226,156 @@ export function VoiceSessionOverlay() {
     recognizerRef.current?.start();
   };
 
+  const handleSwitchSp = async (nextSp: SpId) => {
+    if (
+      nextSp === voiceSession.activeSp ||
+      phase === "patient_thinking" ||
+      isSwitchingSp ||
+      isClosed
+    ) {
+      return;
+    }
+
+    setIsSwitchingSp(true);
+    setVoiceNotice(null);
+    if (initPromiseRef.current) {
+      await initPromiseRef.current;
+    }
+
+    const latest = useGameStore.getState().voiceSession;
+    if (!latest) {
+      setIsSwitchingSp(false);
+      return;
+    }
+
+    if (!latest.backendSessionId) {
+      patchVoiceSession({ activeSp: nextSp, clinicalNotice: null });
+      setIsSwitchingSp(false);
+      return;
+    }
+
+    const switched = await livePsychNurseAdapter.switchSp({
+      sessionId: latest.backendSessionId,
+      learner: latest.backendLearner,
+      revision: latest.backendRevision,
+      sp: nextSp,
+    });
+    setIsSwitchingSp(false);
+
+    if (switched.ok) {
+      patchVoiceSession({
+        activeSp: switched.sp ?? nextSp,
+        backendRevision: switched.revision ?? latest.backendRevision,
+        patientLifecycle: switched.lifecycle ?? latest.patientLifecycle,
+        clinicalNotice: null,
+      });
+    } else {
+      patchVoiceSession({
+        clinicalNotice:
+          switched.error || `Gagal berpindah ke ${nextSp}. Silakan coba lagi.`,
+      });
+    }
+  };
+
   const handleSendTurn = async (e?: FormEvent) => {
     e?.preventDefault();
     const cleaned = draft.trim();
-    if (!cleaned || phase === "patient_thinking") return;
+    if (!cleaned || phase === "patient_thinking" || isClosed) return;
 
     if (phase === "student_recording") {
       recognizerRef.current?.stop();
     }
 
     const studentName = profile?.name || "Mahasiswa";
+    const wasVoice = draftFromVoice;
+    setDraft("");
+    setDraftFromVoice(false);
+    setInputFocused(false);
+    setVoiceNotice(null);
+    patchVoiceSession({ clinicalNotice: null });
+    setPhase("patient_thinking");
+
+    if (initPromiseRef.current) {
+      await initPromiseRef.current;
+    }
+
+    const currentSession = useGameStore.getState().voiceSession;
+    if (!currentSession) return;
+
     const studentTurn = {
       id: `turn-student-${Date.now()}`,
       speaker: "student" as const,
       speakerName: studentName,
       text: cleaned,
       timestamp: Date.now(),
-      viaVoice: draftFromVoice,
+      viaVoice: wasVoice,
     };
 
-    appendVoiceTurn(studentTurn);
-    setDraft("");
-    setDraftFromVoice(false);
-    setInputFocused(false);
-    setVoiceNotice(null);
-    setPhase("patient_thinking");
-
-    const updatedHistory = [...voiceSession.turns, studentTurn];
-    const result = await previewArdiAdapter.sendStudentTurn({
-      caseId: voiceSession.caseId,
-      locationLabel: voiceSession.locationLabel,
+    const result = await livePsychNurseAdapter.sendStudentTurn({
+      sessionId: currentSession.backendSessionId,
+      learner: currentSession.backendLearner,
+      revision: currentSession.backendRevision,
+      caseId: currentSession.caseId,
+      locationLabel: currentSession.locationLabel,
       studentName,
       studentText: cleaned,
-      history: updatedHistory,
+      history: [...currentSession.turns, studentTurn],
     });
 
+    if (result.reviewRequired || !result.replyText) {
+      // Guardrail klinis / review_required: jangan catat sebagai respons pasien & jangan bacakan TTS
+      setDraft(cleaned);
+      patchVoiceSession({
+        backendRevision: result.revision ?? currentSession.backendRevision,
+        patientLifecycle: result.lifecycle ?? currentSession.patientLifecycle,
+        clinicalNotice:
+          result.notice ||
+          "Ucapan memerlukan peninjauan klinis sebelum dapat dilanjutkan.",
+      });
+      setPhase("student_turn");
+      return;
+    }
+
+    appendVoiceTurn(studentTurn);
     appendVoiceTurn({
       id: `turn-patient-${Date.now()}`,
       speaker: "patient",
-      speakerName: voiceSession.patientName,
+      speakerName: currentSession.patientName,
       text: result.replyText,
       timestamp: Date.now(),
+      runtimeMode: result.mode,
+      routing: result.routing ?? undefined,
     });
+
+    const nextSp = result.sp ?? currentSession.activeSp;
+    const nextLifecycle = result.lifecycle ?? currentSession.patientLifecycle;
+    const nextRuntimeMode =
+      result.mode === "preview_local"
+        ? "preview_local"
+        : currentSession.runtimeMode;
+
+    patchVoiceSession({
+      backendRevision: result.revision ?? currentSession.backendRevision,
+      activeSp: nextSp,
+      runtimeMode: nextRuntimeMode,
+      lastTurnMode: result.mode,
+      lastTurnLatencyS: result.rewriteMeta?.latency_s ?? null,
+      patientLifecycle: nextLifecycle,
+      clinicalNotice: result.notice ?? null,
+    });
+
+    if (result.debrief) {
+      const updated = useGameStore.getState().voiceSession;
+      const studentCount = updated
+        ? updated.turns.filter((t) => t.speaker === "student").length
+        : 0;
+      setLatestDebrief(result.debrief, {
+        sp: nextSp,
+        runtimeMode: nextRuntimeMode,
+        llmModelLabel: currentSession.llmModelLabel,
+        turnCount: studentCount,
+      });
+    }
   };
 
   const handleReplayPatientAudio = (overrideProvider?: TtsProvider) => {
@@ -239,11 +412,75 @@ export function VoiceSessionOverlay() {
     }
   };
 
-  const handleCloseSession = () => {
+  const handleCloseSession = async () => {
+    if (isClosingSession) return;
+    setIsClosingSession(true);
     recognizerRef.current?.abort();
     stopSpeaking();
+
+    if (initPromiseRef.current) {
+      await initPromiseRef.current;
+    }
+
+    const state = useGameStore.getState();
+    const current = state.voiceSession;
+    if (current?.backendSessionId && !state.latestDebrief) {
+      const closed = await livePsychNurseAdapter.closeSession({
+        sessionId: current.backendSessionId,
+        learner: current.backendLearner,
+        revision: current.backendRevision,
+      });
+      if (closed.debrief) {
+        const studentCount = current.turns.filter(
+          (t) => t.speaker === "student",
+        ).length;
+        setLatestDebrief(closed.debrief, {
+          sp: current.activeSp,
+          runtimeMode: current.runtimeMode,
+          llmModelLabel: current.llmModelLabel,
+          turnCount: studentCount,
+        });
+      }
+    }
+
+    setIsClosingSession(false);
     finishVoiceSessionWithClosingBeat();
   };
+
+  const statusBadge = (() => {
+    if (isConnectingSim) {
+      return {
+        label: "Menghubungkan Student v2...",
+        className: "border-[#CBD9E2] bg-white text-[#415A6B]",
+        dotClass: "bg-[#F59E0B]",
+      };
+    }
+    if (voiceSession.runtimeMode === "live_llm") {
+      const suffix =
+        voiceSession.lastTurnMode === "rules_guardrail"
+          ? " · Guardrail"
+          : voiceSession.lastTurnLatencyS != null
+            ? ` · ${voiceSession.lastTurnLatencyS.toFixed(1)}s`
+            : "";
+      return {
+        label: `Live Student v2${suffix}`,
+        className: "border-[#0D7377]/35 bg-[#E6F4F4] text-[#0A5B5E]",
+        dotClass: "bg-[#16A34A]",
+      };
+    }
+    if (voiceSession.runtimeMode === "rules_guardrail") {
+      return {
+        label: "Guardrail Klinis (Rules)",
+        className: "border-[#1E6F9F]/35 bg-[#E8F4FA] text-[#155275]",
+        dotClass: "bg-[#1E6F9F]",
+      };
+    }
+    return {
+      label: "Pratinjau Offline",
+      className: "border-[#F59E0B]/40 bg-[#FEF3C7] text-[#92400E]",
+      dotClass: "bg-[#B45309]",
+    };
+  })();
 
   return (
     <div
@@ -319,10 +556,10 @@ export function VoiceSessionOverlay() {
             {ribbonOnLeft
               ? phase === "student_recording"
                 ? "Sedang Merekam Suara"
-                : "Giliran Mahasiswa"
+                : `Giliran Mahasiswa · ${voiceSession.activeSp}`
               : phase === "patient_thinking"
                 ? "Menyimak..."
-                : "Pasien Simulasi"}
+                : `Pasien Simulasi · ${activeSpMeta.title}`}
           </span>
         </div>
 
@@ -336,15 +573,59 @@ export function VoiceSessionOverlay() {
           } px-4 sm:px-[216px] md:px-[270px] lg:px-[326px]`}
         >
           <div className="mx-auto max-w-3xl space-y-2.5">
-            {/* Baris Metadata Sesi & Kontrol Cepat */}
+            {/* Baris Metadata Sesi, SP1–SP4 Switcher & Kontrol Suara ElevenLabs */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="rounded bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#92400E]">
                   {voiceSession.locationLabel}
                 </span>
-                <span className="hidden rounded border border-[#CBD9E2] bg-white px-2 py-0.5 text-[11px] font-medium text-[#415A6B] md:inline">
-                  {previewArdiAdapter.modeLabel}
+
+                <span
+                  title={
+                    voiceSession.llmModelLabel
+                      ? `Model aktif: ${voiceSession.llmModelLabel}`
+                      : undefined
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-semibold ${statusBadge.className}`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${statusBadge.dotClass}`}
+                  />
+                  <span>{statusBadge.label}</span>
                 </span>
+
+                <div
+                  role="group"
+                  aria-label="Pilih stasiun SP1 sampai SP4"
+                  className="inline-flex min-h-8 overflow-hidden rounded-md border border-[#CBD9E2] bg-white"
+                >
+                  {SP_OPTIONS.map((opt, idx) => {
+                    const active = voiceSession.activeSp === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        title={`${opt.shortLabel}: ${opt.title}`}
+                        disabled={
+                          phase === "patient_thinking" ||
+                          isSwitchingSp ||
+                          isClosed
+                        }
+                        onClick={() => void handleSwitchSp(opt.id)}
+                        aria-pressed={active}
+                        className={`px-2 py-1 text-[11px] font-semibold transition-colors disabled:opacity-50 ${
+                          idx > 0 ? "border-l border-[#CBD9E2]" : ""
+                        } ${
+                          active
+                            ? "bg-[#0D7377] text-white"
+                            : "bg-white text-[#415A6B] hover:bg-[#F4F8FA] hover:text-[#0F2430]"
+                        }`}
+                      >
+                        {opt.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
@@ -415,10 +696,11 @@ export function VoiceSessionOverlay() {
 
                 <button
                   type="button"
-                  onClick={handleCloseSession}
-                  className="inline-flex min-h-9 items-center rounded-md border border-[#7A94A6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F2430] transition-colors hover:bg-[#FEE2E2] hover:border-[#991B1B] hover:text-[#991B1B]"
+                  disabled={isClosingSession}
+                  onClick={() => void handleCloseSession()}
+                  className="inline-flex min-h-9 items-center rounded-md border border-[#7A94A6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F2430] transition-colors hover:border-[#991B1B] hover:bg-[#FEE2E2] hover:text-[#991B1B] disabled:opacity-50"
                 >
-                  Tutup Sesi
+                  {isClosingSession ? "Menyusun Debrief..." : "Tutup Sesi"}
                 </button>
               </div>
             </div>
@@ -466,13 +748,57 @@ export function VoiceSessionOverlay() {
               )}
             </div>
 
+            {/* Banner Guardrail Klinis / Lifecycle Sesi */}
+            {voiceSession.clinicalNotice && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-[#F59E0B]/50 bg-[#FEF3C7] px-3 py-2 text-xs text-[#92400E]"
+              >
+                <AlertNoticeIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>
+                  <span className="font-bold">Guardrail Klinis: </span>
+                  <span>{voiceSession.clinicalNotice}</span>
+                </div>
+              </div>
+            )}
+
+            {voiceSession.patientLifecycle === "closing" && (
+              <div
+                role="status"
+                className="rounded-lg border border-[#1E6F9F]/30 bg-[#E8F4FA] px-3 py-1.5 text-xs font-medium text-[#155275]"
+              >
+                Ardi meminta pertemuan dicukupkan. Ucapkan salam penutup atau klik{" "}
+                <strong>Tutup Sesi</strong> untuk melihat debrief terverifikasi.
+              </div>
+            )}
+
+            {isClosed && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#0D7377]/35 bg-[#E6F4F4] px-3 py-2 text-xs text-[#0A5B5E]"
+              >
+                <span className="font-semibold">
+                  Sesi {voiceSession.activeSp} selesai dan debrief terverifikasi
+                  siap dilihat di Post-Conference.
+                </span>
+                <button
+                  type="button"
+                  disabled={isClosingSession}
+                  onClick={() => void handleCloseSession()}
+                  className="min-h-8 rounded-md bg-[#0D7377] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#0A5B5E]"
+                >
+                  Lanjut ke Penutup &amp; Debrief
+                </button>
+              </div>
+            )}
+
             {/* Composer Giliran Mahasiswa: Voice-First + Periksa Transkrip + Fallback Ketik */}
             <form onSubmit={handleSendTurn} className="space-y-1.5">
               <div className="flex flex-wrap items-stretch gap-2 sm:flex-nowrap">
                 <button
                   type="button"
                   onClick={handleToggleRecord}
-                  disabled={!sttSupported || phase === "patient_thinking"}
+                  disabled={!sttSupported || phase === "patient_thinking" || isClosed}
                   className={`flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${
                     phase === "student_recording"
                       ? "border-[#991B1B] bg-[#991B1B] text-white hover:bg-[#7F1D1D]"
@@ -501,19 +827,21 @@ export function VoiceSessionOverlay() {
                     setDraft(e.target.value);
                     if (!e.target.value) setDraftFromVoice(false);
                   }}
-                  disabled={phase === "patient_thinking"}
+                  disabled={phase === "patient_thinking" || isClosed}
                   aria-label="Ucapan mahasiswa untuk pasien (periksa transkrip sebelum dikirim)"
                   placeholder={
-                    phase === "student_recording"
-                      ? "Mendengarkan suara Anda (id-ID)..."
-                      : "Rekam suara atau ketik ucapan Anda ke Ardi..."
+                    isClosed
+                      ? "Sesi telah berakhir — klik Tutup Sesi untuk melihat debrief"
+                      : phase === "student_recording"
+                        ? "Mendengarkan suara Anda (id-ID)..."
+                        : `Rekam suara atau ketik ucapan Anda untuk ${voiceSession.activeSp} (${activeSpMeta.title})...`
                   }
                   className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#7A94A6] bg-white px-3.5 py-2 text-sm text-[#0F2430] placeholder:text-[#415A6B] disabled:bg-[#F4F8FA]"
                 />
 
                 <button
                   type="submit"
-                  disabled={!draft.trim() || phase === "patient_thinking"}
+                  disabled={!draft.trim() || phase === "patient_thinking" || isClosed}
                   className="flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1E6F9F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#155275] disabled:opacity-45 sm:text-sm"
                 >
                   <span>Kirim</span>
@@ -542,8 +870,9 @@ export function VoiceSessionOverlay() {
                 </p>
               ) : (
                 <p className="text-[11px] text-[#415A6B]">
-                  Klik Rekam untuk berbicara (id-ID), periksa transkrip di kotak
-                  teks, lalu klik Kirim.
+                  Fokus aktif: <strong>{activeSpMeta.shortLabel}</strong> (
+                  {activeSpMeta.title}) · Klik Rekam (id-ID) atau ketik lalu
+                  Kirim.
                 </p>
               )}
             </form>

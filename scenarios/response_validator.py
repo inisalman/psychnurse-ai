@@ -33,6 +33,11 @@ ROLE_DRIFT_PATTERNS = {
 EXTRA_CLAIM_PATTERNS = (
     r"kebingungan|\bbingung\s+berbicara\b",
     r"bunyian|seperti berbicara",
+    r"\bsaya\s+siapa\b",
+    r"\bsaya\s+kurang\s+mengganggu\b",
+    r"\bkegagalan\b",
+    r"\bsaya\s+(?:cukup\s+)?terbuka\b",
+    r"\bsaya\s+belum\s+dilakukan\b",
 )
 
 IDENTITY_CLAIMS = ("ayah", "ibu", "tetangga", "teman", "nenek")
@@ -174,7 +179,16 @@ def _plan_issues(normalized, plan):
         if not any(token in normalized for token in ("sederhana", "kurang paham", "belum menangkap")):
             issues.append("missing_fact")
     if routing == "guarded" or "belum nyaman" in facts_norm:
-        if not any(token in normalized for token in ("nyaman", "ragu", "pelan", "tidak dipercaya")):
+        if "tidak dihargai" in facts_norm or "tidak dipercaya" in facts_norm:
+            if not any(
+                token in normalized
+                for token in ("tidak dihargai", "tidak dipercaya", "tidak nyaman", "belum nyaman", "belum mau cerita")
+            ):
+                issues.append("missing_fact")
+        elif not any(token in normalized for token in ("nyaman", "ragu", "pelan", "tidak dipercaya", "tidak dihargai")):
+            issues.append("missing_fact")
+    if routing == "supportive":
+        if not any(token in normalized for token in ("terima kasih", "makasih", "mendengarkan", "pelan", "cerita", "tenang", "lega")):
             issues.append("missing_fact")
 
     sp = (plan.get("sp") or "").upper()
@@ -244,8 +258,13 @@ def _plan_issues(normalized, plan):
             for tok in ("belum minum", "belum diminum", "baru bahas", "baru membahas", "belum tentu", "tidak langsung hilang", "bertahap")
         ):
             issues.append("missing_fact")
+    elif routing in {"sp2_willing", "sp3_willing"}:
+        if not any(tok in normalized for tok in ("mau", "bersedia", "baik", "siap", "coba", "sepakat", "setuju")):
+            issues.append("missing_fact")
+        if "begitu ya" in normalized:
+            issues.append("missing_fact")
     elif routing == "sp3_attempt_correct":
-        if not any(tok in normalized for tok in ("ngobrol", "mengobrol", "bercakap", "bicara")):
+        if not any(tok in normalized for tok in ("ngobrol", "mengobrol", "bercakap", "bicara")) or "begitu ya" in normalized:
             issues.append("missing_fact")
     elif routing in {"sp4_plan", "sp4_boundary_correction"}:
         if not any(tok in normalized for tok in ("rencana", "rencanakan", "belum")):

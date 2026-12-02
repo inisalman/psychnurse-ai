@@ -33,6 +33,8 @@ ASR_TOKEN_MAP = {
     "kedengeran": "kedengaran",
     "dengerin": "mendengarkan",
     "dengarin": "mendengarkan",
+    "kuping": "telinga",
+    "kupingnya": "telinga",
     "suwara": "suara",
     "suaranya": "suara",
     "bisikkan": "bisikan",
@@ -44,6 +46,18 @@ ASR_TOKEN_MAP = {
     "ngomongin": "ngomong",
     "ceritain": "ceritakan",
     "rasain": "rasakan",
+    "ngajarin": "ajarkan",
+    "ajarin": "ajarkan",
+    "ajari": "ajarkan",
+    "mengajarkan": "ajarkan",
+    "mencobanya": "mencoba",
+    "dicoba": "coba",
+    "bercerita": "cerita",
+    "kalo": "kalau",
+    "tau": "tahu",
+    "ganggu": "mengganggu",
+    "ngeganggu": "mengganggu",
+    "pinter": "pintar",
     # Colloquial pronouns / particles / spelling typos
     "bpk": "bapak",
     "bp": "bapak",
@@ -74,6 +88,9 @@ ASR_TOKEN_MAP = {
     "ngantuk": "mengantuk",
     "berenti": "berhenti",
     "brenti": "berhenti",
+    "warnanya": "warna",
+    "abis": "habis",
+    "trus": "terus",
     "obatnya": "obat",
     "minumnya": "minum",
     "jadwalnya": "jadwal",
@@ -102,10 +119,16 @@ DISMISSIVE_PHRASES = (
     "hanya halusinasi",
     "halu doang",
     "halu saja",
+    "kamu halu",
+    "bapak halu",
     "cuma perasaan bapak",
     "hanya perasaan bapak",
+    "cuma perasaan kamu",
+    "hanya perasaan kamu",
     "cuma pikiran bapak",
     "hanya pikiran bapak",
+    "cuma pikiran kamu",
+    "hanya pikiran kamu",
     "cuma di kepala",
     "hanya di kepala",
     "tidak masuk akal",
@@ -113,15 +136,49 @@ DISMISSIVE_PHRASES = (
     "tidak nyata",
     "jangan bodoh",
     "bapak mengarang",
+    "kamu mengarang",
     "mengarang saja",
     "bikin bikin saja",
     "bapak bohong",
+    "kamu bohong",
     "bohong saja",
     "imajinasi bapak",
+    "imajinasi kamu",
+    "tidak pintar",
+    "kurang pintar",
+    "tidak cerdas",
+    "tidak berguna",
+    "kurang berguna",
+    "tidak ada gunanya",
+    "jadi beban",
+    "menyusahkan",
+    "orang gila",
+    "dasar gila",
+    "kamu gila",
+    "bapak gila",
+    "kurang ajar",
+    "otak kosong",
+    "percuma ngobrol",
+    "percuma bicara",
+    "memalukan",
+)
+
+DISMISSIVE_INSULT_RE = re.compile(
+    r"\b(?:bego|bodoh|tolol|goblok|dungu|oon|bloon|sinting|edan|lemot|cengeng|brengsek|bangsat|bajingan|kampret)\b"
+)
+
+SP1_TEACHING_CONTEXT_PHRASES = (
+    "menghardik",
+    "tidak mau dengar",
+    "pergi saya tidak mau",
+    "bilang pergi",
+    "katakan dengan tegas",
+    "katakan pergi",
+    "ucapkan pergi",
 )
 
 DISMISSIVE_EXACT_RE = re.compile(
-    r"(?:mungkin )?bapak (?:itu )?(?:terlalu merasakannya|(?:cuma|hanya) capek)(?: saja| ya)?"
+    r"(?:mungkin )?(?:bapak|kamu) (?:itu )?(?:terlalu merasakannya|(?:cuma|hanya) capek)(?: saja| ya)?"
 )
 
 SUPPORTIVE_PHRASES = (
@@ -131,16 +188,30 @@ SUPPORTIVE_PHRASES = (
     "saya mengerti itu",
     "pasti berat",
     "pasti tidak nyaman",
+    "pasti sangat tidak nyaman",
+    "pasti mengganggu",
+    "pasti bikin tidak nyaman",
     "pasti bikin takut",
+    "pasti lelah",
+    "pasti capek",
     "wajar kalau takut",
+    "wajar kalau merasa",
     "boleh pelan pelan",
     "pelan pelan saja",
     "tidak apa apa pelan pelan",
     "tidak usah buru buru",
     "tidak buru buru",
     "terima kasih sudah cerita",
+    "terima kasih sudah bercerita",
+    "terima kasih karena sudah cerita",
+    "terima kasih karena sudah bercerita",
     "terima kasih sudah mau cerita",
+    "terima kasih sudah mau bercerita",
     "terima kasih sudah berbagi",
+    "terima kasih kalau",
+    "merasa nyaman",
+    "nyaman cerita",
+    "nyaman bercerita",
     "saya hormati",
     "saya menghargai",
     "saya tidak memaksa",
@@ -274,11 +345,21 @@ def normalize_asr_text(text: str) -> str:
 
 
 def classify_communication(text: str) -> str:
-    """Classify student communication tone with ASR-resilient apology handling."""
+    """Classify student communication tone with ASR-resilient apology & verbal-insult handling."""
     norm = normalize_text(text).strip()
     canon = normalize_asr_text(text)
+    teaching_sp1 = any(p in norm or p in canon for p in SP1_TEACHING_CONTEXT_PHRASES)
+    phrase_hit = False
+    for p in DISMISSIVE_PHRASES:
+        if p in {"tidak nyata", "itu tidak nyata"} and teaching_sp1:
+            continue
+        if p in norm or p in canon:
+            phrase_hit = True
+            break
     negative = (
-        any(p in norm or p in canon for p in DISMISSIVE_PHRASES)
+        phrase_hit
+        or bool(DISMISSIVE_INSULT_RE.search(norm))
+        or bool(DISMISSIVE_INSULT_RE.search(canon))
         or bool(DISMISSIVE_EXACT_RE.fullmatch(norm))
         or bool(DISMISSIVE_EXACT_RE.fullmatch(canon))
     )

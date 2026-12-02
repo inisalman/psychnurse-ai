@@ -9,7 +9,12 @@ import {
   type PrivacyLevel,
   type ShiftStoryStep,
 } from "@playground/shared";
-import type { SessionTranscriptTurn } from "../services/sessionAdapter";
+import type {
+  SessionTranscriptTurn,
+  SimDebrief,
+  SimRuntimeMode,
+  SpId,
+} from "../services/sessionAdapter";
 import { stopSpeaking, type TtsProvider } from "../services/voiceService";
 
 export interface StudentProfile {
@@ -63,7 +68,24 @@ export interface ActiveVoiceSession {
   caseId: string;
   patientName: string;
   locationLabel: string;
+  activeSp: SpId;
+  backendSessionId: string | null;
+  backendRevision: number;
+  backendLearner: string;
+  runtimeMode: SimRuntimeMode;
+  llmModelLabel: string | null;
+  lastTurnMode: SimRuntimeMode | null;
+  lastTurnLatencyS: number | null;
+  clinicalNotice: string | null;
+  patientLifecycle: "active" | "closing" | "closed";
   turns: SessionTranscriptTurn[];
+}
+
+export interface LatestSessionSummaryMeta {
+  sp: SpId;
+  runtimeMode: SimRuntimeMode;
+  llmModelLabel: string | null;
+  turnCount: number;
 }
 
 const defaultSpawn = WARD_MAP.spawns[0];
@@ -100,6 +122,8 @@ interface GameStoreState {
   ttsNotice: string | null;
   voiceSession: ActiveVoiceSession | null;
   transcriptDrawerOpen: boolean;
+  latestDebrief: SimDebrief | null;
+  latestSessionMeta: LatestSessionSummaryMeta | null;
 
   // Spatial State
   playerPos: { x: number; y: number };
@@ -143,8 +167,14 @@ interface GameStoreState {
     patientName: string;
     locationLabel: string;
     openingPatientLine: string;
+    initialSp?: SpId;
   }) => void;
+  patchVoiceSession: (patch: Partial<ActiveVoiceSession>) => void;
   appendVoiceTurn: (turn: SessionTranscriptTurn) => void;
+  setLatestDebrief: (
+    debrief: SimDebrief | null,
+    meta?: LatestSessionSummaryMeta | null,
+  ) => void;
   closeVoiceSession: () => void;
   setTranscriptDrawerOpen: (open: boolean) => void;
   toggleTranscriptDrawer: () => void;
@@ -191,11 +221,13 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   replayNonce: 0,
 
   audioEnabled: true,
-  ttsProvider: "browser",
+  ttsProvider: "elevenlabs",
   elevenLabsConfigured: null,
   ttsNotice: null,
   voiceSession: null,
   transcriptDrawerOpen: false,
+  latestDebrief: null,
+  latestSessionMeta: null,
 
   playerPos: { x: initialPlayerX, y: initialPlayerY },
   patientPos: null,
@@ -302,8 +334,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set((s) => ({
       elevenLabsConfigured: configured,
       ttsProvider:
-        s.elevenLabsConfigured === null && configured
-          ? "elevenlabs"
+        s.elevenLabsConfigured === null
+          ? configured
+            ? "elevenlabs"
+            : "browser"
           : s.ttsProvider,
       ttsNotice: warning ?? s.ttsNotice,
     })),
@@ -315,18 +349,37 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     patientName,
     locationLabel,
     openingPatientLine,
+    initialSp = "SP1",
   }) => {
     stopSpeaking();
+    const profile = get().profile;
+    const learner =
+      `${profile?.name || "Mahasiswa"}${profile?.studentId ? `-${profile.studentId}` : ""}`.slice(
+        0,
+        60,
+      );
     set({
       activeDialogue: null,
       nurseModalOpen: false,
       shiftSummaryOpen: false,
       showChapterBanner: false,
       transcriptDrawerOpen: false,
+      latestDebrief: null,
+      latestSessionMeta: null,
       voiceSession: {
         caseId,
         patientName,
         locationLabel,
+        activeSp: initialSp,
+        backendSessionId: null,
+        backendRevision: 0,
+        backendLearner: learner,
+        runtimeMode: "live_llm",
+        llmModelLabel: null,
+        lastTurnMode: null,
+        lastTurnLatencyS: null,
+        clinicalNotice: null,
+        patientLifecycle: "active",
         turns: [
           {
             id: `turn-open-${Date.now()}`,
@@ -339,6 +392,24 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       },
     });
   },
+
+  patchVoiceSession: (patch) =>
+    set((state) => {
+      if (!state.voiceSession) return state;
+      return {
+        voiceSession: {
+          ...state.voiceSession,
+          ...patch,
+        },
+      };
+    }),
+
+  setLatestDebrief: (latestDebrief, meta) =>
+    set((state) => ({
+      latestDebrief,
+      latestSessionMeta:
+        meta !== undefined ? meta : state.latestSessionMeta,
+    })),
 
   appendVoiceTurn: (turn) =>
     set((state) => {
@@ -474,6 +545,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       activeDialogue: null,
       voiceSession: null,
       transcriptDrawerOpen: false,
+      latestDebrief: null,
+      latestSessionMeta: null,
       nurseModalOpen: false,
       shiftSummaryOpen: false,
       hudPanelOpen: getDefaultHudPanelOpen(),

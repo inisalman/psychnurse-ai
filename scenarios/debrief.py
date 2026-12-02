@@ -39,7 +39,17 @@ def _first_turn(history, *, routing=None, event=None, user_has=None, patient_has
 def _explained(history):
     turn = _first_turn(history, routing="sp1_teachback") or _first_turn(
         history,
-        user_has=("menghardik", "katakan dengan tegas", "pergi saya tidak mau dengar", "tidak mau dengar"),
+        user_has=(
+            "katakan dengan tegas",
+            "pergi saya tidak mau dengar",
+            "tidak mau dengar",
+            "bilang pergi",
+            "katakan pergi",
+            "ucapkan pergi",
+            "menghardik adalah",
+            "cara menghardik",
+            "menghardiknya",
+        ),
     )
     return turn
 

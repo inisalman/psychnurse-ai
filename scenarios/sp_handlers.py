@@ -198,8 +198,11 @@ SP2_COMMITMENT_OFFER_PHRASES = (
     "mau bapak mencoba mengikuti",
     "mau bapak mengikuti",
     "mau ibu mengikuti",
+    "mau kamu mengikuti",
     "mau bapak berkomitmen",
     "mau ibu berkomitmen",
+    "mau kamu berkomitmen",
+    "mau mencoba mengikuti",
     "berkomitmen mengikuti",
     "bersedia berkomitmen",
     "mau mengikuti jadwal",
@@ -229,17 +232,24 @@ SP2_EVALUATION_PHRASES = (
     "bagaimana rasanya setelah",
     "gimana rasanya sekarang",
     "apa yang bapak pahami",
+    "apa yang kamu pahami",
     "apa yang sudah bapak pahami",
+    "apa yang sudah kamu pahami",
     "apa yang bapak tangkap",
+    "apa yang kamu tangkap",
     "apa yang bapak ingat",
+    "apa yang kamu ingat",
     "sudah paham",
     "sudah jelas",
     "coba ulangi pemahaman",
     "coba bapak ulangi",
+    "coba kamu ulangi",
     "coba jelaskan kembali",
     "bisa ulangi lagi",
     "bagaimana menurut bapak setelah",
     "gimana menurut bapak",
+    "bagaimana menurut kamu",
+    "gimana menurut kamu",
 )
 
 SP2_PRESSURE_PHRASES = (
@@ -321,7 +331,17 @@ def handle_sp2(session: dict, text: str, candidate: dict, case: dict | None = No
         )
     )
     explained = _has_any(t, SP2_EXPLANATION_PHRASES) or color_edu_mentioned
-    offered = _has_any(t, SP2_COMMITMENT_OFFER_PHRASES)
+    is_sp2_assess_q = _has_any(
+        t,
+        ("selama ini", "selama di sini", "ada kendala", "ada hambatan", "apakah kamu rutin", "apakah bapak rutin"),
+    )
+    offered = (not is_sp2_assess_q) and (
+        _has_any(t, SP2_COMMITMENT_OFFER_PHRASES)
+        or (
+            _has_any(t, ("mau", "bersedia", "sepakat", "siap", "komitmen"))
+            and _has_any(t, ("ikut jadwal", "mengikuti jadwal", "jadwal obat", "jadwal minum", "minum obat rutin", "minum obat teratur"))
+        )
+    )
 
     # 5. Explanation + teach-back (without simultaneous commitment offer)
     if explained and not offered:
@@ -407,13 +427,18 @@ SP3_EVALUATION_PHRASES = (
     "gimana perasaannya",
     "bagaimana perasaan bapak",
     "gimana perasaan bapak",
+    "bagaimana perasaan kamu",
+    "gimana perasaan kamu",
     "apa yang bapak rasakan setelah",
+    "apa yang kamu rasakan setelah",
     "apa yang dirasakan setelah",
     "setelah bapak mencoba",
+    "setelah kamu mencoba",
     "setelah mencoba",
     "setelah coba",
     "habis mencoba",
     "apa yang bapak pahami",
+    "apa yang kamu pahami",
 )
 
 SP3_PROMPTING_PHRASES = (
@@ -432,11 +457,20 @@ SP3_PROMPTING_PHRASES = (
     "coba bapak katakan",
     "coba bapak ucapkan",
     "coba bapak bilang",
+    "coba kamu katakan",
+    "coba kamu ucapkan",
+    "coba kamu bilang",
+    "yuk coba",
+    "ayo coba",
+    "coba gimana",
+    "pertama apa",
 )
 
 SP3_OFFER_PHRASES = (
     "mau kita coba",
     "mau coba sekarang",
+    "mau coba",
+    "mau mencoba",
     "mau kita latihan",
     "mau latihan sekarang",
     "kita coba latihan",
@@ -505,7 +539,10 @@ def handle_sp3(session: dict, text: str, candidate: dict, case: dict | None = No
 
     # 2. Prompting verbal demonstration (distinct from initial offer)
     prompting = _has_any(t, SP3_PROMPTING_PHRASES)
-    offering_now = _has_any(t, ("mau kita coba", "mau coba sekarang", "mau kita latihan"))
+    offering_now = _has_any(
+        t,
+        ("mau kita coba", "mau coba", "mau mencoba", "mau kita latihan", "ayo coba latihan", "ayo kita latihan"),
+    )
     if prompting and not offering_now:
         if progress.get("willingness") == "declined":
             return "Saya sudah bilang belum siap. Saya tidak mau mencoba sekarang.", "sp3_declined", None
@@ -587,6 +624,7 @@ def handle_sp3(session: dict, text: str, candidate: dict, case: dict | None = No
 
 SP4_OVERCLAIM_PHRASES = (
     "sudah bapak lakukan",
+    "sudah kamu lakukan",
     "sudah dilakukan sekarang",
     "sudah dikerjakan sekarang",
     "sudah selesai sekarang",
@@ -596,7 +634,15 @@ SP4_OVERCLAIM_PHRASES = (
     "kegiatan sudah selesai dilakukan",
     "kegiatan sudah dilakukan",
     "sudah bapak kerjakan",
+    "sudah kamu kerjakan",
     "sudah selesai dikerjakan",
+    "sudah selesai merapikan",
+    "sudah selesai menyapu",
+    "sudah selesai jalan",
+    "sudah selesai menggambar",
+    "sudah merapikan",
+    "sudah menyapu",
+    "sudah jalan santai",
 )
 
 SP4_EVALUATION_PHRASES = (
@@ -605,10 +651,15 @@ SP4_EVALUATION_PHRASES = (
     "gimana rasanya soal rencana",
     "bagaimana menurut bapak tentang rencana",
     "gimana menurut bapak tentang rencana",
+    "bagaimana menurut kamu tentang rencana",
+    "gimana menurut kamu tentang rencana",
     "bagaimana menurut bapak",
     "gimana menurut bapak",
+    "bagaimana menurut kamu",
+    "gimana menurut kamu",
     "bagaimana rencana jadwal",
     "apa yang bapak pahami dari jadwal",
+    "apa yang kamu pahami dari jadwal",
     "apa saja rencananya",
     "coba ulangi rencana",
     "bisa ulangi rencananya",
@@ -744,7 +795,11 @@ def handle_sp4(session: dict, text: str, candidate: dict, case: dict | None = No
         return "Saya sudah bilang belum siap menyusun jadwal sekarang, Ners.", "sp4_declined", None
 
     explained = _has_any(t, SP4_EXPLANATION_PHRASES)
-    offered = _has_any(t, SP4_PLAN_OFFER_PHRASES)
+    has_explicit_plan_verb = _has_any(
+        t,
+        ("susun", "menyusun", "buat", "bikin", "membuat", "atur", "mengatur", "jadwalkan", "pilih", "memilih", "rencanakan", "bagaimana kalau", "gimana kalau"),
+    )
+    offered = _has_any(t, SP4_PLAN_OFFER_PHRASES) and (not explained or has_explicit_plan_verb)
     mentioned_activities = _extract_activities(t)
 
     # 4. Schedule offer or concrete activity proposal (do not hijack pure assessment questions)
@@ -800,15 +855,22 @@ def handle_sp4(session: dict, text: str, candidate: dict, case: dict | None = No
         return None
 
     # 7. SP4 assessment dimensions
-    if _has_any(t, ("waktu luang", "waktu kosong", "jam kosong", "kapan waktu kosong", "kapan biasanya sepi", "jam berapa sepi", "kapan sepi", "kapan suara sering")):
+    asks_when_vulnerable = _has_any(
+        t,
+        ("kapan waktu kosong", "kapan waktu luang", "kapan biasanya sepi", "jam berapa sepi", "jam kosong", "kapan sepi", "kapan suara sering", "rawan suara", "paling rawan"),
+    )
+    if asks_when_vulnerable:
         progress["assessed"] = sorted(set(progress["assessed"]) | {"waktu_luang"})
         return "Biasanya sore menjelang malam saat suasana sepi dan belum ada kegiatan.", "sp4_assessment", None
-    if mentioned_activities or _has_any(t, ("kegiatan apa", "aktivitas apa", "kegiatan ringan", "aktivitas ringan", "suka kegiatan apa", "bisa melakukan apa", "bisa kerjakan apa", "hobi", "suka lakukan", "mampu lakukan", "biasa dilakukan", "aktivitas yang disukai", "keseharian bapak")):
+    if mentioned_activities or _has_any(t, ("kegiatan apa", "aktivitas apa", "kegiatan ringan", "aktivitas ringan", "suka kegiatan apa", "bisa melakukan apa", "bisa kerjakan apa", "bisa lakukan", "bisa dilakukan", "hobi", "suka lakukan", "mampu lakukan", "biasa dilakukan", "aktivitas yang disukai", "keseharian bapak")):
         progress["assessed"] = sorted(set(progress["assessed"]) | {"minat_aktivitas"})
         return (
             "Saya bisa merapikan tempat tidur, menyapu ringan, jalan santai sebentar, atau menggambar catatan ringan, Ners.",
             "sp4_assessment",
             None,
         )
+    if _has_any(t, ("waktu luang", "waktu kosong")):
+        progress["assessed"] = sorted(set(progress["assessed"]) | {"waktu_luang"})
+        return "Biasanya sore menjelang malam saat suasana sepi dan belum ada kegiatan.", "sp4_assessment", None
 
     return None

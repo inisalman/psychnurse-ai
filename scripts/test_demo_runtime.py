@@ -264,6 +264,151 @@ class DemoTests(unittest.TestCase):
         t9 = self.act(message="apakah itu suara halusinasi?")
         self.assertIn("istilah halusinasi", t9["response"].lower())
 
+    def test_live_playground_natural_sp1_flow_and_insult_guardrail(self):
+        # 1. Greeting + complaint combo answers both sleep/fatigue and voice
+        t1 = self.act(message="gimana kabarmu ardi hari ini? apakah ada keluhan?")
+        self.assertIn("capek", t1["response"].lower())
+        self.assertIn("memanggil nama", t1["response"].lower())
+
+        # 2. Asking whether voice bothers Ardi answers distress/emotion, not verbatim voice repeat
+        t2 = self.act(message="apakah suara itu mengganggu kamu ardi?")
+        self.assertIn("mengganggu", t2["response"].lower())
+        self.assertIn("takut", t2["response"].lower())
+
+        # 3. Empathy mentioning 'suara' responds supportively instead of repeating voice content
+        t3 = self.act(message="oke baik ardi, pasti tidak nyaman ya suaranya terus terusan datang")
+        self.assertEqual(t3["routing"], "supportive")
+
+        # 4. Colloquial pronoun 'kamu' registers coping assessment (respons + upaya_menghadapi)
+        t4 = self.act(message="biasanya kalau suaranya mengganggu kamu, apa yang kamu lakukan?")
+        self.assertIn("tutup telinga", t4["response"].lower())
+        self.assertIn("respons", self.s["sp1_progress"]["assessed"])
+
+        t5 = self.act(message="apa yang kamu lakukan agar suara itu hilang")
+        self.assertIn("belum ada cara", t5["response"].lower())
+        self.assertIn("upaya_menghadapi", self.s["sp1_progress"]["assessed"])
+
+        # 5. Offering to teach coping & conceptual menghardik cues guide to verbal script
+        t6 = self.act(message="baik, kamu mau saya ajarkan tidak agar suara suara yang mengganggu kamu hilang")
+        self.assertEqual(t6["routing"], "sp1_draft")
+        self.assertTrue(self.s["sp1_progress"]["practice_offered"])
+
+        t7 = self.act(message="apakah kamu tahu teknik menghardik?")
+        self.assertEqual(t7["routing"], "sp1_draft")
+        self.assertIn("belum tahu", t7["response"].lower())
+
+        t8 = self.act(message="jadi teknik menghardik adalah teknik distraksi agar suara suara yang tidak benar benar ada itu bisa hilang")
+        self.assertEqual(t8["routing"], "sp1_draft")
+        self.assertIn("kalimat apa", t8["response"].lower())
+
+        t9 = self.act(message="tutup kuping")
+        self.assertEqual(t9["routing"], "sp1_draft")
+        self.assertIn("tutup telinga", t9["response"].lower())
+
+        # 6. Direct verbal insults trigger dismissive -> guarded -> session closure (never clarification!)
+        r1 = self.act(message="bukan bego")
+        self.assertEqual(r1["routing"], "guarded")
+        self.assertIn("tidak dihargai", r1["response"].lower())
+        self.assertEqual(self.s["state"]["dismissals"], 1)
+
+        r2 = self.act(message="apakah kamu tidak pintar?")
+        self.assertEqual(r2["routing"], "guarded")
+        self.assertEqual(self.s["state"]["dismissals"], 2)
+
+        r3 = self.act(message="kamu benar benar tidak berguna")
+        self.assertEqual(r3["routing"], "closure")
+        self.assertEqual(self.s["state"]["lifecycle"], "closing")
+        self.assertEqual(self.s["state"]["dismissals"], 3)
+
+    def test_sp1_full_colloquial_coaching_no_amnesia_and_practice_trigger(self):
+        # Warm rapport opening
+        t1 = self.act(message="Terimakasih kalo kamu merasa nyaman bercerita dengan ku")
+        self.assertEqual(t1["routing"], "supportive")
+
+        # Teach SP1 menghardik with colloquial phrasing
+        t2 = self.act(message='jadi ketika suaranya muncul, kamu tutup kuping mu, dan bilang "pergi pergi, kamu suara palsu"')
+        self.assertEqual(t2["routing"], "sp1_teachback")
+        self.assertTrue(self.s["sp1_progress"]["explanation_offered"])
+
+        # Follow-up physical confirmations must NOT forget what Ardi already learned
+        t3 = self.act(message="betul, dan kamu arahkan tanganmu ke kuping")
+        self.assertEqual(t3["routing"], "sp1_teachback")
+
+        t4 = self.act(message="setelah itu tutup telinga ya")
+        self.assertEqual(t4["routing"], "sp1_teachback")
+        self.assertNotIn("kalimat apa", t4["response"].lower())
+
+        t5 = self.act(message="tadi, pergi pergi")
+        self.assertEqual(t5["routing"], "sp1_teachback")
+
+        # Colloquial offer "mau mencobanya?" triggers sp1_willing (not "belum tahu menghardik")
+        t6 = self.act(message="kamu kan sudah tahu caranya menghardik, mau mencobanya?")
+        self.assertEqual(t6["routing"], "sp1_willing")
+        self.assertIn("mau coba", t6["response"].lower())
+
+        # Colloquial coaching prompts trigger actual verbal practice attempt!
+        t7 = self.act(message="yuk coba jelaskan ke saya bagaimana caranya")
+        self.assertEqual(t7["routing"], "sp1_attempt_correct")
+        self.assertIn("pergi. saya tidak mau dengar", t7["response"].lower())
+
+        t8 = self.act(message="yuk coba gimana, pertama apa")
+        self.assertEqual(t8["routing"], "sp1_attempt_correct")
+
+        # Evaluation & close debrief must credit all 5 SP1 steps
+        t9 = self.act(message="gimana perasaan kamu setelah mencobanya?")
+        self.assertEqual(t9["routing"], "sp1_student_evaluation")
+        closed = self.act(kind="close")
+        deb = closed["debrief"]
+        self.assertTrue(deb["verification"]["verified"])
+        self.assertEqual(deb["sp_execution"]["explanation"]["status"], "met")
+        self.assertEqual(deb["sp_execution"]["offer"]["status"], "met")
+        self.assertEqual(deb["sp_execution"]["willingness"]["status"], "willing")
+        self.assertEqual(deb["sp_execution"]["practice"]["status"], "met")
+        self.assertEqual(deb["sp_execution"]["evaluation"]["status"], "met")
+
+    def test_sp1_sp4_casual_stress_regressions(self):
+        # SP1: 'keluhan apa yang kamu rasain' -> voice first; 'rasanya gimana pas suara datang' -> emotion
+        t1 = self.act(message="keluhan apa nih yang lagi kamu rasain?")
+        self.assertIn("memanggil nama", t1["response"].lower())
+        t2 = self.act(message="rasanya gimana pas suara itu datang?")
+        self.assertIn("takut", t2["response"].lower())
+        t3 = self.act(message="biasanya kamu ngapain kalau suara itu muncul?")
+        self.assertIn("tutup telinga", t3["response"].lower())
+        self.act(message="nah kalau suaranya muncul, kamu tutup kuping terus bilang pergi kamu suara palsu saya gak mau denger")
+        self.act(message="yuk kita latihan mau ga?")
+        t6 = self.act(message="nah coba sekarang kamu praktekin")
+        self.assertEqual(t6["routing"], "sp1_attempt_correct")
+
+        # SP2: 'warnanya apa aja' + casual commitment offer 'mau kan ikut jadwal minum obat rutin'
+        s2 = self.store.create("stress-sp2", sp="SP2")
+        r_col = self.store.action(s2["id"], "stress-sp2", 0, "c1", "message", "obat yang dibagikan perawat warnanya apa aja?")
+        self.assertEqual(r_col["routing"], "sp2_assessment")
+        self.assertIn("merah", r_col["response"].lower())
+        r_edu = self.store.action(s2["id"], "stress-sp2", r_col["session"]["revision"], "c2", "message", "ingat prinsip 6 benar minum obat teratur jangan berhenti sendiri")
+        self.assertEqual(r_edu["routing"], "sp2_teachback")
+        r_will = self.store.action(s2["id"], "stress-sp2", r_edu["session"]["revision"], "c3", "message", "kamu mau kan ikut jadwal minum obat rutin dari perawat?")
+        self.assertEqual(r_will["routing"], "sp2_willing")
+
+        # SP4: 'kegiatan ringan' -> minat_aktivitas; explanation -> sp4_explanation_ack; 'sudah selesai merapikan' -> sp4_boundary_correction
+        s4 = self.store.create("stress-sp4", sp="SP4")
+        r_act = self.store.action(s4["id"], "stress-sp4", 0, "e1", "message", "ardi kalau lagi waktu luang kegiatan ringan apa yang biasa kamu bisa lakukan?")
+        self.assertEqual(r_act["routing"], "sp4_assessment")
+        self.assertIn("tempat tidur", r_act["response"].lower())
+        r_exp = self.store.action(s4["id"], "stress-sp4", r_act["session"]["revision"], "e2", "message", "kalau kita isi waktu luang pakai jadwal kegiatan biar ga melamun, bisa bantu mengalihkan perhatian")
+        self.assertEqual(r_exp["routing"], "sp4_explanation_ack")
+        r_plan = self.store.action(s4["id"], "stress-sp4", r_exp["session"]["revision"], "e3", "message", "gimana kalau kita buat jadwal pagi merapikan tempat tidur sama sore jalan santai?")
+        self.assertEqual(r_plan["routing"], "sp4_plan")
+        r_bnd = self.store.action(s4["id"], "stress-sp4", r_plan["session"]["revision"], "e4", "message", "berarti sekarang kamu udah selesai merapikan tempat tidur ya?")
+        self.assertEqual(r_bnd["routing"], "sp4_boundary_correction")
+
+        # Bare 'coba latihan menghardik' without explaining steps must NOT credit SP1 explanation
+        s_ref = self.store.create("stress-ref", sp="SP1")
+        r1 = self.store.action(s_ref["id"], "stress-ref", 0, "b1", "message", "halah kamu cuma halu doang, jangan lebay deh")
+        r2 = self.store.action(s_ref["id"], "stress-ref", r1["session"]["revision"], "b2", "message", "coba latihan menghardik sekarang")
+        self.assertEqual(r2["routing"], "sp1_declined")
+        r3 = self.store.action(s_ref["id"], "stress-ref", r2["session"]["revision"], "b3", "close")
+        self.assertEqual(r3["debrief"]["sp_execution"]["explanation"]["status"], "not_offered")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

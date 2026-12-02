@@ -19,6 +19,9 @@ const { WebSocketTransport } = wsTransportPkg;
 
 const PORT = Number(process.env.PORT || 2567);
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "*";
+const PSYCHNURSE_SIM_URL = (
+  process.env.PSYCHNURSE_SIM_URL || "http://127.0.0.1:8765"
+).replace(/\/+$/, "");
 
 const app = express();
 const allowedOrigins =
@@ -49,6 +52,98 @@ app.get("/health", (_req, res) => {
 
 app.get("/api/tts/status", (_req, res) => {
   res.json(getElevenLabsStatus());
+});
+
+async function proxySimRequest(
+  path: string,
+  method: "GET" | "POST",
+  body?: unknown,
+  timeoutMs = 35_000,
+): Promise<{ status: number; data: Record<string, unknown> }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(`${PSYCHNURSE_SIM_URL}${path}`, {
+      method,
+      headers: method === "POST" ? { "Content-Type": "application/json" } : undefined,
+      body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
+      signal: controller.signal,
+    });
+    const text = await response.text();
+    let parsed: Record<string, unknown> = {};
+    try {
+      parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+    } catch {
+      parsed = { error: text || "Respons simulator tidak valid." };
+    }
+    return { status: response.status, data: parsed };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+app.get("/api/sim/status", async (_req, res) => {
+  try {
+    const result = await proxySimRequest("/api/status", "GET", undefined, 3_000);
+    if (result.status >= 200 && result.status < 300) {
+      res.json({
+        connected: true,
+        simUrl: PSYCHNURSE_SIM_URL,
+        ...result.data,
+      });
+      return;
+    }
+    res.json({
+      connected: false,
+      simUrl: PSYCHNURSE_SIM_URL,
+      error: `Status HTTP ${result.status}`,
+    });
+  } catch {
+    res.json({
+      connected: false,
+      simUrl: PSYCHNURSE_SIM_URL,
+      error: "Backend PsychNurse AI belum aktif.",
+    });
+  }
+});
+
+app.post("/api/sim/create", async (req, res) => {
+  try {
+    const result = await proxySimRequest("/api/create", "POST", req.body);
+    res.status(result.status).json(result.data);
+  } catch (error) {
+    console.error("[SimProxy] /api/sim/create error:", error);
+    res.status(503).json({
+      error: "Simulator PsychNurse AI tidak terjangkau.",
+      code: "sim_unreachable",
+    });
+  }
+});
+
+app.post("/api/sim/load", async (req, res) => {
+  try {
+    const result = await proxySimRequest("/api/load", "POST", req.body);
+    res.status(result.status).json(result.data);
+  } catch (error) {
+    console.error("[SimProxy] /api/sim/load error:", error);
+    res.status(503).json({
+      error: "Simulator PsychNurse AI tidak terjangkau.",
+      code: "sim_unreachable",
+    });
+  }
+});
+
+app.post("/api/sim/action", async (req, res) => {
+  try {
+    const result = await proxySimRequest("/api/action", "POST", req.body);
+    res.status(result.status).json(result.data);
+  } catch (error) {
+    console.error("[SimProxy] /api/sim/action error:", error);
+    res.status(503).json({
+      error: "Simulator PsychNurse AI tidak terjangkau.",
+      code: "sim_unreachable",
+    });
+  }
 });
 
 app.post("/api/tts", async (req, res) => {
