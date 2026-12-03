@@ -3,11 +3,14 @@
 
 export type VoiceCharacter = "preceptor" | "patient";
 export type TtsProvider = "elevenlabs" | "browser";
+export type SttProvider = "elevenlabs" | "browser";
 
 export interface TtsStatusResponse {
   configured: boolean;
+  sttConfigured: boolean;
   keyFormatWarning?: string | null;
   modelId?: string;
+  sttModelId?: string;
 }
 
 export interface SpeakOptions {
@@ -115,8 +118,28 @@ function getRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 }
 
+export function isSecureMicContext(): boolean {
+  if (typeof window === "undefined") return false;
+  if (window.isSecureContext) return true;
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+}
+
+export function isMediaRecorderSupported(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    Boolean(navigator.mediaDevices?.getUserMedia) &&
+    typeof MediaRecorder !== "undefined"
+  );
+}
+
 export function isSpeechRecognitionSupported(): boolean {
   return getRecognitionCtor() !== null;
+}
+
+export function isAnySttSupported(): boolean {
+  return isMediaRecorderSupported() || isSpeechRecognitionSupported();
 }
 
 export function isSpeechSynthesisSupported(): boolean {
@@ -127,16 +150,19 @@ export async function fetchTtsStatus(): Promise<TtsStatusResponse> {
   try {
     const res = await fetchTtsApi("/api/tts/status");
     if (!res.ok) {
-      return { configured: false };
+      return { configured: false, sttConfigured: false };
     }
     const data = (await res.json()) as Partial<TtsStatusResponse>;
+    const configured = Boolean(data.configured);
     return {
-      configured: Boolean(data.configured),
+      configured,
+      sttConfigured: Boolean(data.sttConfigured ?? configured),
       keyFormatWarning: data.keyFormatWarning ?? null,
       modelId: data.modelId,
+      sttModelId: data.sttModelId,
     };
   } catch {
-    return { configured: false };
+    return { configured: false, sttConfigured: false };
   }
 }
 
@@ -379,73 +405,680 @@ export function speakIndonesian(
   return speakWithBrowser(cleaned, character, requestSeq, options);
 }
 
+export interface SttErrorInfo {
+  message: string;
+  code: string;
+  provider: SttProvider;
+  fallbackRecommended: boolean;
+}
+
+export interface SttHandlers {
+  onStarting?: () => void;
+  onStart: () => void;
+  onTranscribing?: () => void;
+  onTranscript: (text: string, isFinal: boolean) => void;
+  onError: (info: SttErrorInfo) => void;
+  onEnd: () => void;
+}
+
 export interface SttController {
+  readonly provider: SttProvider;
   start: () => void;
   stop: () => void;
   abort: () => void;
 }
 
-export function createIndonesianRecognizer(handlers: {
-  onStart: () => void;
-  onTranscript: (text: string, isFinal: boolean) => void;
-  onError: (friendlyMessage: string) => void;
-  onEnd: () => void;
-}): SttController | null {
-  const Ctor = getRecognitionCtor();
-  if (!Ctor) return null;
+const MIN_RECORDING_MS = 350;
+const MIN_RECORDING_BYTES = 400;
+const MAX_RECORDING_MS = 90_000;
 
-  const rec = new Ctor();
-  rec.lang = "id-ID";
-  rec.continuous = false;
-  rec.interimResults = true;
+function pickRecorderMimeType(): string {
+  if (
+    typeof MediaRecorder === "undefined" ||
+    typeof MediaRecorder.isTypeSupported !== "function"
+  ) {
+    return "";
+  }
+  const candidates = [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/mp4;codecs=mp4a.40.2",
+    "audio/mp4",
+    "audio/ogg;codecs=opus",
+    "audio/ogg",
+  ];
+  return candidates.find((mime) => MediaRecorder.isTypeSupported(mime)) || "";
+}
 
-  rec.onstart = () => handlers.onStart();
-  rec.onresult = (event) => {
-    let combined = "";
-    let allFinal = true;
-    for (let i = 0; i < event.results.length; i++) {
-      const res = event.results[i];
-      combined += res[0]?.transcript || "";
-      if (!res.isFinal) allFinal = false;
+function isSafariBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /safari/i.test(ua) && !/chrome|chromium|crios|edg|opr|brave/i.test(ua);
+}
+
+function mapMediaPermissionError(err: unknown): {
+  code: string;
+  message: string;
+} {
+  const name =
+    err instanceof DOMException || err instanceof Error ? err.name : "";
+  if (
+    name === "NotAllowedError" ||
+    name === "PermissionDeniedError" ||
+    name === "SecurityError"
+  ) {
+    return {
+      code: "not_allowed",
+      message:
+        "Izin mikrofon ditolak browser. Aktifkan izin mikrofon di bilah alamat browser (dan di Pengaturan macOS: Privasi & Keamanan -> Mikrofon), lalu klik Rekam lagi.",
+    };
+  }
+  if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+    return {
+      code: "no_microphone",
+      message:
+        "Perangkat mikrofon tidak terdeteksi. Pastikan mikrofon terpasang atau aktif di pengaturan perangkat.",
+    };
+  }
+  if (name === "NotReadableError" || name === "TrackStartError") {
+    return {
+      code: "mic_busy",
+      message:
+        "Mikrofon sedang digunakan aplikasi lain atau terkunci perangkat. Tutup aplikasi lain yang memakai mikrofon lalu coba lagi.",
+    };
+  }
+  return {
+    code: name || "mic_error",
+    message:
+      "Gagal membuka mikrofon perangkat. Anda tetap dapat mengetik ucapan secara langsung.",
+  };
+}
+
+function createServerSttController(handlers: SttHandlers): SttController {
+  let state: "idle" | "starting" | "recording" | "transcribing" = "idle";
+  let sessionSeq = 0;
+  let activeStream: MediaStream | null = null;
+  let activeRecorder: MediaRecorder | null = null;
+  let activeUploadAbort: AbortController | null = null;
+  let maxDurationTimer: number | null = null;
+  let chunks: BlobPart[] = [];
+  let startedAt = 0;
+  let chosenMime = "";
+  let stopRequestedWhileStarting = false;
+
+  const releaseMicResources = () => {
+    if (maxDurationTimer !== null) {
+      window.clearTimeout(maxDurationTimer);
+      maxDurationTimer = null;
     }
-    handlers.onTranscript(combined.trim(), allFinal);
+    if (activeStream) {
+      for (const track of activeStream.getTracks()) {
+        try {
+          track.stop();
+        } catch {
+          // Abaikan jika track sudah berhenti
+        }
+      }
+      activeStream = null;
+    }
+    activeRecorder = null;
   };
-  rec.onerror = (event) => {
-    const code = event.error || "unknown";
-    const msg =
-      code === "not-allowed" || code === "service-not-allowed"
-        ? "Izin mikrofon ditolak browser. Anda tetap dapat mengetik ucapan secara langsung."
-        : code === "no-speech"
-          ? "Suara tidak terdeteksi. Coba rekam ulang atau ketik ucapan Anda."
-          : `Rekaman terhenti (${code}). Anda tetap dapat mengetik ucapan secara langsung.`;
-    handlers.onError(msg);
+
+  const stop = () => {
+    if (state === "starting") {
+      stopRequestedWhileStarting = true;
+      return;
+    }
+    if (
+      state === "recording" &&
+      activeRecorder &&
+      activeRecorder.state !== "inactive"
+    ) {
+      try {
+        activeRecorder.stop();
+      } catch {
+        releaseMicResources();
+        state = "idle";
+        handlers.onEnd();
+      }
+    }
   };
-  rec.onend = () => handlers.onEnd();
+
+  const abort = () => {
+    sessionSeq += 1;
+    stopRequestedWhileStarting = false;
+    if (activeUploadAbort) {
+      activeUploadAbort.abort();
+      activeUploadAbort = null;
+    }
+    if (activeRecorder) {
+      activeRecorder.ondataavailable = null;
+      activeRecorder.onstop = null;
+      activeRecorder.onerror = null;
+      if (activeRecorder.state !== "inactive") {
+        try {
+          activeRecorder.stop();
+        } catch {
+          // Abaikan jika recorder sudah berhenti
+        }
+      }
+    }
+    releaseMicResources();
+    chunks = [];
+    const wasBusy = state !== "idle";
+    state = "idle";
+    if (wasBusy) {
+      handlers.onEnd();
+    }
+  };
+
+  const start = () => {
+    if (state !== "idle") return;
+    stopSpeaking();
+
+    if (!isSecureMicContext()) {
+      handlers.onError({
+        code: "insecure_context",
+        provider: "elevenlabs",
+        fallbackRecommended: false,
+        message:
+          "Akses mikrofon membutuhkan HTTPS atau buka melalui http://localhost:5173 (bukan alamat IP HTTP).",
+      });
+      handlers.onEnd();
+      return;
+    }
+
+    if (!isMediaRecorderSupported()) {
+      handlers.onError({
+        code: "unsupported",
+        provider: "elevenlabs",
+        fallbackRecommended: true,
+        message: "Browser ini tidak mendukung perekaman audio MediaRecorder.",
+      });
+      handlers.onEnd();
+      return;
+    }
+
+    sessionSeq += 1;
+    const mySeq = sessionSeq;
+    state = "starting";
+    stopRequestedWhileStarting = false;
+    chunks = [];
+    handlers.onStarting?.();
+
+    void (async () => {
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
+      } catch (firstErr) {
+        const firstName =
+          firstErr instanceof DOMException || firstErr instanceof Error
+            ? firstErr.name
+            : "";
+        if (
+          firstName === "OverconstrainedError" ||
+          firstName === "NotReadableError"
+        ) {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          } catch (retryErr) {
+            if (mySeq !== sessionSeq) return;
+            state = "idle";
+            const mapped = mapMediaPermissionError(retryErr);
+            handlers.onError({
+              ...mapped,
+              provider: "elevenlabs",
+              fallbackRecommended: false,
+            });
+            handlers.onEnd();
+            return;
+          }
+        } else {
+          if (mySeq !== sessionSeq) return;
+          state = "idle";
+          const mapped = mapMediaPermissionError(firstErr);
+          handlers.onError({
+            ...mapped,
+            provider: "elevenlabs",
+            fallbackRecommended: false,
+          });
+          handlers.onEnd();
+          return;
+        }
+      }
+
+      if (mySeq !== sessionSeq || stopRequestedWhileStarting) {
+        for (const track of stream.getTracks()) {
+          track.stop();
+        }
+        if (mySeq === sessionSeq) {
+          state = "idle";
+          handlers.onEnd();
+        }
+        return;
+      }
+
+      chosenMime = pickRecorderMimeType();
+      let recorder: MediaRecorder;
+      try {
+        recorder = chosenMime
+          ? new MediaRecorder(stream, { mimeType: chosenMime })
+          : new MediaRecorder(stream);
+      } catch {
+        try {
+          recorder = new MediaRecorder(stream);
+          chosenMime = recorder.mimeType || "";
+        } catch {
+          for (const track of stream.getTracks()) {
+            track.stop();
+          }
+          if (mySeq !== sessionSeq) return;
+          state = "idle";
+          handlers.onError({
+            code: "recorder_init_failed",
+            provider: "elevenlabs",
+            fallbackRecommended: true,
+            message:
+              "Perekam audio browser gagal diinisialisasi. Coba gunakan STT Browser atau ketik ucapan.",
+          });
+          handlers.onEnd();
+          return;
+        }
+      }
+
+      activeStream = stream;
+      activeRecorder = recorder;
+
+      recorder.ondataavailable = (event: BlobEvent) => {
+        if (mySeq !== sessionSeq) return;
+        if (event.data && event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      };
+
+      recorder.onerror = () => {
+        if (mySeq !== sessionSeq) return;
+        releaseMicResources();
+        chunks = [];
+        state = "idle";
+        handlers.onError({
+          code: "recorder_error",
+          provider: "elevenlabs",
+          fallbackRecommended: true,
+          message:
+            "Perekaman mikrofon terhenti di browser. Coba klik Rekam lagi atau ketik ucapan.",
+        });
+        handlers.onEnd();
+      };
+
+      recorder.onstop = () => {
+        const recordedMime = (
+          recorder.mimeType ||
+          chosenMime ||
+          "audio/webm"
+        )
+          .split(";")[0]
+          .trim() || "audio/webm";
+        const elapsedMs = Date.now() - startedAt;
+        const recordedChunks = chunks;
+        chunks = [];
+        releaseMicResources();
+
+        if (mySeq !== sessionSeq) return;
+
+        const blob = new Blob(recordedChunks, { type: recordedMime });
+        if (elapsedMs < MIN_RECORDING_MS || blob.size < MIN_RECORDING_BYTES) {
+          state = "idle";
+          handlers.onError({
+            code: "audio_too_short",
+            provider: "elevenlabs",
+            fallbackRecommended: false,
+            message:
+              "Rekaman terlalu singkat atau suara belum masuk. Klik Rekam, ucapkan kalimat Anda, lalu klik Selesai Rekam.",
+          });
+          handlers.onEnd();
+          return;
+        }
+
+        state = "transcribing";
+        handlers.onTranscribing?.();
+
+        const uploadAbort = new AbortController();
+        activeUploadAbort = uploadAbort;
+
+        void (async () => {
+          try {
+            const res = await fetchTtsApi("/api/stt?lang=ind", {
+              method: "POST",
+              headers: {
+                "Content-Type": recordedMime,
+              },
+              body: blob,
+              signal: uploadAbort.signal,
+            });
+
+            if (mySeq !== sessionSeq) return;
+
+            if (!res.ok) {
+              let errCode = `http_${res.status}`;
+              let errMsg =
+                res.status === 404
+                  ? "Endpoint /api/stt belum aktif di server playground. Restart server (pnpm dev) atau gunakan Browser STT."
+                  : `Transkripsi ElevenLabs gagal (HTTP ${res.status}).`;
+              try {
+                const errData = (await res.json()) as {
+                  error?: string;
+                  code?: string;
+                };
+                if (errData.error) errMsg = errData.error;
+                if (errData.code) errCode = errData.code;
+              } catch {
+                // Gunakan pesan default jika body bukan JSON
+              }
+
+              const fallbackRecommended =
+                [
+                  "not_configured",
+                  "missing_permissions",
+                  "unauthorized",
+                  "invalid_api_key",
+                  "api_key_id_used_as_api_key",
+                  "quota_exceeded",
+                  "network_error",
+                  "timeout",
+                ].includes(errCode) ||
+                res.status === 401 ||
+                res.status === 403 ||
+                res.status === 404 ||
+                res.status === 429 ||
+                res.status >= 500;
+
+              handlers.onError({
+                code: errCode,
+                provider: "elevenlabs",
+                fallbackRecommended,
+                message: errMsg,
+              });
+              return;
+            }
+
+            const data = (await res.json()) as { text?: string };
+            if (mySeq !== sessionSeq) return;
+
+            const transcript = (data.text || "").trim();
+            if (!transcript) {
+              handlers.onError({
+                code: "no_speech",
+                provider: "elevenlabs",
+                fallbackRecommended: false,
+                message:
+                  "Suara tidak terdeteksi di rekaman. Pastikan mikrofon tidak mute lalu coba rekam ulang.",
+              });
+              return;
+            }
+
+            handlers.onTranscript(transcript, true);
+          } catch (err) {
+            if (err instanceof DOMException && err.name === "AbortError") {
+              return;
+            }
+            if (mySeq !== sessionSeq) return;
+            handlers.onError({
+              code: "server_unreachable",
+              provider: "elevenlabs",
+              fallbackRecommended: true,
+              message:
+                "Server transkripsi lokal (port 2567) belum aktif atau tidak terjangkau.",
+            });
+          } finally {
+            if (activeUploadAbort === uploadAbort) {
+              activeUploadAbort = null;
+            }
+            if (mySeq === sessionSeq) {
+              state = "idle";
+              handlers.onEnd();
+            }
+          }
+        })();
+      };
+
+      startedAt = Date.now();
+      state = "recording";
+      try {
+        recorder.start(250);
+      } catch {
+        recorder.start();
+      }
+
+      maxDurationTimer = window.setTimeout(() => {
+        if (mySeq === sessionSeq && state === "recording") {
+          stop();
+        }
+      }, MAX_RECORDING_MS);
+
+      handlers.onStart();
+    })();
+  };
 
   return {
-    start: () => {
-      stopSpeaking();
-      try {
-        rec.start();
-      } catch {
-        handlers.onError(
-          "Mikrofon belum siap dimulai ulang. Coba klik Rekam sekali lagi atau ketik teks.",
-        );
-      }
-    },
-    stop: () => {
-      try {
-        rec.stop();
-      } catch {
-        handlers.onEnd();
-      }
-    },
-    abort: () => {
-      try {
-        rec.abort();
-      } catch {
-        handlers.onEnd();
-      }
-    },
+    provider: "elevenlabs",
+    start,
+    stop,
+    abort,
   };
+}
+
+function createBrowserSttController(handlers: SttHandlers): SttController {
+  let state: "idle" | "starting" | "recording" | "stopping" = "idle";
+  let sessionSeq = 0;
+  let activeRec: SpeechRecognitionLike | null = null;
+  let stopRequestedByUser = false;
+
+  const detachAndAbortCurrent = () => {
+    const rec = activeRec;
+    activeRec = null;
+    if (!rec) return;
+    rec.onstart = null;
+    rec.onresult = null;
+    rec.onerror = null;
+    rec.onend = null;
+    try {
+      rec.abort();
+    } catch {
+      // Abaikan jika instance sudah berhenti
+    }
+  };
+
+  const stop = () => {
+    if (!activeRec || state === "idle") return;
+    stopRequestedByUser = true;
+    state = "stopping";
+    try {
+      activeRec.stop();
+    } catch {
+      detachAndAbortCurrent();
+      state = "idle";
+      handlers.onEnd();
+    }
+  };
+
+  const abort = () => {
+    sessionSeq += 1;
+    stopRequestedByUser = true;
+    detachAndAbortCurrent();
+    const wasBusy = state !== "idle";
+    state = "idle";
+    if (wasBusy) {
+      handlers.onEnd();
+    }
+  };
+
+  const start = () => {
+    if (state === "starting" || state === "recording") return;
+    if (state === "stopping") {
+      sessionSeq += 1;
+      detachAndAbortCurrent();
+      state = "idle";
+    }
+
+    stopSpeaking();
+
+    if (!isSecureMicContext()) {
+      handlers.onError({
+        code: "insecure_context",
+        provider: "browser",
+        fallbackRecommended: false,
+        message:
+          "Akses mikrofon membutuhkan HTTPS atau buka melalui http://localhost:5173 (bukan alamat IP HTTP).",
+      });
+      handlers.onEnd();
+      return;
+    }
+
+    const Ctor = getRecognitionCtor();
+    if (!Ctor) {
+      handlers.onError({
+        code: "unsupported",
+        provider: "browser",
+        fallbackRecommended: true,
+        message: "Browser ini belum mendukung Web Speech API.",
+      });
+      handlers.onEnd();
+      return;
+    }
+
+    sessionSeq += 1;
+    const mySeq = sessionSeq;
+    state = "starting";
+    stopRequestedByUser = false;
+    handlers.onStarting?.();
+
+    const rec = new Ctor();
+    rec.lang = "id-ID";
+    rec.continuous = true;
+    rec.interimResults = true;
+    activeRec = rec;
+
+    rec.onstart = () => {
+      if (mySeq !== sessionSeq) return;
+      state = "recording";
+      handlers.onStart();
+    };
+
+    rec.onresult = (event) => {
+      if (mySeq !== sessionSeq) return;
+      const parts: string[] = [];
+      let allFinal = true;
+      for (let i = 0; i < event.results.length; i++) {
+        const res = event.results[i];
+        const seg = (res[0]?.transcript || "").trim();
+        if (seg) parts.push(seg);
+        if (!res.isFinal) allFinal = false;
+      }
+      const combined = parts.join(" ").replace(/\s+/g, " ").trim();
+      if (combined) {
+        handlers.onTranscript(combined, allFinal);
+      }
+    };
+
+    rec.onerror = (event) => {
+      if (mySeq !== sessionSeq) return;
+      const code = event.error || "unknown";
+      if (code === "aborted" && stopRequestedByUser) {
+        return;
+      }
+
+      let message: string;
+      let fallbackRecommended = false;
+
+      if (code === "network") {
+        fallbackRecommended = true;
+        message =
+          "Pengenalan suara browser gagal terhubung (error: network). Browser seperti Brave, Arc, atau Chromium sering memblokir layanan suara bawaan.";
+      } else if (code === "service-not-allowed") {
+        fallbackRecommended = true;
+        message = isSafariBrowser()
+          ? "Layanan dikte Safari belum aktif atau ditolak. Aktifkan izin mikrofon dan Dikte di Pengaturan macOS."
+          : "Layanan pengenalan suara browser tidak diizinkan (service-not-allowed).";
+      } else if (code === "not-allowed") {
+        message =
+          "Izin mikrofon ditolak browser. Aktifkan izin mikrofon di bilah alamat browser (dan di Pengaturan macOS: Privasi & Keamanan -> Mikrofon), lalu klik Rekam lagi.";
+      } else if (code === "audio-capture") {
+        message =
+          "Mikrofon tidak terdeteksi atau sedang dipakai aplikasi lain. Periksa input audio perangkat Anda.";
+      } else if (code === "no-speech") {
+        message =
+          "Suara tidak terdeteksi. Pastikan mikrofon tidak mute lalu coba rekam ulang.";
+      } else if (code === "language-not-supported") {
+        fallbackRecommended = true;
+        message =
+          "Browser ini tidak mendukung pengenalan suara Bahasa Indonesia (id-ID).";
+      } else if (code === "aborted") {
+        message =
+          "Rekaman terhenti sebelum selesai. Coba klik Rekam sekali lagi.";
+      } else {
+        fallbackRecommended = true;
+        message = `Rekaman browser terhenti (${code}). Anda tetap dapat mengetik ucapan secara langsung.`;
+      }
+
+      handlers.onError({
+        code,
+        provider: "browser",
+        fallbackRecommended,
+        message,
+      });
+    };
+
+    rec.onend = () => {
+      if (mySeq !== sessionSeq) return;
+      activeRec = null;
+      state = "idle";
+      stopRequestedByUser = false;
+      handlers.onEnd();
+    };
+
+    try {
+      rec.start();
+    } catch (err) {
+      if (mySeq !== sessionSeq) return;
+      detachAndAbortCurrent();
+      state = "idle";
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : "";
+      handlers.onError({
+        code: "start_failed",
+        provider: "browser",
+        fallbackRecommended: true,
+        message: `Mikrofon browser gagal dimulai${detail}. Coba klik Rekam sekali lagi atau ketik teks.`,
+      });
+      handlers.onEnd();
+    }
+  };
+
+  return {
+    provider: "browser",
+    start,
+    stop,
+    abort,
+  };
+}
+
+export function createIndonesianRecognizer(
+  handlers: SttHandlers,
+  options?: { provider?: SttProvider },
+): SttController | null {
+  const provider: SttProvider = options?.provider ?? "browser";
+  if (provider === "elevenlabs") {
+    return isMediaRecorderSupported()
+      ? createServerSttController(handlers)
+      : null;
+  }
+  return isSpeechRecognitionSupported()
+    ? createBrowserSttController(handlers)
+    : null;
 }

@@ -8,10 +8,12 @@ import {
 } from "../services/sessionAdapter";
 import {
   createIndonesianRecognizer,
+  isMediaRecorderSupported,
   isSpeechRecognitionSupported,
   speakIndonesian,
   stopSpeaking,
   type SttController,
+  type SttProvider,
   type TtsProvider,
 } from "../services/voiceService";
 import { finishVoiceSessionWithClosingBeat } from "../story/shiftDialogues";
@@ -29,18 +31,31 @@ import {
 type VoiceTurnPhase =
   | "patient_speaking"
   | "student_turn"
+  | "student_starting_mic"
   | "student_recording"
+  | "student_transcribing"
   | "patient_thinking";
+
+function formatRecordingDuration(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
 
 export function VoiceSessionOverlay() {
   const voiceSession = useGameStore((s) => s.voiceSession);
   const profile = useGameStore((s) => s.profile);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const ttsProvider = useGameStore((s) => s.ttsProvider);
+  const sttProvider = useGameStore((s) => s.sttProvider);
+  const elevenLabsSttConfigured = useGameStore(
+    (s) => s.elevenLabsSttConfigured,
+  );
   const ttsNotice = useGameStore((s) => s.ttsNotice);
   const transcriptDrawerOpen = useGameStore((s) => s.transcriptDrawerOpen);
   const toggleAudioEnabled = useGameStore((s) => s.toggleAudioEnabled);
   const selectTtsProvider = useGameStore((s) => s.selectTtsProvider);
+  const selectSttProvider = useGameStore((s) => s.selectSttProvider);
   const setTtsNotice = useGameStore((s) => s.setTtsNotice);
   const toggleTranscriptDrawer = useGameStore((s) => s.toggleTranscriptDrawer);
   const appendVoiceTurn = useGameStore((s) => s.appendVoiceTurn);
@@ -50,6 +65,7 @@ export function VoiceSessionOverlay() {
   const [draft, setDraft] = useState("");
   const [draftFromVoice, setDraftFromVoice] = useState(false);
   const [phase, setPhase] = useState<VoiceTurnPhase>("patient_speaking");
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [isSpeakingAudio, setIsSpeakingAudio] = useState(false);
@@ -59,11 +75,28 @@ export function VoiceSessionOverlay() {
   const [isClosingSession, setIsClosingSession] = useState(false);
 
   const recognizerRef = useRef<SttController | null>(null);
+  const failedSttProvidersRef = useRef<Set<SttProvider>>(new Set());
   const lastSpokenTurnIdRef = useRef<string | null>(null);
   const initializedKeyRef = useRef<string | null>(null);
   const initPromiseRef = useRef<Promise<void> | null>(null);
 
-  const sttSupported = isSpeechRecognitionSupported();
+  const mediaRecorderSupported = isMediaRecorderSupported();
+  const browserSttSupported = isSpeechRecognitionSupported();
+  const canUseServerStt =
+    elevenLabsSttConfigured !== false && mediaRecorderSupported;
+  const effectiveSttProvider: SttProvider =
+    sttProvider === "elevenlabs" && canUseServerStt
+      ? "elevenlabs"
+      : browserSttSupported
+        ? "browser"
+        : canUseServerStt
+          ? "elevenlabs"
+          : "browser";
+  const sttSupported =
+    effectiveSttProvider === "elevenlabs"
+      ? canUseServerStt
+      : browserSttSupported;
+  const canSwitchStt = canUseServerStt && browserSttSupported;
   const studentPreset =
     AVATAR_PRESETS.find((p) => p.id === profile?.avatarId) ?? AVATAR_PRESETS[0];
 
@@ -161,6 +194,28 @@ export function VoiceSessionOverlay() {
   }, [voiceSession, latestPatientTurn, audioEnabled, ttsProvider, setTtsNotice]);
 
   useEffect(() => {
+    if (!openingTurnId) {
+      recognizerRef.current?.abort();
+      setVoiceNotice(null);
+      setDraft("");
+      setDraftFromVoice(false);
+    }
+  }, [openingTurnId]);
+
+  useEffect(() => {
+    if (phase !== "student_recording") {
+      setRecordingSeconds(0);
+      return;
+    }
+    setRecordingSeconds(0);
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      setRecordingSeconds(Math.floor((Date.now() - started) / 1000));
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [phase]);
+
+  useEffect(() => {
     return () => {
       recognizerRef.current?.abort();
       stopSpeaking();
@@ -173,8 +228,13 @@ export function VoiceSessionOverlay() {
   const activeSpMeta =
     SP_OPTIONS.find((item) => item.id === voiceSession.activeSp) ?? SP_OPTIONS[0];
 
-  const studentActive =
+  const isMicBusy =
+    phase === "student_starting_mic" ||
     phase === "student_recording" ||
+    phase === "student_transcribing";
+
+  const studentActive =
+    isMicBusy ||
     inputFocused ||
     draft.trim().length > 0 ||
     phase === "student_turn";
@@ -185,42 +245,108 @@ export function VoiceSessionOverlay() {
 
   const ribbonOnLeft = studentActive && !patientActive;
 
+  const handleSwitchSttProvider = (nextProvider: SttProvider) => {
+    if (isMicBusy) {
+      recognizerRef.current?.abort();
+      setPhase("student_turn");
+    }
+    recognizerRef.current = null;
+    failedSttProvidersRef.current.delete(nextProvider);
+    setVoiceNotice(null);
+    selectSttProvider(nextProvider);
+  };
+
   const handleToggleRecord = () => {
-    if (!sttSupported || isClosed) return;
+    if (
+      !sttSupported ||
+      isClosed ||
+      phase === "patient_thinking" ||
+      phase === "student_starting_mic" ||
+      phase === "student_transcribing"
+    ) {
+      return;
+    }
     setVoiceNotice(null);
 
     if (phase === "student_recording") {
-      recognizerRef.current?.stop();
-      setPhase("student_turn");
+      if (recognizerRef.current) {
+        recognizerRef.current.stop();
+      } else {
+        setPhase("student_turn");
+      }
       return;
     }
 
     stopSpeaking();
+    setIsLoadingAudio(false);
     setIsSpeakingAudio(false);
 
-    if (!recognizerRef.current) {
-      recognizerRef.current = createIndonesianRecognizer({
-        onStart: () => {
-          setPhase("student_recording");
-          setVoiceNotice(null);
-        },
-        onTranscript: (text, isFinal) => {
-          setDraft(text);
-          setDraftFromVoice(true);
-          if (isFinal) {
+    if (
+      !recognizerRef.current ||
+      recognizerRef.current.provider !== effectiveSttProvider
+    ) {
+      recognizerRef.current?.abort();
+      recognizerRef.current = createIndonesianRecognizer(
+        {
+          onStarting: () => {
+            setPhase("student_starting_mic");
+            setVoiceNotice(null);
+          },
+          onStart: () => {
+            setPhase("student_recording");
+            setVoiceNotice(null);
+          },
+          onTranscribing: () => {
+            setPhase("student_transcribing");
+            setVoiceNotice(null);
+          },
+          onTranscript: (text) => {
+            setDraft(text);
+            setDraftFromVoice(true);
+          },
+          onError: (info) => {
+            if (info.fallbackRecommended) {
+              failedSttProvidersRef.current.add(info.provider);
+              const altProvider: SttProvider =
+                info.provider === "elevenlabs" ? "browser" : "elevenlabs";
+              const altAvailable =
+                altProvider === "elevenlabs"
+                  ? canUseServerStt
+                  : browserSttSupported;
+
+              if (
+                altAvailable &&
+                !failedSttProvidersRef.current.has(altProvider)
+              ) {
+                recognizerRef.current = null;
+                selectSttProvider(altProvider);
+                const altLabel =
+                  altProvider === "elevenlabs"
+                    ? "ElevenLabs Scribe"
+                    : "Browser STT";
+                setVoiceNotice(
+                  `${info.message} Mode rekam dialihkan otomatis ke ${altLabel}. Klik Rekam lagi untuk mencoba.`,
+                );
+                setPhase("student_turn");
+                return;
+              }
+            }
+
+            setVoiceNotice(info.message);
             setPhase("student_turn");
-          }
+          },
+          onEnd: () => {
+            setPhase((prev) =>
+              prev === "student_starting_mic" ||
+              prev === "student_recording" ||
+              prev === "student_transcribing"
+                ? "student_turn"
+                : prev,
+            );
+          },
         },
-        onError: (friendly) => {
-          setVoiceNotice(friendly);
-          setPhase("student_turn");
-        },
-        onEnd: () => {
-          setPhase((prev) =>
-            prev === "student_recording" ? "student_turn" : prev,
-          );
-        },
-      });
+        { provider: effectiveSttProvider },
+      );
     }
 
     recognizerRef.current?.start();
@@ -230,6 +356,7 @@ export function VoiceSessionOverlay() {
     if (
       nextSp === voiceSession.activeSp ||
       phase === "patient_thinking" ||
+      isMicBusy ||
       isSwitchingSp ||
       isClosed
     ) {
@@ -280,10 +407,18 @@ export function VoiceSessionOverlay() {
   const handleSendTurn = async (e?: FormEvent) => {
     e?.preventDefault();
     const cleaned = draft.trim();
-    if (!cleaned || phase === "patient_thinking" || isClosed) return;
+    if (
+      !cleaned ||
+      phase === "patient_thinking" ||
+      phase === "student_starting_mic" ||
+      phase === "student_transcribing" ||
+      isClosed
+    ) {
+      return;
+    }
 
     if (phase === "student_recording") {
-      recognizerRef.current?.stop();
+      recognizerRef.current?.abort();
     }
 
     const studentName = profile?.name || "Mahasiswa";
@@ -554,9 +689,13 @@ export function VoiceSessionOverlay() {
           </span>
           <span className="hidden border-l border-white/35 pl-2 text-[11px] font-medium text-white/95 md:inline">
             {ribbonOnLeft
-              ? phase === "student_recording"
-                ? "Sedang Merekam Suara"
-                : `Giliran Mahasiswa · ${voiceSession.activeSp}`
+              ? phase === "student_starting_mic"
+                ? "Menyiapkan Mikrofon..."
+                : phase === "student_recording"
+                  ? `Sedang Merekam (${formatRecordingDuration(recordingSeconds)})`
+                  : phase === "student_transcribing"
+                    ? "Mentranskripsi Suara..."
+                    : `Giliran Mahasiswa · ${voiceSession.activeSp}`
               : phase === "patient_thinking"
                 ? "Menyimak..."
                 : `Pasien Simulasi · ${activeSpMeta.title}`}
@@ -798,7 +937,14 @@ export function VoiceSessionOverlay() {
                 <button
                   type="button"
                   onClick={handleToggleRecord}
-                  disabled={!sttSupported || phase === "patient_thinking" || isClosed}
+                  disabled={
+                    !sttSupported ||
+                    phase === "patient_thinking" ||
+                    phase === "student_starting_mic" ||
+                    phase === "student_transcribing" ||
+                    isClosed
+                  }
+                  aria-pressed={phase === "student_recording"}
                   className={`flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${
                     phase === "student_recording"
                       ? "border-[#991B1B] bg-[#991B1B] text-white hover:bg-[#7F1D1D]"
@@ -808,7 +954,19 @@ export function VoiceSessionOverlay() {
                   {phase === "student_recording" ? (
                     <>
                       <StopSquareIcon className="h-3.5 w-3.5" />
-                      <span>Selesai Rekam</span>
+                      <span>
+                        Selesai Rekam ({formatRecordingDuration(recordingSeconds)})
+                      </span>
+                    </>
+                  ) : phase === "student_starting_mic" ? (
+                    <>
+                      <MicrophoneIcon className="h-4 w-4" />
+                      <span>Menyiapkan Mic...</span>
+                    </>
+                  ) : phase === "student_transcribing" ? (
+                    <>
+                      <MicrophoneIcon className="h-4 w-4" />
+                      <span>Mentranskripsi...</span>
                     </>
                   ) : (
                     <>
@@ -826,22 +984,39 @@ export function VoiceSessionOverlay() {
                   onChange={(e) => {
                     setDraft(e.target.value);
                     if (!e.target.value) setDraftFromVoice(false);
+                    if (voiceNotice) setVoiceNotice(null);
                   }}
-                  disabled={phase === "patient_thinking" || isClosed}
+                  disabled={
+                    phase === "patient_thinking" ||
+                    phase === "student_transcribing" ||
+                    isClosed
+                  }
                   aria-label="Ucapan mahasiswa untuk pasien (periksa transkrip sebelum dikirim)"
                   placeholder={
                     isClosed
-                      ? "Sesi telah berakhir — klik Tutup Sesi untuk melihat debrief"
-                      : phase === "student_recording"
-                        ? "Mendengarkan suara Anda (id-ID)..."
-                        : `Rekam suara atau ketik ucapan Anda untuk ${voiceSession.activeSp} (${activeSpMeta.title})...`
+                      ? "Sesi telah berakhir. Klik Tutup Sesi untuk melihat debrief."
+                      : phase === "student_starting_mic"
+                        ? "Meminta izin mikrofon browser..."
+                        : phase === "student_recording"
+                          ? effectiveSttProvider === "elevenlabs"
+                            ? "Sedang merekam suara (id-ID)... ucapkan kalimat lalu klik Selesai Rekam"
+                            : "Mendengarkan suara Anda (id-ID)..."
+                          : phase === "student_transcribing"
+                            ? "Mengubah rekaman suara menjadi teks (id-ID)..."
+                            : `Rekam suara atau ketik ucapan Anda untuk ${voiceSession.activeSp} (${activeSpMeta.title})...`
                   }
                   className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#7A94A6] bg-white px-3.5 py-2 text-sm text-[#0F2430] placeholder:text-[#415A6B] disabled:bg-[#F4F8FA]"
                 />
 
                 <button
                   type="submit"
-                  disabled={!draft.trim() || phase === "patient_thinking" || isClosed}
+                  disabled={
+                    !draft.trim() ||
+                    phase === "patient_thinking" ||
+                    phase === "student_starting_mic" ||
+                    phase === "student_transcribing" ||
+                    isClosed
+                  }
                   className="flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1E6F9F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#155275] disabled:opacity-45 sm:text-sm"
                 >
                   <span>Kirim</span>
@@ -851,12 +1026,42 @@ export function VoiceSessionOverlay() {
 
               {/* Catatan Status Transkrip / Fallback Mikrofon */}
               {voiceNotice ? (
-                <p
+                <div
                   role="alert"
-                  className="flex items-center gap-1.5 rounded-md bg-[#FEE2E2] px-2.5 py-1 text-[11px] font-medium text-[#991B1B]"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#FEE2E2] px-2.5 py-1.5 text-[11px] font-medium text-[#991B1B]"
                 >
-                  <AlertNoticeIcon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{voiceNotice}</span>
+                  <span className="flex min-w-0 flex-1 items-start gap-1.5">
+                    <AlertNoticeIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>{voiceNotice}</span>
+                  </span>
+                  {canSwitchStt && (
+                    <button
+                      type="button"
+                      disabled={isMicBusy || isClosed}
+                      onClick={() =>
+                        handleSwitchSttProvider(
+                          effectiveSttProvider === "elevenlabs"
+                            ? "browser"
+                            : "elevenlabs",
+                        )
+                      }
+                      className="shrink-0 rounded border border-[#991B1B]/35 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#991B1B] transition-colors hover:bg-[#FEF2F2] disabled:opacity-45"
+                    >
+                      {effectiveSttProvider === "elevenlabs"
+                        ? "Pakai Browser STT"
+                        : "Pakai ElevenLabs Scribe"}
+                    </button>
+                  )}
+                </div>
+              ) : phase === "student_recording" ? (
+                <p className="text-[11px] font-medium text-[#991B1B]">
+                  Mikrofon aktif ({formatRecordingDuration(recordingSeconds)}) ·
+                  Ucapkan kalimat Anda lalu klik <strong>Selesai Rekam</strong>.
+                </p>
+              ) : phase === "student_transcribing" ? (
+                <p className="text-[11px] font-medium text-[#0A5B5E]">
+                  Mengonversi rekaman suara menjadi draf teks melalui ElevenLabs
+                  Scribe...
                 </p>
               ) : draftFromVoice && draft.trim() ? (
                 <p className="text-[11px] font-medium text-[#0A5B5E]">
@@ -869,11 +1074,36 @@ export function VoiceSessionOverlay() {
                   langsung mengetik ucapan di kotak teks.
                 </p>
               ) : (
-                <p className="text-[11px] text-[#415A6B]">
-                  Fokus aktif: <strong>{activeSpMeta.shortLabel}</strong> (
-                  {activeSpMeta.title}) · Klik Rekam (id-ID) atau ketik lalu
-                  Kirim.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[#415A6B]">
+                  <span>
+                    Fokus aktif: <strong>{activeSpMeta.shortLabel}</strong> (
+                    {activeSpMeta.title}) · Rekam:{" "}
+                    <strong>
+                      {effectiveSttProvider === "elevenlabs"
+                        ? "ElevenLabs Scribe"
+                        : "Browser STT"}
+                    </strong>{" "}
+                    (id-ID)
+                  </span>
+                  {canSwitchStt && (
+                    <button
+                      type="button"
+                      disabled={isMicBusy || isClosed}
+                      onClick={() =>
+                        handleSwitchSttProvider(
+                          effectiveSttProvider === "elevenlabs"
+                            ? "browser"
+                            : "elevenlabs",
+                        )
+                      }
+                      className="font-semibold text-[#0A5B5E] underline decoration-[#0A5B5E]/50 underline-offset-2 hover:text-[#0F2430] disabled:opacity-45"
+                    >
+                      {effectiveSttProvider === "elevenlabs"
+                        ? "Ganti ke Browser STT"
+                        : "Ganti ke ElevenLabs Scribe"}
+                    </button>
+                  )}
+                </div>
               )}
             </form>
           </div>

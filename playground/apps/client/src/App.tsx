@@ -33,7 +33,11 @@ export function App() {
       if (!active) return;
       useGameStore
         .getState()
-        .setElevenLabsStatus(status.configured, status.keyFormatWarning);
+        .setElevenLabsStatus(
+          status.configured,
+          status.keyFormatWarning,
+          status.sttConfigured,
+        );
     });
     return () => {
       active = false;

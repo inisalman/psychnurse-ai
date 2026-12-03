@@ -11,6 +11,7 @@ import {
   ElevenLabsError,
   getElevenLabsStatus,
   synthesizeElevenLabsSpeech,
+  transcribeElevenLabsSpeech,
   type TtsCharacter,
 } from "./services/elevenlabs.js";
 
@@ -37,7 +38,13 @@ const allowedOrigins =
 app.use(
   cors({
     origin: allowedOrigins,
-    exposedHeaders: ["X-TTS-Provider", "X-TTS-Cache", "X-TTS-Model"],
+    exposedHeaders: [
+      "X-TTS-Provider",
+      "X-TTS-Cache",
+      "X-TTS-Model",
+      "X-STT-Provider",
+      "X-STT-Model",
+    ],
   }),
 );
 app.use(express.json());
@@ -51,6 +58,10 @@ app.get("/health", (_req, res) => {
 });
 
 app.get("/api/tts/status", (_req, res) => {
+  res.json(getElevenLabsStatus());
+});
+
+app.get("/api/stt/status", (_req, res) => {
   res.json(getElevenLabsStatus());
 });
 
@@ -183,6 +194,61 @@ app.post("/api/tts", async (req, res) => {
   }
 });
 
+app.post(
+  "/api/stt",
+  express.raw({
+    type: ["audio/*", "application/octet-stream"],
+    limit: "15mb",
+  }),
+  async (req, res) => {
+    const audioBuffer = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (audioBuffer.length === 0) {
+      res.status(400).json({
+        error: "Audio rekaman kosong atau format tidak didukung.",
+        code: "empty_audio",
+      });
+      return;
+    }
+
+    const mimeType =
+      String(req.headers["x-audio-mime"] || req.headers["content-type"] || "")
+        .trim() || "audio/webm";
+    const languageCode =
+      typeof req.query.lang === "string" && req.query.lang.trim()
+        ? req.query.lang.trim()
+        : "ind";
+
+    try {
+      const result = await transcribeElevenLabsSpeech({
+        audio: audioBuffer,
+        mimeType,
+        languageCode,
+      });
+      res.setHeader("X-STT-Provider", "elevenlabs");
+      res.setHeader("X-STT-Model", result.modelId);
+      res.json({
+        text: result.text,
+        languageCode: result.languageCode,
+        modelId: result.modelId,
+        provider: "elevenlabs",
+      });
+    } catch (error) {
+      if (error instanceof ElevenLabsError) {
+        res.status(error.statusCode).json({
+          error: error.message,
+          code: error.code,
+        });
+        return;
+      }
+      console.error("[ElevenLabs] Unexpected STT error:", error);
+      res.status(500).json({
+        error: "Terjadi kendala saat mentranskripsi audio.",
+        code: "internal_error",
+      });
+    }
+  },
+);
+
 app.post("/api/livekit-token", async (req, res) => {
   const { roomName, identity, displayName } = req.body ?? {};
   if (!roomName || !identity) {
@@ -229,6 +295,31 @@ app.get("/api/sessions/:sessionCode/export", (req, res) => {
 
   res.json(sessionLogger.exportSession(sessionCode));
 });
+
+app.use(
+  (
+    err: { type?: string; status?: number; message?: string },
+    _req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+  ) => {
+    if (err?.type === "entity.too.large") {
+      res.status(413).json({
+        error: "Ukuran rekaman audio terlalu besar (maksimal 12 MB).",
+        code: "audio_too_large",
+      });
+      return;
+    }
+    if (err && typeof err.status === "number") {
+      res.status(err.status).json({
+        error: err.message || "Permintaan tidak valid.",
+        code: "bad_request",
+      });
+      return;
+    }
+    next(err);
+  },
+);
 
 const httpServer = http.createServer(app);
 

@@ -15,7 +15,13 @@ import type {
   SimRuntimeMode,
   SpId,
 } from "../services/sessionAdapter";
-import { stopSpeaking, type TtsProvider } from "../services/voiceService";
+import {
+  isMediaRecorderSupported,
+  isSpeechRecognitionSupported,
+  stopSpeaking,
+  type SttProvider,
+  type TtsProvider,
+} from "../services/voiceService";
 
 export interface StudentProfile {
   name: string;
@@ -118,7 +124,9 @@ interface GameStoreState {
   // Audio & Live Voice Session
   audioEnabled: boolean;
   ttsProvider: TtsProvider;
+  sttProvider: SttProvider;
   elevenLabsConfigured: boolean | null;
+  elevenLabsSttConfigured: boolean | null;
   ttsNotice: string | null;
   voiceSession: ActiveVoiceSession | null;
   transcriptDrawerOpen: boolean;
@@ -160,7 +168,12 @@ interface GameStoreState {
 
   toggleAudioEnabled: () => void;
   selectTtsProvider: (provider: TtsProvider) => void;
-  setElevenLabsStatus: (configured: boolean, warning?: string | null) => void;
+  selectSttProvider: (provider: SttProvider) => void;
+  setElevenLabsStatus: (
+    configured: boolean,
+    warning?: string | null,
+    sttConfigured?: boolean,
+  ) => void;
   setTtsNotice: (notice: string | null) => void;
   startVoiceSession: (params: {
     caseId: string;
@@ -222,7 +235,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   audioEnabled: true,
   ttsProvider: "elevenlabs",
+  sttProvider: isMediaRecorderSupported() ? "elevenlabs" : "browser",
   elevenLabsConfigured: null,
+  elevenLabsSttConfigured: null,
   ttsNotice: null,
   voiceSession: null,
   transcriptDrawerOpen: false,
@@ -330,17 +345,39 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       ttsNotice: null,
     }),
 
-  setElevenLabsStatus: (configured, warning = null) =>
-    set((s) => ({
-      elevenLabsConfigured: configured,
-      ttsProvider:
-        s.elevenLabsConfigured === null
-          ? configured
-            ? "elevenlabs"
-            : "browser"
-          : s.ttsProvider,
-      ttsNotice: warning ?? s.ttsNotice,
-    })),
+  selectSttProvider: (provider) =>
+    set({
+      sttProvider: provider,
+    }),
+
+  setElevenLabsStatus: (
+    configured,
+    warning = null,
+    sttConfigured = configured,
+  ) =>
+    set((s) => {
+      const canUseServerStt = sttConfigured && isMediaRecorderSupported();
+      const canUseBrowserStt = isSpeechRecognitionSupported();
+      const autoSttProvider: SttProvider = canUseServerStt
+        ? "elevenlabs"
+        : canUseBrowserStt
+          ? "browser"
+          : "elevenlabs";
+
+      return {
+        elevenLabsConfigured: configured,
+        elevenLabsSttConfigured: sttConfigured,
+        ttsProvider:
+          s.elevenLabsConfigured === null
+            ? configured
+              ? "elevenlabs"
+              : "browser"
+            : s.ttsProvider,
+        sttProvider:
+          s.elevenLabsSttConfigured === null ? autoSttProvider : s.sttProvider,
+        ttsNotice: warning ?? s.ttsNotice,
+      };
+    }),
 
   setTtsNotice: (ttsNotice) => set({ ttsNotice }),
 
