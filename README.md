@@ -6,6 +6,7 @@ PsychNurse AI adalah simulator pasien keperawatan jiwa berbahasa Indonesia untuk
 
 > **Links:**
 > - **Hugging Face Model (Unified 7 Diagnosis, GGUF `Q4_K_M`):** https://huggingface.co/salmanid/psychnurse-student-qwen3-1.7b-all7-v1
+> - **Hugging Face Model (SP1–SP4 Production, PASS 7/7, GGUF `Q4_K_M`):** https://huggingface.co/salmanid/psychnurse-student-qwen3-1.7b-sp1-sp4-v2
 > - **Live Demo:** `[INSERT_LIVE_DEMO_URL]` *(update setelah deploy)*
 > - **Final Project Presentation Draft:** [docs/PPT_DRAFT_FINAL_PROJECT.md](docs/PPT_DRAFT_FINAL_PROJECT.md)
 

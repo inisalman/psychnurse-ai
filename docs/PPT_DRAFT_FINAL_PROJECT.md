@@ -261,7 +261,9 @@ PsychNurse AI in Action — Demo Langsung
 **Tautan Utama (tampilkan besar + QR Code):**
 - **Live Demo:** `[ISI LINK DEMO PUBLIK — mis. URL VPS / Hugging Face Space]`
 - **GitHub Repository:** `https://github.com/inisalman/psychnurse-ai`
-- **Hugging Face Model (Unified 7 Diagnosis, GGUF `Q4_K_M`):** `https://huggingface.co/salmanid/psychnurse-student-qwen3-1.7b-all7-v1`
+- **Hugging Face Models (GGUF `Q4_K_M`):**
+  - Unified 7 Diagnosis: `https://huggingface.co/salmanid/psychnurse-student-qwen3-1.7b-all7-v1`
+  - SP1–SP4 Production (PASS 7/7): `https://huggingface.co/salmanid/psychnurse-student-qwen3-1.7b-sp1-sp4-v2`
 
 **Skenario Demo Singkat (60–90 Detik saat Presentasi):**
 1. Masuk ke stasiun **SP1 Halusinasi Auditori (Ardi)** melalui mode voice/teks.
