@@ -1,6 +1,6 @@
 # PsychNurse AI
 
-**Voice-Interactive Psychiatric Patient Simulator for Nursing Students (SP1–SP4 across 7 Psychiatric Nursing Diagnoses)**
+**Psychiatric Patient Simulator for Nursing Students (Text-First Input + Optional Mic · Patient Voice & Text Output · SP1–SP4 across 7 Diagnoses)**
 
 PsychNurse AI adalah simulator pasien keperawatan jiwa berbahasa Indonesia untuk melatih komunikasi terapeutik mahasiswa keperawatan sebelum praktik klinik. Sistem ini memadukan **Deterministic Clinical Core** (aturan klinis, dinamika emosi, dan guardrail tanpa halusinasi) dengan **1 Unified Small LLM (`Qwen3-1.7B` QLoRA SFT → DPO, GGUF `Q4_K_M` ~1.0 GB)** untuk menghasilkan respons lisan pasien yang alami, konsisten terhadap profil, dan aman secara klinis.
 
@@ -19,7 +19,7 @@ Mahasiswa keperawatan membutuhkan latihan wawancara pasien psikiatri berulang se
 PsychNurse AI menjawab masalah tersebut dengan:
 1. **7 Diagnosis Keperawatan Jiwa × SP1–SP4 (28 Stasiun Latihan)** berbasis kurikulum CMHN (Keliat) dan standar SDKI/SLKI/SIKI.
 2. **Dinamika Emosi Bertahap (*Behavior Engine*)**: melacak *trust*, *distress*, dan *openness*—pasien dapat semakin terbuka saat komunikasi empatik, menutup diri atau meminta berhenti jika dihakimi, dan pulih bertahap setelah permintaan maaf.
-3. **Interaksi Voice Dua Arah + Jalur Teks Pemulihan**: STT (*ElevenLabs Scribe* + fallback browser), pratinjau transkrip, dan Neural TTS (*ElevenLabs* + browser fallback).
+3. **Input Mahasiswa Text-First (+ Opsi Mikrofon) & Respons Pasien Teks + Suara (TTS)**: mahasiswa dapat langsung mengetik ucapan secara stabil di perangkat mana pun (atau memakai mikrofon/STT sebagai opsi bila tersedia), sementara pasien menjawab dalam bentuk teks sekaligus suara Bahasa Indonesia (TTS). Simulasi penuh *voice-to-voice* disiapkan pada tahap pengembangan lanjutan.
 4. **Quote-Verified Debrief**: evaluasi formatif otomatis setelah sesi untuk *Komunikasi Terapeutik* dan *Pelaksanaan SP*, lengkap dengan bukti kutipan transkrip asli dan saran perbaikan konkret.
 5. **Dua Antarmuka Terpadu**: Web Full-Stack Dashboard (mahasiswa & penugasan dosen) serta **2D Top-Down Pixel Art Bangsal Playground** (Phaser 3 + React, *Light Clinical UI*).
 
@@ -45,12 +45,11 @@ PsychNurse AI menggunakan arsitektur **Deterministic Clinical Core + Neural Surf
 
 ```mermaid
 flowchart LR
-    U["Ucapan Mahasiswa (Voice / Teks)"] --> STT["Dual-Engine STT (ElevenLabs Scribe / Browser)"]
-    STT --> NLU["Layer A NLU & Safety Guard"]
+    U["Input Mahasiswa (Text-First / Opsional Mic STT)"] --> NLU["Layer A NLU & Safety Guard"]
     NLU --> CORE["Deterministic Clinical Core\n(DiagnosisRegistry · Behavior Engine · Fact Guard · SP1-SP4)"]
     CORE -->|"Structured Turn Plan"| LLM["Unified Small LLM\nQwen3-1.7B QLoRA SFT+DPO\n(GGUF Q4_K_M ~1.0 GB)"]
     LLM --> VAL["Hard Response Validator\n(Anti-Role-Drift · Anti-Med-Invention · Anti-Cross-Diag-Leak)"]
-    VAL -->|"PASS"| OUT["Respons Pasien -> ElevenLabs TTS"]
+    VAL -->|"PASS"| OUT["Respons Pasien (Teks + Suara TTS)"]
     VAL -->|"BLOCK (max 1 retry -> safe fallback)"| OUT
     CORE --> DEB["Quote-Verified Debrief Engine"]
 ```

@@ -12,7 +12,7 @@
 
 ### 3. Judul Project *(Boleh Diubah)*
 ```text
-PsychNurse AI: Simulator Pasien Keperawatan Jiwa Berbasis Suara dan Small LLM Terpadu untuk Latihan Komunikasi Terapeutik (SP1–SP4)
+PsychNurse AI: Simulator Pasien Keperawatan Jiwa Berbasis Small LLM Terpadu (Text-First + Suara Pasien) untuk Latihan Komunikasi Terapeutik (SP1–SP4)
 ```
 
 ### 4. Opsi Tipe Project
@@ -24,7 +24,7 @@ Masalah:
 Mahasiswa keperawatan jiwa membutuhkan latihan komunikasi terapeutik (Strategi Pelaksanaan/SP1–SP4) yang berulang sebelum berhadapan dengan pasien nyata di klinik. Namun, akses praktik langsung berisiko memicu distres pasien jika mahasiswa salah berkomunikasi, sementara roleplay dengan pasien standar manusia mahal dan tidak skalabel. Di sisi lain, chatbot LLM generik tidak aman dijadikan pasien virtual karena rentan keluar peran (role-drift menjadi asisten/konselor), terlalu patuh, mengarang nama/dosis obat, dan gagal menjaga batas keamanan pada kasus psikiatri sensitif.
 
 Solusi & Konsep:
-PsychNurse AI adalah simulator pasien keperawatan jiwa interaktif (voice dua arah Bahasa Indonesia + jalur teks pemulihan) yang mencakup 7 diagnosis keperawatan jiwa inti (Halusinasi Auditori, Harga Diri Rendah, Isolasi Sosial, Defisit Perawatan Diri, Waham, Risiko Perilaku Kekerasan, dan Risiko Bunuh Diri) × SP1–SP4 (28 stasiun latihan) berbasis kurikulum CMHN dan standar SDKI/SLKI/SIKI.
+PsychNurse AI adalah simulator pasien keperawatan jiwa interaktif yang mencakup 7 diagnosis keperawatan jiwa inti (Halusinasi Auditori, Harga Diri Rendah, Isolasi Sosial, Defisit Perawatan Diri, Waham, Risiko Perilaku Kekerasan, dan Risiko Bunuh Diri) × SP1–SP4 (28 stasiun latihan) berbasis kurikulum CMHN dan standar SDKI/SLKI/SIKI. Pada tahap saat ini, interaksi mahasiswa difokuskan pada input teks yang stabil (dengan dukungan opsional mikrofon/STT bila perangkat mendukung), sementara pasien merespons dalam bentuk teks dan suara (TTS Bahasa Indonesia). Pengembangan penuh simulasi voice-to-voice disiapkan sebagai tahap lanjutan.
 
 Pendekatan Teknis:
 Sistem menggunakan arsitektur hybrid "Deterministic Clinical Core + Neural Surface Realizer":
@@ -34,7 +34,7 @@ Sistem menggunakan arsitektur hybrid "Deterministic Clinical Core + Neural Surfa
 4. Quote-Verified Debrief mengevaluasi komunikasi terapeutik dan pelaksanaan SP mahasiswa berdasarkan bukti kutipan transkrip asli, dilengkapi antarmuka Web Dashboard dan 2D Bangsal Playground.
 
 Hasil & Rencana Finalisasi:
-Model produksi SP1–SP4 (student-qwen3-1.7b-sp1-sp4-v2) telah lulus 7/7 Release Gate (100% raw fidelity, 0 adversarial breaches, 0 leakage, median latency 1.564s), sementara model terpadu 7 diagnosis (student-qwen3-1.7b-all7-v1) mencapai 100% delivered pass dan 100% unseen fidelity di 14 profil EVAL-* (75/75 kasus). Menuju final submission, fokus utama adalah optimasi latency CPU model 7 diagnosis (<= 2.0s), publikasi model GGUF ke Hugging Face, dan deployment live demo publik.
+Model produksi SP1–SP4 (student-qwen3-1.7b-sp1-sp4-v2) telah lulus 7/7 Release Gate (100% raw fidelity, 0 adversarial breaches, 0 leakage, median latency 1.564s), sementara model terpadu 7 diagnosis (student-qwen3-1.7b-all7-v1) mencapai 100% delivered pass dan 100% unseen fidelity di 14 profil EVAL-* (75/75 kasus). Kedua model GGUF sudah dipublikasikan di Hugging Face. Menuju final submission, fokus utama adalah optimasi latency CPU model 7 diagnosis (<= 2.0s), deployment live demo publik, dan penyempurnaan evaluasi sebelum pengembangan simulasi penuh voice-to-voice pada tahap berikutnya.
 ```
 
 ### 6. Link Project *(Bentuk Link)*

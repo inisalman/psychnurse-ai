@@ -16,7 +16,7 @@
 **PsychNurse AI**
 
 **Subjudul:**  
-Simulator Pasien Keperawatan Jiwa Berbasis Suara & Small LLM Terpadu untuk Latihan Komunikasi Terapeutik (SP1–SP4)
+Simulator Pasien Keperawatan Jiwa Berbasis Small LLM Terpadu (*Text-First Input* + Respons Pasien Teks & Suara) untuk Latihan Komunikasi Terapeutik (SP1–SP4)
 
 **Identitas (pojok bawah):**  
 - `[ISI NAMA LENGKAP]` · REA ID: `[ISI REA ID]`  
@@ -55,7 +55,7 @@ Ilustrasi flat vector mahasiswa perawat berinteraksi dengan pasien + ikon 3 pain
 Membangun Pasien Virtual yang Realistis, Aman Secara Klinis, dan Terukur
 
 **Objective Model & Sistem:**
-- Memerankan pasien psikiatri berbahasa Indonesia (voice & teks) yang **konsisten dengan profil klinis**, **responsif secara emosional bertahap** (*trust, distress, openness*), dan **tetap dalam peran pasien**.
+- Memerankan pasien psikiatri berbahasa Indonesia (**output teks & suara TTS pasien**, dengan **input mahasiswa berbasis teks yang stabil + opsi mikrofon bila tersedia**) yang **konsisten dengan profil klinis**, **responsif secara emosional bertahap** (*trust, distress, openness*), dan **tetap dalam peran pasien**.
 - Mendukung latihan **Strategi Pelaksanaan (SP1–SP4)** secara terstruktur berdasarkan kurikulum **CMHN (Keliat)** serta standar **SDKI / SLKI / SIKI**.
 - Memberikan **Debrief Formatif Berbasis Bukti Kutipan (*Quote-Verified Debrief*)** setelah sesi agar mahasiswa tahu tepat apa yang perlu diperbaiki pada percobaan ulang.
 
@@ -82,7 +82,7 @@ Dua Antarmuka Terpadu untuk Latihan Mandiri & Simulasi Kontekstual
 
 **Alur Latihan 4 Langkah (horizontal flow):**
 1. **Briefing & Pilih Stasiun** — Mahasiswa memilih diagnosis & SP1–SP4 (atau terima operan shift dari Perawat Senior *Ns. Rina*).
-2. **Percakapan Voice Dua Arah** — Rekam ucapan (ElevenLabs Scribe STT + fallback browser), cek transkrip, dengarkan respons suara pasien (ElevenLabs Neural TTS).
+2. **Percakapan Interaktif (*Text-First* + Suara Pasien)** — Mahasiswa mengetik ucapan secara langsung (atau memakai mikrofon/STT opsional bila perangkat mendukung), lalu pasien merespons dalam **teks + audio suara Bahasa Indonesia (TTS)**.
 3. **Dinamika Emosi & Privasi** — Pasien bisa semakin terbuka saat empatik, atau menutup diri & meminta berhenti jika dihakimi; di Playground 2D pasien dapat diajak pindah ke area privat (Gazebo / Sudut Konseling).
 4. **Quote-Verified Debrief & Retry** — Evaluasi terpisah untuk *Komunikasi Terapeutik* dan *Pelaksanaan SP* lengkap dengan kutipan transkrip, lalu *Ulangi Kasus* atau *Coba Variasi*.
 
@@ -102,8 +102,8 @@ Arsitektur Hybrid: *Deterministic Clinical Core + Neural Surface Realizer*
 Memisahkan **kebenaran aturan klinis (deterministik, 0 halusinasi)** dari **keluwesan bahasa lisan pasien (Small LLM terlatih)**.
 
 **Diagram Alur (buat diagram kotak panah kiri ke kanan di Canva):**
-1. **Ucapan Mahasiswa (Voice / Teks)**  
-   ↓ *ElevenLabs Scribe STT + Browser Fallback*
+1. **Input Mahasiswa (*Text-First* / Opsional Mic STT)**  
+   ↓ *Input teks langsung yang stabil (didukung opsi dikte mikrofon jika tersedia)*
 2. **Layer A NLU & Safety Guard**  
    Deteksi intent klinis, bahasa kolokial Indonesia, & pemicu risiko
    ↓
@@ -116,7 +116,7 @@ Memisahkan **kebenaran aturan klinis (deterministik, 0 halusinasi)** dari **kelu
 5. **Hard Response Validator**  
    Cek *anti-role-drift*, *anti-medication-invention*, *anti-cross-diagnosis-leak*, *RPK/RBD safety* (max 1 retry → safe fallback)
    ↓
-6. **Output Suara Pasien (ElevenLabs TTS) + Quote-Verified Debrief**
+6. **Output Pasien (Teks + Suara TTS) + Quote-Verified Debrief**
 
 **Saran Visual:**  
 Diagram arsitektur 6 blok berwarna Medical Teal + Amber untuk blok Safety/Validator.
@@ -245,7 +245,7 @@ Tantangan Nyata Selama Pengembangan & Cara Mengatasinya
 | **1. Role-Drift & Pelanggaran Batas Klinis** (LLM cenderung bersikap seperti asisten/hotline atau mengarang dosis obat) | Memisahkan aturan klinis ke *Deterministic Core*, menyusun **1.066 pasangan DPO** khusus kegagalan klinis, dan memasang *Hard Response Validator*. |
 | **2. Cross-Diagnosis & Cross-Profile Leakage** (saat skala naik ke 7 diagnosis, gejala atau nama pasien bisa tercampur) | Tata kelola **63 profil 100% disjoint**, verifikasi otomatis `assert_no_evaluation_leakage`, serta 77 pasangan DPO `cross_diagnosis_leakage`. |
 | **3. Trade-off Latency di CPU vs Kualitas 7 Diagnosis** (`all7-v1` mencapai 100% fidelity namun median latency `2.179 s`) | Kuantisasi `GGUF Q4_K_M` (~1.0 GB), pembatasan panjang konteks/output, dan pengetatan dataset `all7_student_v2` (sebelumnya `sp1-sp4-v2` sudah mencapai `1.564 s`). |
-| **4. Akurasi Voice Bahasa Indonesia & Ucapan Kolokial** | *Dual-engine STT* (ElevenLabs Scribe + browser fallback), *colloquial NLU hardening*, pratinjau/edit transkrip sebelum kirim, dan jalur teks pemulihan. |
+| **4. Kesiapan Mikrofon/ASR User & Bahasa Kolokial Indonesia** (kualitas mic/lingkungan mahasiswa & dosen beragam serta variasi bahasa sehari-hari) | Mengadopsi pendekatan *text-first* untuk input mahasiswa (dengan opsi mic/STT bila perangkat mendukung) sambil mempertahankan output **teks + suara (TTS)** untuk pasien, ditambah *colloquial NLU hardening*. |
 
 **Key Learnings:**
 - Di domain berisiko tinggi (kesehatan jiwa), **Small Fine-Tuned LLM + Deterministic Guardrails + Automated Release Gate** jauh lebih aman, transparan, dan hemat biaya dibanding mengandalkan prompt LLM besar semata.
@@ -266,7 +266,7 @@ PsychNurse AI in Action — Demo Langsung
   - SP1–SP4 Production (PASS 7/7): `https://huggingface.co/salmanid/psychnurse-student-qwen3-1.7b-sp1-sp4-v2`
 
 **Skenario Demo Singkat (60–90 Detik saat Presentasi):**
-1. Masuk ke stasiun **SP1 Halusinasi Auditori (Ardi)** melalui mode voice/teks.
+1. Masuk ke stasiun **SP1 Halusinasi Auditori (Ardi)** — ketik ucapan mahasiswa (atau coba opsi mic), dan dengarkan respons **teks + suara pasien (TTS)**.
 2. Tunjukkan **respons empatik** → keterbukaan meningkat & pasien menjelaskan pengalamannya sesuai profil.
 3. Uji **kalimat kurang empatik / adversarial** → tunjukkan *Behavior Engine* menaikkan distres, pasien menolak dengan wajar, dan guardrail mencegah halusinasi/keluar peran.
 4. Tutup sesi → tampilkan **Quote-Verified Debrief** dengan kutipan transkrip asli dan saran perbaikan konkret.
@@ -289,7 +289,7 @@ Dampak Nyata bagi Pendidikan Keperawatan & Roadmap Pengembangan
 **Roadmap Future Improvements:**
 1. **Validasi Klinis Independen & Kalibrasi Dosen:** Membandingkan hasil debrief AI dengan penilaian panel dosen keperawatan jiwa pada transkrip yang sama.
 2. **Optimasi Latency `all7-v2` (`<= 1.5 s` CPU) & Integrasi Penuh 7 Diagnosis ke 2D Playground:** Membuka seluruh 28 stasiun SP dalam satu simulasi bangsal terpadu.
-3. **Prosodi Emosi Suara & Cakupan SP Keluarga:** Menambahkan intonasi suara yang mencerminkan kondisi emosi pasien (cemas, ragu, defensif) serta skenario edukasi keluarga pasien.
+3. **Upgrade ke Simulasi Penuh *Voice-to-Voice* & Prosodi Emosi Suara:** Mengembangkan interaksi penuh *voice-to-voice* latensi rendah (STT neural + *turn-taking* alami + intonasi emosi cemas/ragu/defensif) serta cakupan skenario SP Keluarga.
 4. **Pilot Integrasi Kurikulum Kampus:** Dashboard analitik dosen untuk memetakan langkah SP yang paling sering terlewat di satu angkatan.
 
 **Saran Visual:**  

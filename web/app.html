@@ -430,7 +430,7 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
       <div id="chatLog" class="chat-log" role="log" aria-label="Transkrip percakapan"></div>
 
       <div id="composerBox">
-        <label for="msgInput">Ucapan mahasiswa (periksa transkrip sebelum dikirim)</label>
+        <label for="msgInput">Ucapan mahasiswa (ketik langsung, atau gunakan mikrofon opsional bila tersedia)</label>
         <textarea id="msgInput" rows="3" maxlength="2000" placeholder="Selamat pagi, Pak Ardi. Saya ingin mendengarkan cerita Bapak..."></textarea>
         <div class="row" style="margin-top:10px">
           <button type="button" class="secondary" id="btnRecord">Mulai Rekam</button>
@@ -440,7 +440,7 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
         </div>
         <p style="margin-top:10px">
           <label style="font-weight:500"><input type="checkbox" id="chkAudio" checked> Bacakan jawaban pasien (TTS id-ID)</label><br>
-          <span class="muted" id="voiceNote">Rekaman hanya membuat draf transkrip di kotak teks. Jika voice tidak tersedia, ketik ucapan langsung.</span>
+          <span class="muted" id="voiceNote">Mode utama mahasiswa menggunakan teks agar stabil di semua perangkat; tombol rekam mikrofon opsional untuk mengisi draf teks, dan pasien tetap menjawab dengan teks + suara.</span>
         </p>
       </div>
     </section>
