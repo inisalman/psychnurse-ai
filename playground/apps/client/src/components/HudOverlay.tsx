@@ -38,7 +38,11 @@ export function HudOverlay() {
   const setControlsHintVisible = useGameStore((s) => s.setControlsHintVisible);
 
   const activeCase = getWardCaseById(activeCaseId);
-  const objective = getStoryObjectiveMeta(storyStep, escortDestination);
+  const objective = getStoryObjectiveMeta(
+    storyStep,
+    escortDestination,
+    activeCase,
+  );
   const sectionTitle =
     currentSection === "indoor" ? "Bangsal Jiwa" : "Taman Bangsal";
 

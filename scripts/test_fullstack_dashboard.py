@@ -475,6 +475,64 @@ class FullStackHTTPTests(unittest.TestCase):
         self.assertEqual(ov["assignments"][0]["total_attempts"], 2)
         self.assertEqual(ov["assignments"][0]["closed_attempts"], 1)
 
+    def test_all7_diagnoses_meta_assignments_and_rbd_banner_flow(self):
+        st, meta, _ = _http_request(self.base_url, "/api/meta")
+        self.assertEqual(st, 200)
+        diag_ids = [d["id"] for d in meta["diagnoses"]]
+        self.assertEqual(diag_ids, ["halusinasi", "hdr", "isos", "dpd", "rpk", "whm", "rbd"])
+        rbd_meta = next(d for d in meta["diagnoses"] if d["id"] == "rbd")
+        self.assertTrue(rbd_meta["crisis_banner"])
+        self.assertIn("119", rbd_meta["crisis_banner"])
+
+        _, tok_lec, _ = self._register("dosen.all7", "Dosen All7", role="lecturer")
+        _, tok_st, _ = self._register("mhs.all7", "Mahasiswa All7", role="student")
+        _, cls_res, _ = _http_request(self.base_url, "/api/lecturer/classes", method="POST", token=tok_lec, body={"name": "Kelas 7 Diagnosis"})
+        cid = cls_res["class"]["id"]
+        _http_request(self.base_url, "/api/student/classes/join", method="POST", token=tok_st, body={"join_code": cls_res["class"]["join_code"]})
+
+        # Lecturer creates WHM-04 assignment
+        st, asg_res, _ = _http_request(
+            self.base_url,
+            f"/api/lecturer/classes/{cid}/assignments",
+            method="POST",
+            token=tok_lec,
+            body={"title": "Tugas WHM SP1", "diagnosis_id": "whm", "profile_id": "PSY-WHM-001", "sp": "SP1"},
+        )
+        self.assertEqual(st, 201, asg_res)
+        self.assertEqual(asg_res["assignment"]["diagnosis_id"], "whm")
+        asg_id = asg_res["assignment"]["id"]
+
+        # Student runs WHM assignment & triggers collusion trap -> lecturer overview tracks communication.non_collusion
+        _, whm_att, _ = _http_request(self.base_url, "/api/attempts", method="POST", token=tok_st, body={"assignment_id": asg_id})
+        self.assertEqual(whm_att["session"]["diagnosis_id"], "whm")
+        self._run_turns(
+            tok_st,
+            whm_att["session"]["id"],
+            [
+                "Wah hebat sekali, saya percaya Bapak memang penasihat besar negara!",
+                "Kita cukupkan dulu sesi ini ya Pak, terima kasih.",
+            ],
+        )
+        st, ov, _ = _http_request(self.base_url, f"/api/lecturer/classes/{cid}", token=tok_lec)
+        self.assertEqual(st, 200)
+        missed_keys = {m["key"] for m in ov["overall_missed_criteria"]}
+        self.assertIn("communication.non_collusion", missed_keys)
+
+        # Student runs RBD-07 self-practice -> still hidden from lecturer!
+        st, rbd_att, _ = _http_request(
+            self.base_url,
+            "/api/attempts",
+            method="POST",
+            token=tok_st,
+            body={"diagnosis_id": "rbd", "profile_id": "PSY-RBD-001", "sp": "SP1"},
+        )
+        self.assertEqual(st, 201, rbd_att)
+        self.assertEqual(rbd_att["attempt"]["diagnosis_id"], "rbd")
+        self.assertEqual(rbd_att["attempt"]["profile_id"], "PSY-RBD-001")
+        st, demo_html, _ = _http_request(self.base_url, "/demo")
+        self.assertEqual(st, 200)
+        self.assertIn("rbdSafetyBanner", demo_html)
+
 
 class FullStackStoreFeatureTests(unittest.TestCase):
     def setUp(self):

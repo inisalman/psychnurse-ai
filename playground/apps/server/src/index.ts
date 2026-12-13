@@ -160,7 +160,11 @@ app.post("/api/sim/action", async (req, res) => {
 app.post("/api/tts", async (req, res) => {
   const { text, character } = req.body ?? {};
   const normalizedChar: TtsCharacter =
-    character === "patient" ? "patient" : "preceptor";
+    character === "patient_sari"
+      ? "patient_sari"
+      : character === "patient_ardi" || character === "patient"
+        ? "patient_ardi"
+        : "preceptor";
 
   if (typeof text !== "string" || !text.trim()) {
     res.status(400).json({ error: "Field text wajib diisi." });

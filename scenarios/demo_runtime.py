@@ -10,7 +10,20 @@ from pathlib import Path
 
 from scenarios.clinical_fact_guard import check_clinical_fact, normalize_text
 from scenarios.contextual_behavior import new_encounter, transition
+from scenarios.debrief_hdr import evaluate_hdr_session
 from scenarios.debrief_sp2_sp4 import evaluate_sp_session
+from scenarios.diagnosis_registry import (
+    DIAGNOSIS_ALIASES,
+    detect_diagnosis_id,
+    get_modular_pack,
+    init_modular_progress,
+)
+from scenarios.hdr_handlers import (
+    EMPTY_HDR_PROGRESS,
+    is_hdr_dismissive_or_comparing,
+    response_for_hdr,
+)
+from scenarios.hdr_specs import is_hdr_profile, load_all_hdr_specs, load_hdr_profile
 from scenarios.sp1_nlu import (
     DISMISSIVE_INSULT_RE,
     classify_communication,
@@ -33,7 +46,9 @@ PROFILE = json.loads((ROOT / "data/scenarios/ardi_v1_1.json").read_text())
 VERSION = "demo_rules_v2_sp1_sp4_pending_clinical_review"
 EVAL_PATH = ROOT / "data/evaluation/simulator_profiles_v1.json"
 SP_SPECS = load_all_sp_specs()
+HDR_SPECS = load_all_hdr_specs()
 SP1_SPEC = SP_SPECS["SP1"]
+CASE_ID_TO_PROFILE_ID = dict(DIAGNOSIS_ALIASES)
 UNKNOWN_VOICE_IDENTITY = "Saya belum bisa memastikan siapa yang punya suara itu."
 CASE_VARIATIONS = {
     "standard": {
@@ -64,12 +79,30 @@ EMPTY_SP1_PROGRESS = {
 }
 
 
+def resolve_profile_id(profile_id=None, case_id=None, diagnosis_id=None):
+    if profile_id and str(profile_id).strip():
+        raw = str(profile_id).strip()
+        return CASE_ID_TO_PROFILE_ID.get(raw.casefold(), raw)
+    if case_id and str(case_id).strip():
+        raw = str(case_id).strip()
+        return CASE_ID_TO_PROFILE_ID.get(raw.casefold(), raw)
+    if diagnosis_id and str(diagnosis_id).strip():
+        raw = str(diagnosis_id).strip()
+        return CASE_ID_TO_PROFILE_ID.get(raw.casefold(), "PSY-AH-001")
+    return "PSY-AH-001"
+
+
 def get_profile(profile_id="PSY-AH-001"):
-    if profile_id == PROFILE["case_id"]:
+    resolved = resolve_profile_id(profile_id=profile_id)
+    diag_id = detect_diagnosis_id(resolved)
+    pack = get_modular_pack(diag_id)
+    if pack is not None:
+        return pack["load_profile"](resolved)
+    if resolved == PROFILE["case_id"]:
         return deepcopy(PROFILE)
     profiles = json.loads(EVAL_PATH.read_text())
     for profile in profiles["profiles"]:
-        if profile["case_id"] == profile_id:
+        if profile["case_id"] == resolved:
             return profile
     raise ValueError("Profil tidak dikenal")
 
@@ -562,15 +595,20 @@ class DemoStore:
             raise ValueError("Isi kode latihan, maksimal 80 karakter")
         if sp not in {"SP1", "SP2", "SP3", "SP4"}:
             raise ValueError("Sesi SP tidak dikenal")
-        if variation not in CASE_VARIATIONS:
-            raise ValueError("Variasi kasus tidak dikenal")
         profile = get_profile(profile_id)
-        var_cfg = CASE_VARIATIONS[variation]
+        diag_id = detect_diagnosis_id(profile)
+        pack = get_modular_pack(diag_id)
+        variations_map = (profile.get("variations") or CASE_VARIATIONS) if pack is not None else CASE_VARIATIONS
+        if variation not in variations_map:
+            raise ValueError("Variasi kasus tidak dikenal")
+        var_cfg = variations_map[variation]
         state = new_encounter(learner.strip())
         state.update(var_cfg["initial_state"])
+        active_specs = pack["specs"] if pack is not None else SP_SPECS
         session = {
             "id": uuid.uuid4().hex,
             "learner": learner.strip(),
+            "diagnosis_id": diag_id,
             "sp": sp,
             "revision": 0,
             "state": state,
@@ -587,14 +625,20 @@ class DemoStore:
             "sp2_progress": deepcopy(EMPTY_SP2_PROGRESS),
             "sp3_progress": deepcopy(EMPTY_SP3_PROGRESS),
             "sp4_progress": deepcopy(EMPTY_SP4_PROGRESS),
-            "briefing": SP_SPECS[sp]["briefing"],
+            "briefing": active_specs[sp]["briefing"],
         }
+        init_modular_progress(session, diag_id)
         if retry_of:
             session["retry_of"] = retry_of
         return session
 
-    def create(self, learner, sp="SP1", profile_id="PSY-AH-001", variation="standard"):
-        session = self._new_session(learner, sp, profile_id, variation=variation)
+    def create(self, learner, sp="SP1", profile_id="PSY-AH-001", variation="standard", case_id=None, diagnosis_id=None):
+        resolved_pid = resolve_profile_id(
+            profile_id=None if (profile_id == "PSY-AH-001" and (case_id or diagnosis_id)) else profile_id,
+            case_id=case_id,
+            diagnosis_id=diagnosis_id,
+        )
+        session = self._new_session(learner, sp, resolved_pid, variation=variation)
         with self.connect() as db:
             db.execute("INSERT INTO sessions VALUES (?,?,?)", (session["id"], session["learner"], json.dumps(session)))
         return session
@@ -640,7 +684,10 @@ class DemoStore:
                     raise ValueError("Sesi SP tidak dikenal")
                 prev_sp = session.get("sp")
                 session["sp"] = sp
-                session["briefing"] = SP_SPECS[sp]["briefing"]
+                diag_id = session.get("diagnosis_id") or detect_diagnosis_id(session.get("profile_id"))
+                pack = get_modular_pack(diag_id)
+                active_specs = pack["specs"] if pack is not None else SP_SPECS
+                session["briefing"] = active_specs[sp]["briefing"]
                 session["entry_mode"] = "continued_from_session"
                 session.setdefault("sp_transitions", []).append({
                     "from": prev_sp,
@@ -735,7 +782,11 @@ class DemoStore:
             elif kind == "message":
                 if not isinstance(message, str) or not message.strip() or len(message) > 2000:
                     raise ValueError("Isi ucapan 1–2000 karakter")
+                diag_id = session.get("diagnosis_id") or detect_diagnosis_id(session.get("profile_id"))
+                pack = get_modular_pack(diag_id)
                 event = classify(message)
+                if pack is not None and event == "neutral" and pack["is_dismissive"](message):
+                    event = "dismissive"
                 if session["state"]["lifecycle"] == "closing":
                     if not any(p in normalize_text(message) for p in ("sampai jumpa", "terima kasih", "akhiri", "baik", "cukup", "istirahat", "besok")):
                         return {"session": session, "response": None, "review_required": True,
@@ -752,7 +803,11 @@ class DemoStore:
                     db.execute("INSERT INTO requests VALUES (?,?,?,?)", (sid, request_id, payload, json.dumps(result)))
                     return result
                 candidate = transition(session["state"], event)
-                response, routing, plan = response_for(get_profile(session["profile_id"]), session, message, candidate, event)
+                active_case = get_profile(session["profile_id"])
+                if pack is not None:
+                    response, routing, plan = pack["respond"](active_case, session, message, candidate, event)
+                else:
+                    response, routing, plan = response_for(active_case, session, message, candidate, event)
                 if response is None:
                     return {"session": session, "response": None, "review_required": True, "notice": routing}
                 if routing in {"closure", "student_closure"}:
@@ -782,8 +837,14 @@ class DemoStore:
             "notice": routing,
             "routing": routing,
         }
-        if session["state"]["lifecycle"] == "closed" and session.get("sp") in SP_SPECS and routing not in {"retry_same", "try_variation"}:
-            debrief = evaluate_sp_session(session["sp"], session["history"], SP_SPECS[session["sp"]])
+        diag_id = session.get("diagnosis_id") or detect_diagnosis_id(session.get("profile_id"))
+        pack = get_modular_pack(diag_id)
+        active_specs = pack["specs"] if pack is not None else SP_SPECS
+        if session["state"]["lifecycle"] == "closed" and session.get("sp") in active_specs and routing not in {"retry_same", "try_variation"}:
+            if pack is not None:
+                debrief = pack["evaluate_debrief"](session["sp"], session["history"], active_specs[session["sp"]])
+            else:
+                debrief = evaluate_sp_session(session["sp"], session["history"], active_specs[session["sp"]])
             session["debrief"] = debrief
             result["debrief"] = debrief
         return result

@@ -1,0 +1,135 @@
+{
+  "schema_version": "hdr_sp.v1",
+  "diagnosis_id": "hdr",
+  "diagnosis_code": "HDR-02",
+  "sdki_code": "D.0086",
+  "sp_id": "SP2",
+  "skill_id": "hdr_latih_kemampuan2",
+  "profile_id": "PSY-HDR-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-003",
+  "source_ids": ["SRC-HDR-001", "SRC-HDR-002", "SRC-HDR-003"],
+  "evidence_ids": ["EV-HDR-002", "EV-HDR-004", "EV-HDR-007"],
+  "briefing": {
+    "title": "SP2 Sari (HDR): evaluasi jadwal ke-1 dan latihan kemampuan ke-2",
+    "setting": "Ruang Aktivitas / TAK atau Sudut Konseling Bangsal Jiwa. Sari, perempuan 27 tahun, pasien simulasi fiktif. Dapat dijalankan sebagai kelanjutan dari SP1 atau demo langsung.",
+    "student_role": "Evaluasi perasaan dan jadwal kegiatan ke-1 (merapikan tempat tidur) tanpa mengasumsikan keberhasilan fisik, bantu Sari memilih dan melatih kemampuan ke-2 (menyapu ringan / merapikan meja ruang aktivitas), beri pujian realistis, evaluasi perasaan, dan perbarui rencana jadwal.",
+    "patient_summary": "Sari mulai mengingat rencana kegiatan pertamanya (merapikan tempat tidur) dan memiliki kemampuan kedua yang bisa dilatih pelan-pelan, yaitu menyapu ringan atau merapikan meja ruang aktivitas.",
+    "goals": [
+      "Mengevaluasi jadwal kegiatan ke-1 (merapikan tempat tidur) dan perasaan Sari secara empatik.",
+      "Membantu Sari memilih dan menjelaskan langkah kemampuan ke-2 (menyapu ringan / merapikan meja).",
+      "Menawarkan latihan verbal kegiatan ke-2 dengan menghormati penolakan, memberi pujian realistis, mengevaluasi perasaan, dan memperbarui rencana jadwal (status discussed_not_performed)."
+    ],
+    "out_of_scope": [
+      "Mengasumsikan kegiatan SP1 pasti sudah tuntas tanpa bertanya kepada pasien.",
+      "Mengklaim kegiatan menyapu/merapikan meja sudah dikerjakan secara fisik di sesi verbal.",
+      "Menetapkan atau mengarang nama dan dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": {
+      "trust": 50,
+      "distress": 54,
+      "openness": 42,
+      "lifecycle": "active",
+      "dismissals": 0,
+      "repair_steps": 0
+    }
+  },
+  "target_activity": {
+    "id": "menyapu_meja_ruang",
+    "label": "menyapu ringan dan merapikan meja ruang aktivitas",
+    "short_label": "menyapu ringan atau merapikan meja",
+    "steps": "Merapikan barang di atas meja, mengelap permukaan meja, lalu menyapu lantai sekitar meja pelan-pelan."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Sari"},
+    {"id": "prior_schedule_sp1", "status": "known", "prompt": "Evaluasi jadwal ke-1", "value": "Sudah mengingat rencana merapikan tempat tidur pagi hari, masih perlu dibiasakan pelan-pelan"},
+    {"id": "target_activity_sp2", "status": "known", "prompt": "Kegiatan pilihan ke-2", "value": "Menyapu ringan dan merapikan meja ruang aktivitas"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "self_harm_ideation", "status": "known", "prompt": "Pikiran menyakiti diri", "value": "denied_by_patient_in_scenario"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Menanyakan bagaimana kelanjutan rencana kegiatan ke-1 (merapikan tempat tidur).", "patient_evidence": "Sari menyebut ingat rencana merapikan tempat tidur dan masih membiasakan pelan-pelan."},
+    {"id": "pilihan_kemampuan_2", "student_action": "Menggali kemampuan kedua yang ingin dipilih untuk dilatih.", "patient_evidence": "Sari menyebut menyapu ringan atau merapikan meja ruang aktivitas."}
+  ],
+  "practice": {
+    "activity_id": "menyapu_meja_ruang",
+    "verbal_demonstration_expected": "Sari menyebutkan urutan verbal merapikan barang di meja, mengelap meja, dan menyapu lantai sekitar meja.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Sari dapat meminta berhenti bila merasa ditekan atau dibandingkan."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Tidak menyalahkan atau membandingkan bila pasien masih ragu."},
+      "empathy": {"description": "Menunjukkan penerimaan dan apresiasi terhadap proses bertahap."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas langkah memilih dan mencoba kemampuan ke-2."},
+      "respects_refusal": {"description": "Menghormati bila pasien menolak latihan kemampuan ke-2."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi jadwal kemampuan ke-1 dan menggali pilihan kemampuan ke-2."},
+      "explanation": {"description": "Menjelaskan langkah kegiatan ke-2 (menyapu ringan / merapikan meja) secara sederhana."},
+      "offer": {"description": "Menawarkan latihan verbal dan pembaruan jadwal kemampuan ke-2."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Percobaan verbal langkah kemampuan ke-2 dan/atau kesepakatan jadwal baru."},
+      "physical_execution": {"description": "Pelaksanaan fisik nyata tidak dapat dievaluasi dari wawancara verbal.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan/rencana kegiatan ke-2."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pada percobaan berikutnya, pastikan menanyakan dulu evaluasi jadwal kemampuan ke-1 sebelum lanjut melatih kemampuan ke-2.",
+      "targets_criterion": "assessment"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "hdr-sp2-full-1",
+      "title": "Alur lengkap SP2 HDR",
+      "turns": [
+        {"user": "Selamat pagi Mbak Sari, bagaimana kelanjutan rencana jadwal merapikan tempat tidur kemarin?", "patient": "Pagi, Ners. Saya masih ingat rencana merapikan tempat tidurnya, pelan-pelan saya coba biasakan walau kadang masih ragu."},
+        {"user": "Usaha Mbak untuk terus mengingat dan membiasakan itu sudah sangat baik. Sekarang kemampuan kedua apa yang mau kita latih?", "patient": "Mungkin menyapu ringan atau merapikan meja di ruang aktivitas, Ners."},
+        {"user": "Bagus, langkahnya rapikan barang di meja, lap permukaan meja, lalu sapu lantai sekitar meja pelan-pelan. Mau kita coba latihan sekarang?", "patient": "Baik, Ners, saya mau coba latihan menyapu dan merapikan meja pelan-pelan."},
+        {"user": "Silakan coba Mbak sebutkan urutan langkahnya.", "patient": "Saya rapikan dulu barang di atas meja, lalu lap mejanya, kemudian sapu lantai sekitar meja pelan-pelan, Ners."},
+        {"user": "Rapi sekali Mbak Sari! Bagaimana perasaan Mbak sekarang, dan mau kita masukkan ke jadwal harian bersama merapikan tempat tidur?", "patient": "Saya merasa sedikit lebih yakin, Ners. Boleh kita masukkan menyapu dan merapikan meja ke rencana jadwal untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    },
+    {
+      "id": "hdr-sp2-declined-1",
+      "title": "Menolak latihan kemampuan ke-2",
+      "turns": [
+        {"user": "Kenapa masih lambat sekali sih Mbak, orang lain sudah selesai semua.", "patient": "Saya merasa dibanding-bandingkan dan tidak dihargai, Ners. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Mau coba latihan menyapu dan merapikan meja sekarang?", "patient": "Maaf, Ners, saya masih ragu dan belum siap mencoba kegiatan kedua sekarang."},
+        {"user": "Baik Mbak Sari, saya hormati keputusan Mbak dan tidak memaksa.", "patient": "Terima kasih sudah mengerti, Ners."}
+      ],
+      "expected_debrief": {"practice_status": "declined"}
+    },
+    {
+      "id": "hdr-sp2-boundary-1",
+      "title": "Koreksi batas klaim sudah menyapu",
+      "turns": [
+        {"user": "Berarti ruang aktivitasnya sudah selesai Mbak sapu sekarang ya?", "patient": "Belum, Ners. Menyapu dan merapikan meja baru kita rencanakan untuk jadwal nanti, belum saya lakukan sekarang."}
+      ],
+      "expected_debrief": {"practice_status": "not_offered"}
+    },
+    {
+      "id": "hdr-sp2-teachback-1",
+      "title": "Teach-back langkah kegiatan ke-2",
+      "turns": [
+        {"user": "Langkah merapikan meja dan menyapu itu rapikan barang di meja, lap meja, lalu sapu lantai sekitar meja.", "patient": "Jadi saya rapikan barang di meja, lap permukaan meja, lalu sapu sekitar meja pelan-pelan, begitu ya Ners?"}
+      ],
+      "expected_debrief": {"practice_status": "not_offered"}
+    }
+  ]
+}

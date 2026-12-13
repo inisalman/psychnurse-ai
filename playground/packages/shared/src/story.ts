@@ -62,10 +62,17 @@ export interface StoryObjectiveMeta {
   detail: string;
 }
 
+import type { WardCaseDefinition } from "./types.js";
+
 export function getStoryObjectiveMeta(
   step: ShiftStoryStep,
   escortDestination: EscortDestinationId | null,
+  activeCase?: WardCaseDefinition | null,
 ): StoryObjectiveMeta {
+  const patientName = activeCase?.patientName || "pasien";
+  const areaLabel = activeCase?.npcSpawn?.areaLabel || "bangsal";
+  const isOutdoor = activeCase?.npcSpawn?.section !== "indoor";
+
   switch (step) {
     case "report_preceptor":
       return {
@@ -85,8 +92,10 @@ export function getStoryObjectiveMeta(
       return {
         stepNumber: 3,
         totalSteps: 5,
-        shortTitle: "Temui Ardi di Taman Bangsal",
-        detail: "Lewati pintu Selasar selatan menuju dekat Bangku Barat.",
+        shortTitle: `Temui ${patientName} di ${areaLabel}`,
+        detail: isOutdoor
+          ? "Lewati pintu Selasar selatan menuju lokasi pasien di taman."
+          : "Berjalan ke arah Ruang Aktivitas / TAK dan dekati pasien pelan-pelan.",
       };
     case "escort_patient": {
       const destLabel = escortDestination
@@ -95,8 +104,8 @@ export function getStoryObjectiveMeta(
       return {
         stepNumber: 4,
         totalSteps: 5,
-        shortTitle: `Ajak Ardi menuju ${destLabel}`,
-        detail: "Berjalan pelan, Ardi akan mengikuti dari belakang.",
+        shortTitle: `Ajak ${patientName} menuju ${destLabel}`,
+        detail: `Berjalan pelan, ${patientName} akan mengikuti dari belakang.`,
       };
     }
     case "return_debrief":

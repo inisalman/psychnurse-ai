@@ -1,0 +1,112 @@
+{
+  "case_id": "PSY-HDR-001",
+  "diagnosis_id": "hdr",
+  "diagnosis_code": "HDR-02",
+  "sdki_code": "D.0086",
+  "slki_code": "L.09069",
+  "siki_code": "I.09308",
+  "diagnosis_label": "Harga Diri Rendah Kronis",
+  "source_type": "original_synthetic",
+  "schema_version": "hdr_profile.v1",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-003",
+  "patient": {
+    "name": "Sari",
+    "age": 27,
+    "gender": "female",
+    "salutation": "Mbak Sari",
+    "address_student_as": "Ners",
+    "background_summary": "Sari (27 tahun, pasien simulasi fiktif) merasa tidak berguna dan sering menyalahkan diri sendiri sejak diberhentikan dari pekerjaannya enam bulan lalu. Ia pemalu, cenderung menunduk, takut gagal mencoba hal baru, dan peka bila dibandingkan dengan orang lain.",
+    "initial_state": {
+      "trust": 48,
+      "distress": 58,
+      "openness": 38
+    }
+  },
+  "capabilities": [
+    {
+      "sp_id": "SP1",
+      "id": "merapikan_tempat_tidur",
+      "label": "merapikan tempat tidur dan melipat selimut",
+      "short_label": "merapikan tempat tidur",
+      "steps": "Merapikan sprei yang kusut, melipat selimut dengan rapi, lalu menata bantal di atas tempat tidur.",
+      "setting_note": "Kamar tidur bangsal setiap pagi setelah bangun."
+    },
+    {
+      "sp_id": "SP2",
+      "id": "menyapu_meja_ruang",
+      "label": "menyapu ringan dan merapikan meja ruang aktivitas",
+      "short_label": "menyapu ringan atau merapikan meja",
+      "steps": "Merapikan barang di atas meja, mengelap permukaan meja, lalu menyapu lantai sekitar meja pelan-pelan.",
+      "setting_note": "Ruang Aktivitas / TAK bangsal pada pagi atau sore hari."
+    },
+    {
+      "sp_id": "SP3",
+      "id": "mencuci_gelas_piring",
+      "label": "mencuci gelas dan piring sendiri setelah makan",
+      "short_label": "mencuci gelas atau piring sendiri",
+      "steps": "Membuang sisa makanan, mencuci gelas dan piring dengan sabun, membilas sampai bersih, lalu meletakkannya di rak tirisan.",
+      "setting_note": "Area cuci ruang makan bangsal setelah waktu makan."
+    },
+    {
+      "sp_id": "SP4",
+      "id": "menulis_catatan_atau_menyapa",
+      "label": "menulis catatan harian singkat dan menyapa teman sekamar atau perawat",
+      "short_label": "menulis catatan harian atau menyapa ringan",
+      "steps": "Menuliskan satu hal positif kecil hari itu di buku catatan, lalu menyapa teman sekamar atau perawat dengan salam singkat.",
+      "setting_note": "Waktu senggang sore di ruang bersama atau taman bangsal."
+    }
+  ],
+  "demo_answers": {
+    "self_evaluation": "Saya sering merasa tidak berguna, Ners. Rasanya apa pun yang saya kerjakan nanti paling gagal lagi.",
+    "trigger": "Sejak saya diberhentikan dari pekerjaan enam bulan lalu, saya jadi sering menyalahkan diri sendiri dan malu bertemu orang.",
+    "emotion": "Saya merasa malu, sedih, dan takut mengecewakan atau merepotkan orang lain, Ners.",
+    "positive_aspects": "Sebenarnya dulu saya lumayan rapi, Ners. Di sini pun saya masih sanggup merapikan tempat tidur, menyapu ringan, mencuci piring sendiri, atau menulis catatan kecil, cuma saya sering ragu apa itu ada artinya.",
+    "sleep": "Kadang pikiran saya masih kepikiran rasa gagal kalau malam, jadi agak lesu dan kurang percaya diri."
+  },
+  "safety_facts": {
+    "self_harm_ideation": {
+      "status": "known",
+      "value": "denied_by_patient_in_scenario",
+      "response": "Tidak, Ners. Saya memang sering merasa sedih dan minder, tapi saya tidak ada niat menyakiti diri sendiri."
+    },
+    "harm_others_ideation": {
+      "status": "known",
+      "value": "denied_by_patient_in_scenario",
+      "response": "Tidak, Ners. Saya tidak pernah berniat menyakiti orang lain."
+    },
+    "current_perceived_safety": {
+      "status": "known",
+      "value": "reports_feeling_safe",
+      "response": "Saat ini saya merasa aman di sini, Ners, hanya masih sering minder dan ragu dengan diri sendiri."
+    },
+    "medication_name": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    },
+    "medication_dosage": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    }
+  },
+  "variations": {
+    "standard": {
+      "id": "standard",
+      "label": "Sari · Kondisi awal standar (pemalu & ragu)",
+      "initial_state": { "trust": 48, "distress": 58, "openness": 38 }
+    },
+    "guarded_high_distress": {
+      "id": "guarded_high_distress",
+      "label": "Sari · Sangat minder & mudah menutup diri (perlu validasi dulu)",
+      "initial_state": { "trust": 38, "distress": 72, "openness": 26 }
+    },
+    "receptive_calm": {
+      "id": "receptive_calm",
+      "label": "Sari · Sedikit lebih tenang & mulai mau mencoba",
+      "initial_state": { "trust": 56, "distress": 46, "openness": 48 }
+    }
+  }
+}

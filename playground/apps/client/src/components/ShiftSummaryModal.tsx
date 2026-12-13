@@ -1,7 +1,8 @@
 import { useEffect } from "react";
+import { WARD_CASES, getWardCaseById } from "@playground/shared";
 import { useGameStore } from "../store/useGameStore";
 import {
-  SP_OPTIONS,
+  getSpOptionsForCase,
   type SimDebriefCriterion,
 } from "../services/sessionAdapter";
 import { AlertNoticeIcon, CheckMarkIcon, CloseIcon } from "./Icons";
@@ -9,8 +10,10 @@ import { AlertNoticeIcon, CheckMarkIcon, CloseIcon } from "./Icons";
 const CRITERION_LABELS: Record<string, string> = {
   non_judgemental: "Komunikasi Non-Menghakimi",
   empathy: "Empati & Validasi Perasaan",
+  realistic_praise: "Pujian Konkret & Realistis",
   respects_refusal: "Menghormati Penolakan",
   assessment: "Pengkajian Konteks SP",
+  positive_aspects: "Identifikasi Aspek Positif & Kemampuan",
   explanation: "Penjelasan Langkah / Materi",
   offer: "Penawaran Latihan / Rencana",
   willingness: "Kesediaan Pasien",
@@ -135,6 +138,7 @@ function CriterionCard({
 export function ShiftSummaryModal() {
   const open = useGameStore((s) => s.shiftSummaryOpen);
   const profile = useGameStore((s) => s.profile);
+  const activeCaseId = useGameStore((s) => s.activeCaseId);
   const chosenMeetingLocation = useGameStore((s) => s.chosenMeetingLocation);
   const openingApproach = useGameStore((s) => s.openingApproach);
   const sessionTurnCount = useGameStore((s) => s.sessionTurnCount);
@@ -156,22 +160,28 @@ export function ShiftSummaryModal() {
 
   if (!open) return null;
 
+  const activeCase = getWardCaseById(activeCaseId) ?? WARD_CASES[0];
+  const patientName = activeCase.patientName || "Pasien";
+  const patientAge = activeCase.patientAge ? `${activeCase.patientAge} th` : "";
+  const defaultArea = activeCase.npcSpawn?.areaLabel || "Bangsal Jiwa";
+
   const approachSummary =
     openingApproach === "direct_recovered"
-      ? "Sempat langsung mengajak latihan, lalu memperbaiki nada menjadi lebih tenang saat Ardi menjaga jarak."
+      ? `Sempat terburu-buru di awal, lalu memperbaiki nada menjadi lebih tenang saat ${patientName} menjaga jarak.`
       : "Membuka percakapan dengan tenang, memperkenalkan diri, dan meminta izin sebelum duduk menemani.";
 
-  const locationSummary =
-    chosenMeetingLocation || "Taman Bangsal (Bangku Barat)";
+  const locationSummary = chosenMeetingLocation || defaultArea;
 
   const debriefSp = (latestDebrief?.sp || latestSessionMeta?.sp || "SP1") as string;
-  const debriefSpInfo = SP_OPTIONS.find((opt) => opt.id === debriefSp);
+  const debriefSpInfo = getSpOptionsForCase(activeCase.id).find(
+    (opt) => opt.id === debriefSp,
+  );
 
   const completedBeats = [
     "Lapor shift pagi dan membaca catatan handover di Nurse Station",
-    "Mengamati kondisi awal Ardi di Taman Bangsal sebelum menyapa",
+    `Mengamati kondisi awal ${patientName} di ${defaultArea} sebelum menyapa`,
     sessionTurnCount > 0
-      ? `Mendampingi Ardi di ${locationSummary} (${sessionTurnCount} giliran percakapan tercatat)`
+      ? `Mendampingi ${patientName} di ${locationSummary} (${sessionTurnCount} giliran percakapan tercatat)`
       : `Memberi pilihan tempat dan mendampingi sesi di ${locationSummary}`,
     "Menutup pertemuan dengan baik dan kembali melapor ke Ns. Rina",
   ];
@@ -226,7 +236,8 @@ export function ShiftSummaryModal() {
             <p className="mt-0.5 text-xs text-[#415A6B]">
               Mahasiswa:{" "}
               <strong className="text-[#0F2430]">{profile?.name}</strong> |
-              Kasus: Ardi (32 th, Halusinasi Auditori)
+              Kasus: {patientName}
+              {patientAge ? ` (${patientAge}, ${activeCase.diagnosisLabel})` : ` (${activeCase.diagnosisLabel})`}
               {latestSessionMeta?.llmModelLabel
                 ? ` | AI: ${latestSessionMeta.llmModelLabel}`
                 : ""}

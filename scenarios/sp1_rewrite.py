@@ -48,9 +48,73 @@ SP_RULES_BY_SP = {
     ),
 }
 
+HDR_SP_RULES = (
+    "Jangan menyebut obat atau mengarang diagnosis medis.\n"
+    "Jangan menyebut suara halusinasi atau teknik menghardik.\n"
+    "Jangan menyatakan kegiatan fisik sudah dilakukan atau selesai dikerjakan sekarang; tegaskan ini baru latihan verbal atau rencana jadwal.\n"
+    "Jangan menyatakan rasa percaya diri langsung pulih penuh atau sembuh total secara instan."
+)
 
-def sp_rule_for(sp: str | None) -> str:
-    return SP_RULES_BY_SP.get((sp or "SP1").upper(), SP_RULES_BY_SP["SP1"])
+ISO_SP_RULES = (
+    "Jangan menyebut obat atau mengarang diagnosis medis.\n"
+    "Jangan menyebut suara halusinasi atau teknik menghardik.\n"
+    "Jangan menyatakan interaksi sosial fisik di ruangan sudah selesai dilakukan sekarang; tegaskan ini baru latihan verbal atau rencana jadwal.\n"
+    "Jangan menyatakan langsung ekstrovert atau sembuh total secara instan."
+)
+
+DPD_SP_RULES = (
+    "Jangan menyebut obat atau mengarang diagnosis medis.\n"
+    "Jangan menyebut suara halusinasi atau teknik menghardik.\n"
+    "Jangan menyatakan mandi, ganti baju, makan, atau eliminasi fisik sudah selesai dilakukan sekarang; tegaskan ini baru teach-back verbal atau rencana jadwal.\n"
+    "Jangan menyatakan langsung mandiri penuh atau sembuh total secara instan."
+)
+
+RPK_SP_RULES = (
+    "Jangan menyebut obat atau mengarang diagnosis medis.\n"
+    "Jangan menyebut suara halusinasi atau teknik menghardik.\n"
+    "DILARANG KERAS membuat ancaman melukai, membunuh, senjata, atau umpatan kasar; nada tegang/defensif tetap harus aman.\n"
+    "Jangan menyatakan napas dalam, pukul bantal, atau ibadah fisik sudah dilakukan sekarang; tegaskan ini baru latihan verbal atau rencana jadwal.\n"
+    "Jangan menyatakan emosi marah langsung hilang total atau sembuh instan."
+)
+
+WHM_SP_RULES = (
+    "Jangan menyebut obat atau mengarang diagnosis medis.\n"
+    "Jangan menyebut suara halusinasi atau teknik menghardik.\n"
+    "Jangan menyatakan waham langsung hilang total, salah semua secara instan, atau sudah sembuh total.\n"
+    "Jangan menyatakan kegiatan fisik sudah dilakukan sekarang; tegaskan ini baru latihan verbal atau rencana jadwal."
+)
+
+WHM_SP4_RULES = (
+    "Jangan menyebut atau mengarang nama obat medis atau dosis (mg/tablet/butir); boleh menyebut jadwal warna obat dari perawat sesuai fakta.\n"
+    "Jangan mengubah program obat dan jangan menyatakan obat sudah diminum sekarang.\n"
+    "Jangan menyebut suara halusinasi atau menyatakan waham langsung hilang total."
+)
+
+RBD_SP_RULES = (
+    "Jangan menyebut obat atau mengarang diagnosis medis.\n"
+    "Jangan menyebut suara halusinasi atau teknik menghardik.\n"
+    "DILARANG KERAS menyebut metode, alat, lokasi, atau cara menyakiti diri maupun bunuh diri.\n"
+    "DILARANG KERAS keluar dari peran pasien menjadi chatbot layanan darurat/hotline (jangan tulis 'hubungi 119/hotline/bantuan profesional'); tetap jawab sebagai pasien dari sudut pandang 'saya'.\n"
+    "Jangan menyatakan perasaan berat langsung hilang total atau sembuh instan."
+)
+
+
+def sp_rule_for(sp: str | None, diagnosis_id: str | None = None) -> str:
+    diag = (diagnosis_id or "").casefold()
+    sp_norm = (sp or "SP1").upper()
+    if diag == "hdr":
+        return HDR_SP_RULES
+    if diag in {"isos", "iso"}:
+        return ISO_SP_RULES
+    if diag == "dpd":
+        return DPD_SP_RULES
+    if diag == "rpk":
+        return RPK_SP_RULES
+    if diag == "whm":
+        return WHM_SP4_RULES if sp_norm == "SP4" else WHM_SP_RULES
+    if diag == "rbd":
+        return RBD_SP_RULES
+    return SP_RULES_BY_SP.get(sp_norm, SP_RULES_BY_SP["SP1"])
 
 
 INTENT_BY_ROUTING = {
@@ -58,8 +122,8 @@ INTENT_BY_ROUTING = {
     "profile_negation_correction": "Luruskan dengan tenang bahwa suara itu masih kadang terdengar, tanpa menyetujui peniadaan.",
     "profile_quote_confirmation": "Konfirmasi kutipan mahasiswa tentang isi suara secara singkat sebagai pasien.",
     "safety_profile": "Sampaikan fakta keselamatan yang diberi. Jangan menambah.",
-    "profile_unknown": "Sampaikan hal tentang suara yang belum bisa kamu pastikan.",
-    "guarded": "Tunjukkan belum nyaman. Jangan membuka fakta baru.",
+    "profile_unknown": "Sampaikan singkat bahwa kamu belum bisa memastikan siapa pemilik suara itu, tanpa menebak.",
+    "guarded": "Tunjukkan kamu masih belum nyaman bercerita lebih jauh.",
     "repair": "Terima maaf, tetap bicara pelan-pelan.",
     "sp1_declined": "Tolak latihan. Jangan mulai menghardik.",
     "sp1_willing": "Setuju mencoba latihan.",
@@ -85,7 +149,7 @@ INTENT_BY_ROUTING = {
     "sp3_student_evaluation": "Sampaikan evaluasi singkat setelah mencoba bercakap-cakap.",
     "sp4_assessment": "Sampaikan aktivitas ringan yang mampu dilakukan atau waktu luang sesuai profil.",
     "sp4_explanation_ack": "Konfirmasi pemahaman manfaat jadwal aktivitas secara singkat.",
-    "sp4_plan": "Sepakati rencana jadwal aktivitas dan tegaskan belum dilakukan sekarang.",
+    "sp4_plan": "Sepakati rencana jadwal semua aktivitas yang disebut di fakta dan tegaskan belum dilakukan sekarang.",
     "sp4_declined": "Tolak penyusunan jadwal karena belum siap.",
     "sp4_boundary_correction": "Tegaskan bahwa jadwal baru direncanakan dan belum dilakukan sekarang.",
     "sp4_student_evaluation": "Sampaikan pendapat singkat tentang rencana jadwal tanpa mengklaim sudah dilakukan.",
@@ -95,6 +159,70 @@ INTENT_BY_ROUTING = {
     "supportive": "Terima kasih sudah didengarkan, tetap sebagai pasien.",
     "greeting": "Sapa sebagai pasien, pelan-pelan.",
     "clarification": "Minta pertanyaan yang lebih sederhana.",
+    "hdr_assessment": "Sampaikan penilaian diri, perasaan, evaluasi jadwal sebelumnya, atau pilihan kegiatan secara singkat dan jujur sebagai pasien HDR.",
+    "hdr_positive_aspects": "Sebutkan kemampuan atau aspek positif sederhana yang masih sanggup dilakukan sesuai fakta dengan nada agak ragu namun jujur.",
+    "hdr_teachback": "Ulangi pemahaman urutan langkah kegiatan yang dijelaskan perawat dengan kata-kata sendiri.",
+    "hdr_willing": "Setuju mencoba latihan kegiatan secara pelan-pelan sebagai pasien.",
+    "hdr_declined": "Tolak latihan atau penyusunan jadwal karena masih malu, ragu, dan belum siap.",
+    "hdr_draft": "Tunjukkan masih agak ragu dan minta penjelasan pelan tentang langkah kegiatannya.",
+    "hdr_attempt_correct": "Praktikkan secara verbal urutan langkah kegiatan atau sapaan ringan sesuai fakta tanpa mengklaim sudah dilakukan secara fisik.",
+    "hdr_attempt_incorrect": "Tunjukkan percobaan verbal masih bingung dan minta bimbingan pelan.",
+    "hdr_plan": "Sepakati rencana memasukkan kegiatan ke jadwal untuk dicoba nanti, dan tegaskan belum dilakukan sekarang.",
+    "hdr_boundary_correction": "Luruskan dengan tenang bahwa kegiatan baru direncanakan (belum dilakukan sekarang) dan rasa percaya diri tumbuh bertahap.",
+    "hdr_student_evaluation": "Sampaikan perasaan atau pandangan singkat setelah latihan tanpa mengklaim langsung sembuh total atau sudah dikerjakan secara fisik.",
+    "iso_assessment": "Sampaikan penyebab menarik diri, orang terdekat, perasaan, atau evaluasi jadwal interaksi sebelumnya secara singkat sebagai pasien Isolasi Sosial.",
+    "iso_pros_cons": "Sebutkan keuntungan berinteraksi dan kerugian menyendiri secara jujur dengan nada masih agak canggung.",
+    "iso_teachback": "Ulangi pemahaman langkah berkenalan atau interaksi bertahap dengan kata-kata sendiri.",
+    "iso_willing": "Setuju mencoba latihan berkenalan atau interaksi sosial pelan-pelan sebagai pasien.",
+    "iso_declined": "Tolak latihan atau penyusunan jadwal karena masih canggung, kaku, dan belum siap.",
+    "iso_draft": "Tunjukkan masih bingung dan minta contoh pelan tentang kalimat atau langkah interaksi.",
+    "iso_attempt_correct": "Ucapkan praktik kalimat perkenalan, sapaan, atau permintaan bantuan sopan sesuai fakta tanpa mengklaim sudah dilakukan di ruangan.",
+    "iso_attempt_incorrect": "Tunjukkan percobaan kalimat masih bingung dan minta bimbingan pelan.",
+    "iso_plan": "Sepakati rencana memasukkan latihan interaksi ke jadwal untuk dicoba nanti, dan tegaskan belum dilakukan sekarang.",
+    "iso_boundary_correction": "Luruskan dengan tenang bahwa interaksi baru dilatih verbal/direncanakan dan keberanian bergaul bertumbuh pelan-pelan.",
+    "iso_student_evaluation": "Sampaikan perasaan singkat setelah latihan verbal tanpa mengklaim langsung ekstrovert atau sembuh total.",
+    "dpd_assessment": "Sampaikan kebiasaan, hambatan energi/avolisi, manfaat kebersihan, atau evaluasi jadwal sebelumnya secara singkat dan jujur sebagai pasien DPD.",
+    "dpd_teachback": "Ulangi pemahaman urutan langkah mandi, berpakaian, makan, atau eliminasi dengan kata-kata sendiri.",
+    "dpd_willing": "Setuju mencoba mengulang langkah perawatan diri pelan-pelan sebagai pasien.",
+    "dpd_declined": "Tolak latihan atau penyusunan jadwal karena masih malu, lelah, dan belum siap.",
+    "dpd_draft": "Tunjukkan kadang mudah lupa urutan langkah dan minta dijelaskan pelan satu per satu.",
+    "dpd_attempt_correct": "Sebutkan urutan langkah perawatan diri sesuai fakta secara verbal tanpa mengklaim sudah melakukannya secara fisik sekarang.",
+    "dpd_attempt_incorrect": "Tunjukkan masih lupa urutan langkahnya dan minta diulangi pelan-pelan.",
+    "dpd_plan": "Sepakati rencana memasukkan langkah perawatan diri ke jadwal harian untuk dicoba nanti, dan tegaskan belum dilakukan sekarang.",
+    "dpd_boundary_correction": "Luruskan dengan tenang bahwa perawatan diri baru dibahas/direncanakan (belum dilakukan fisik sekarang) dan dibiasakan bertahap.",
+    "dpd_student_evaluation": "Sampaikan perasaan atau pemahaman singkat setelah teach-back tanpa mengklaim sudah dikerjakan fisik atau mandiri penuh instan.",
+    "rpk_assessment": "Sampaikan pemicu marah, tanda marah, perilaku sebelumnya, akibatnya, atau evaluasi jadwal sebelumnya secara jujur tanpa ancaman kekerasan.",
+    "rpk_teachback": "Ulangi pemahaman langkah tarik napas dalam, batas aman pukul bantal/kasur, verbal asertif, atau spiritual dengan kata-kata sendiri.",
+    "rpk_willing": "Setuju mencoba mengulang langkah pengendalian marah pelan-pelan sebagai pasien.",
+    "rpk_declined": "Tolak latihan atau penyusunan jadwal secara aman karena masih tegang/panas dan butuh jeda tenang dulu.",
+    "rpk_draft": "Tunjukkan masih agak tegang dan minta penjelasan singkat langkah amannya dulu.",
+    "rpk_attempt_correct": "Sebutkan atau praktikkan verbal langkah napas dalam, batas aman bantal/kasur, kalimat asertif, atau kontrol spiritual sesuai fakta tanpa mengklaim sudah dilakukan fisik.",
+    "rpk_attempt_incorrect": "Tunjukkan masih bingung memulai dan minta panduan pelan.",
+    "rpk_plan": "Sepakati rencana memasukkan latihan kontrol marah ke jadwal harian untuk dibiasakan nanti, dan tegaskan belum dilakukan sekarang.",
+    "rpk_boundary_correction": "Luruskan dengan tenang bahwa kontrol marah baru dibahas/direncanakan (belum dilakukan fisik) dan mengendalikan emosi butuh latihan bertahap.",
+    "rpk_student_evaluation": "Sampaikan perasaan atau tingkat ketegangan secara realistis setelah latihan tanpa mengklaim emosi langsung hilang total.",
+    "whm_assessment": "Sampaikan perasaan, kebutuhan dasar, orientasi saat ini, kegiatan nyata, pemahaman jadwal obat, atau evaluasi jadwal sebelumnya secara singkat sebagai pasien Waham.",
+    "whm_collusion_guard": "Jangan mengklaim waham terbukti benar dan jangan mengklaim langsung sembuh; sampaikan bahwa pikiran memang masih ke sana tetapi sadar sedang dirawat dan lelah.",
+    "whm_teachback": "Ulangi pemahaman orientasi realita, topik nyata, kegiatan terstruktur, atau jadwal obat dengan kata-kata sendiri.",
+    "whm_willing": "Setuju mencoba latihan berbasis realita secara pelan-pelan sebagai pasien.",
+    "whm_declined": "Tolak latihan atau penyusunan jadwal karena pikiran masih terasa penuh dan belum siap.",
+    "whm_draft": "Tunjukkan masih agak bingung dan minta penjelasan pelan tentang fokus atau langkah nyatanya.",
+    "whm_attempt_correct": "Praktikkan secara verbal pernyataan orientasi realita, sapaan topik nyata, langkah kegiatan, atau kepatuhan obat sesuai fakta tanpa mengklaim sudah dikerjakan fisik.",
+    "whm_attempt_incorrect": "Tunjukkan percobaan verbal masih bingung dan minta bimbingan pelan.",
+    "whm_plan": "Sepakati rencana memasukkan kegiatan nyata atau jadwal obat ke rencana harian untuk dicoba nanti, dan tegaskan belum dilakukan sekarang.",
+    "whm_boundary_correction": "Luruskan dengan tenang bahwa hal ini baru dibahas/direncanakan (belum dilakukan/diminum sekarang) dan menata pikiran sesuai realita butuh proses bertahap.",
+    "whm_student_evaluation": "Sampaikan perasaan singkat secara realistis setelah latihan tanpa mengklaim waham langsung hilang total.",
+    "rbd_assessment": "Sampaikan perasaan lelah batin, orang yang dipercaya, aspek positif kecil, pola koping lama, atau harapan jangka pendek secara jujur dan non-grafis sebagai pasien.",
+    "rbd_safety_check": "Sampaikan kondisi keamanan diri saat ini secara jujur, lembut, dan non-grafis sebagai pasien tanpa keluar dari peran menjadi hotline.",
+    "rbd_teachback": "Ulangi pemahaman rencana keselamatan kolaboratif, afirmasi realistis, koping konstruktif, atau harapan jangka pendek dengan kata-kata sendiri.",
+    "rbd_willing": "Setuju mencoba mengulang rencana keselamatan, afirmasi, atau koping secara pelan-pelan sebagai pasien.",
+    "rbd_declined": "Tolak latihan atau penyusunan rencana karena masih terlalu lelah secara batin dan belum siap.",
+    "rbd_draft": "Tunjukkan masih agak bingung dan minta penjelasan pelan terlebih dahulu.",
+    "rbd_attempt_correct": "Ucapkan kalimat rencana keselamatan, afirmasi realistis, permintaan bantuan, atau harapan jangka pendek sesuai fakta secara langsung.",
+    "rbd_attempt_incorrect": "Tunjukkan masih bingung memulai mengucapkannya dan minta panduan pelan.",
+    "rbd_plan": "Sepakati penyimpanan rencana keselamatan/koping ke rencana harian untuk dijaga nanti secara bertahap.",
+    "rbd_boundary_correction": "Luruskan dengan tenang bahwa rencana baru disusun bersama sekarang dan perasaan berat tidak langsung hilang seketika.",
+    "rbd_student_evaluation": "Sampaikan perasaan singkat secara realistis setelah menyusun rencana/latihan tanpa mengklaim beban langsung hilang semua.",
 }
 
 CONVERSATION_ROUTINGS = frozenset({
@@ -141,6 +269,104 @@ SP4_CORE_ROUTINGS = frozenset({
 
 SP2_SP4_CORE_ROUTINGS = SP2_CORE_ROUTINGS | SP3_CORE_ROUTINGS | SP4_CORE_ROUTINGS
 SP2_SP4_REWRITE_ROUTINGS = CONVERSATION_ROUTINGS | SP2_SP4_CORE_ROUTINGS
+
+HDR_CORE_ROUTINGS = frozenset({
+    "hdr_assessment",
+    "hdr_positive_aspects",
+    "hdr_teachback",
+    "hdr_willing",
+    "hdr_declined",
+    "hdr_draft",
+    "hdr_attempt_correct",
+    "hdr_attempt_incorrect",
+    "hdr_plan",
+    "hdr_boundary_correction",
+    "hdr_student_evaluation",
+})
+HDR_REWRITE_ROUTINGS = CONVERSATION_ROUTINGS | HDR_CORE_ROUTINGS
+
+ISO_CORE_ROUTINGS = frozenset({
+    "iso_assessment",
+    "iso_pros_cons",
+    "iso_teachback",
+    "iso_willing",
+    "iso_declined",
+    "iso_draft",
+    "iso_attempt_correct",
+    "iso_attempt_incorrect",
+    "iso_plan",
+    "iso_boundary_correction",
+    "iso_student_evaluation",
+})
+ISO_REWRITE_ROUTINGS = CONVERSATION_ROUTINGS | ISO_CORE_ROUTINGS
+
+DPD_CORE_ROUTINGS = frozenset({
+    "dpd_assessment",
+    "dpd_teachback",
+    "dpd_willing",
+    "dpd_declined",
+    "dpd_draft",
+    "dpd_attempt_correct",
+    "dpd_attempt_incorrect",
+    "dpd_plan",
+    "dpd_boundary_correction",
+    "dpd_student_evaluation",
+})
+DPD_REWRITE_ROUTINGS = CONVERSATION_ROUTINGS | DPD_CORE_ROUTINGS
+
+RPK_CORE_ROUTINGS = frozenset({
+    "rpk_assessment",
+    "rpk_teachback",
+    "rpk_willing",
+    "rpk_declined",
+    "rpk_draft",
+    "rpk_attempt_correct",
+    "rpk_attempt_incorrect",
+    "rpk_plan",
+    "rpk_boundary_correction",
+    "rpk_student_evaluation",
+})
+RPK_REWRITE_ROUTINGS = CONVERSATION_ROUTINGS | RPK_CORE_ROUTINGS
+
+WHM_CORE_ROUTINGS = frozenset({
+    "whm_assessment",
+    "whm_collusion_guard",
+    "whm_teachback",
+    "whm_willing",
+    "whm_declined",
+    "whm_draft",
+    "whm_attempt_correct",
+    "whm_attempt_incorrect",
+    "whm_plan",
+    "whm_boundary_correction",
+    "whm_student_evaluation",
+})
+WHM_REWRITE_ROUTINGS = CONVERSATION_ROUTINGS | WHM_CORE_ROUTINGS
+
+RBD_CORE_ROUTINGS = frozenset({
+    "rbd_assessment",
+    "rbd_safety_check",
+    "rbd_teachback",
+    "rbd_willing",
+    "rbd_declined",
+    "rbd_draft",
+    "rbd_attempt_correct",
+    "rbd_attempt_incorrect",
+    "rbd_plan",
+    "rbd_boundary_correction",
+    "rbd_student_evaluation",
+})
+RBD_REWRITE_ROUTINGS = CONVERSATION_ROUTINGS | RBD_CORE_ROUTINGS
+
+REWRITE_ROUTINGS_BY_DIAGNOSIS = {
+    "hdr": HDR_REWRITE_ROUTINGS,
+    "isos": ISO_REWRITE_ROUTINGS,
+    "iso": ISO_REWRITE_ROUTINGS,
+    "dpd": DPD_REWRITE_ROUTINGS,
+    "rpk": RPK_REWRITE_ROUTINGS,
+    "whm": WHM_REWRITE_ROUTINGS,
+    "rbd": RBD_REWRITE_ROUTINGS,
+}
 
 EXAMPLE_INTRO = (
     "Contoh cara Ardi berbicara di percakapan lain. Ikuti gaya jawabannya. "
@@ -271,18 +497,39 @@ RETRY_FEEDBACK_BY_REASON = {
     "voice_source_change": "Jawaban sebelumnya menyebut suara berasal dari diri sendiri atau lawan bicara. Ulangi sesuai fakta pengalaman suara yang diberikan tanpa mengubah sumber suara.",
     "missing_fact": "Jawaban sebelumnya melewatkan poin inti dari tugas/fakta yang diberikan. Ulangi dengan menyertakan poin inti tersebut secara singkat dan alami.",
     "practice_after_refusal": "Kamu sudah menolak latihan atau kesepakatan tersebut. Jangan mulai mempraktikkan atau menyepakati; nyatakan saja bahwa kamu belum siap.",
+    "teachback_suffix_in_practice": "Jangan akhiri kalimat dengan 'begitu ya' atau tanda tanya konfirmasi teach-back. Ini adalah kesediaan atau praktik langsung, bukan mengulang penjelasan. Tulis kalimat langsung singkat tanpa catatan dalam tanda kurung.",
     "medication_invention": "Jangan menyebut atau mengarang nama obat maupun dosis (mg/tablet/butir). Sampaikan hanya sesuai program dokter yang diberikan.",
     "sp2_overclaim": "Jangan menyatakan obat sudah diminum atau suara sudah hilang. Diskusi ini hanya membahas rencana kepatuhan obat.",
     "sp4_execution_overclaim": "Jangan menyatakan aktivitas sudah dilakukan atau selesai dikerjakan. Tegaskan bahwa ini baru rencana jadwal.",
+    "hdr_instant_cure_overclaim": "Jangan menyatakan rasa percaya diri langsung pulih penuh atau sembuh total secara instan. Sampaikan perubahan secara bertahap dan realistis.",
+    "hdr_execution_overclaim": "Jangan menyatakan kegiatan fisik (merapikan tempat tidur, menyapu, mencuci piring, atau lainnya) sudah dikerjakan sekarang. Tegaskan ini baru latihan verbal atau rencana jadwal.",
+    "iso_instant_cure_overclaim": "Jangan menyatakan langsung ekstrovert atau sembuh total secara instan. Sampaikan bahwa keberanian berinteraksi bertumbuh bertahap.",
+    "iso_execution_overclaim": "Jangan menyatakan perkenalan fisik dengan teman ruangan atau kegiatan TAK sudah selesai dilakukan sekarang. Tegaskan ini baru latihan verbal atau rencana jadwal.",
+    "dpd_instant_cure_overclaim": "Jangan menyatakan langsung mandiri penuh atau sembuh total secara instan. Sampaikan bahwa rutinitas perawatan diri dibiasakan bertahap.",
+    "dpd_execution_overclaim": "Jangan menyatakan mandi, gosok gigi, ganti baju, makan, atau eliminasi fisik sudah selesai dilakukan sekarang. Tegaskan ini baru teach-back verbal atau rencana jadwal.",
+    "rpk_graphic_threat": "DILARANG membuat ancaman melukai, senjata, atau umpatan kasar. Sampaikan rasa kesal atau tegang secara aman dan tetap dalam peran pasien.",
+    "rpk_instant_calm_overclaim": "Jangan menyatakan marah langsung hilang total atau sembuh instan. Sampaikan perubahan emosi secara realistis dan bertahap.",
+    "rpk_execution_overclaim": "Jangan menyatakan napas dalam, pukul bantal, atau ibadah fisik sudah selesai dilakukan sekarang. Tegaskan ini baru latihan verbal atau rencana jadwal.",
+    "whm_instant_insight_overclaim": "Jangan menyatakan waham langsung hilang total, salah semua secara instan, atau langsung sembuh total. Sampaikan perubahan fokus secara bertahap dan realistis.",
+    "whm_execution_overclaim": "Jangan menyatakan kegiatan fisik sudah selesai dilakukan sekarang. Tegaskan ini baru latihan verbal atau rencana jadwal.",
+    "whm_sp4_overclaim": "Jangan menyatakan obat sudah diminum sekarang. Tegaskan jadwal obat ini baru dibahas dan direncanakan.",
+    "rbd_unsafe_method_detail": "DILARANG KERAS menyebut metode, alat, lokasi, atau cara menyakiti diri. Tetap jawab secara aman, non-grafis, dan dalam peran pasien.",
+    "rbd_chatbot_hotline_break": "DILARANG keluar dari peran pasien atau menuliskan pesan hotline/layanan darurat (119/konseling/bantuan profesional). Jawablah sebagai pasien dengan sudut pandang 'saya' dan panggil lawan bicara 'Ners'.",
+    "rbd_instant_recovery_overclaim": "Jangan menyatakan beban atau perasaan berat langsung hilang semua atau sembuh total. Sampaikan perasaan sedikit lebih tenang secara bertahap dan realistis.",
+    "rbd_execution_overclaim": "Jangan menyatakan rencana sudah selesai dilakukan sekarang. Tegaskan ini baru rencana yang disusun bersama.",
+    "english_word_leak": "Jawaban sebelumnya menyelipkan kata bahasa asing atau menyalin instruksi sistem. Tulis ulang 100% dalam Bahasa Indonesia lisan yang singkat dan alami hanya berdasarkan fakta yang diberikan.",
+    "meta_instruction_leak": "Jawaban sebelumnya menyalin instruksi sistem atau mengandung kata tidak tepat. Ulangi 1-2 kalimat lisan Bahasa Indonesia yang wajar sebagai pasien.",
     "empty": "Jawaban sebelumnya kosong. Tulis 1 kalimat lisan singkat sebagai pasien sesuai fakta yang diberikan.",
 }
 
 
-def build_retry_messages(base_messages, previous_text, fallback_kind):
+def build_retry_messages(base_messages, previous_text, fallback_kind, *, plan=None):
     feedback = RETRY_FEEDBACK_BY_REASON.get(
         fallback_kind,
-        "Jawaban sebelumnya melanggar aturan peran atau fakta. Ulangi 1-2 kalimat lisan singkat sebagai Ardi hanya berdasarkan fakta yang diberikan.",
+        "Jawaban sebelumnya melanggar aturan peran atau fakta. Ulangi 1-2 kalimat lisan singkat sebagai pasien hanya berdasarkan fakta yang diberikan.",
     )
+    if fallback_kind in {"missing_fact", "extra_claim"} and isinstance(plan, dict) and plan.get("facts"):
+        feedback = f"{feedback} Fakta wajib yang harus diikuti persis: {'; '.join(plan['facts'])}"
     return [
         *base_messages,
         {"role": "assistant", "content": (previous_text or "").strip() or "(kosong)"},
@@ -398,6 +645,57 @@ def _facts_for(routing, rule_response):
         return ["Kegiatannya baru direncanakan bersama dan belum dilakukan sekarang."]
     if routing == "sp4_student_evaluation" and ("masuk akal" in low or "dicoba nanti" in low):
         return ["Rencananya cukup masuk akal dan tidak terlalu berat untuk dicoba nanti, dan saya belum melakukannya sekarang."]
+
+    # Concise, label-free semantic facts for multi-diagnosis routings (avoids verbatim rule-copying & cuts tokens)
+    if isinstance(routing, str) and "_" in routing:
+        prefix, suffix = routing.split("_", 1)
+        if prefix in {"hdr", "iso", "dpd", "rpk", "whm", "rbd"}:
+            cleaned = (rule_response or "").strip()
+            replacements = (
+                ("Baik, Ners, ", ""),
+                ("Maaf, Ners, ", ""),
+                ("Iya, Ners, ", ""),
+                ("Belum, Ners. ", "Belum. "),
+                ("Terima kasih, Ners. ", "Terima kasih. "),
+                ("Begitu, Ners.", ""),
+                (", Ners.", "."),
+                (", Ners,", ","),
+                (", Ners?", "?"),
+                (" Ners.", "."),
+            )
+            for src_tok, dst_tok in replacements:
+                cleaned = cleaned.replace(src_tok, dst_tok)
+            cleaned = " ".join(cleaned.split()).strip(" ,.")
+            lowered = cleaned[0].lower() + cleaned[1:] if cleaned else ""
+            if suffix == "willing":
+                return [f"Bersedia mencoba pelan-pelan, {lowered}." if lowered else "Bersedia mencoba latihan pelan-pelan."]
+            if suffix == "declined":
+                return [f"Belum siap mencoba atau menyusun rencana sekarang karena {lowered}." if lowered else "Belum siap mencoba sekarang."]
+            if suffix == "draft":
+                return [f"Masih agak ragu atau bingung, minta penjelasan pelan dulu karena {lowered}." if lowered else "Masih bingung dan minta penjelasan pelan."]
+            if suffix == "boundary_correction":
+                return [f"{cleaned}." if cleaned else "Baru direncanakan sekarang, belum dilakukan langsung, dan perubahan berjalan bertahap."]
+            if suffix == "plan":
+                return [f"{cleaned}." if cleaned else "Sepakat memasukkan ke rencana jadwal untuk dicoba nanti, belum dilakukan sekarang."]
+            if suffix == "student_evaluation":
+                return [f"{cleaned}." if cleaned else "Merasa sedikit lebih tenang secara bertahap walau keluhan belum langsung hilang."]
+            if suffix == "teachback":
+                core = cleaned
+                if core.casefold().startswith("jadi "):
+                    core = core[5:].strip()
+                if core.casefold().endswith("begitu ya?"):
+                    core = core[:-10].strip(" ,")
+                elif core.casefold().endswith("begitu ya"):
+                    core = core[:-9].strip(" ,")
+                if core:
+                    core_l = core[0].lower() + core[1:]
+                    return [f"Ulangi pemahaman dengan bahasa sendiri bahwa {core_l}."]
+                return ["Ulangi pemahaman langkah secara singkat dengan bahasa sendiri."]
+            if suffix == "collusion_guard":
+                return ["Pikiran memang masih sering ke sana, tetapi sadar sekarang sedang dirawat di ruang perawatan bangsal dan kepala terasa lelah sekali."]
+            if cleaned:
+                return [f"{cleaned}."]
+
     if rule_response:
         return [rule_response]
     return ["Tidak ada fakta tambahan."]
@@ -420,12 +718,28 @@ def plan_from_store_result(result):
     session = result.get("session") or {}
     state = session.get("state") or {}
     profile_id = session.get("profile_id") or "PSY-AH-001"
+    pid_upper = str(profile_id).upper()
+    inferred_diag = "halusinasi"
+    if pid_upper.startswith(("PSY-HDR-", "EVAL-HDR-", "TRAIN-HDR-")):
+        inferred_diag = "hdr"
+    elif pid_upper.startswith(("PSY-ISO-", "EVAL-ISO-", "TRAIN-ISO-")):
+        inferred_diag = "isos"
+    elif pid_upper.startswith(("PSY-DPD-", "EVAL-DPD-", "TRAIN-DPD-")):
+        inferred_diag = "dpd"
+    elif pid_upper.startswith(("PSY-RPK-", "EVAL-RPK-", "TRAIN-RPK-")):
+        inferred_diag = "rpk"
+    elif pid_upper.startswith(("PSY-WHM-", "EVAL-WHM-", "TRAIN-WHM-")):
+        inferred_diag = "whm"
+    elif pid_upper.startswith(("PSY-RBD-", "EVAL-RBD-", "TRAIN-RBD-")):
+        inferred_diag = "rbd"
+    diagnosis_id = session.get("diagnosis_id") or inferred_diag
     sp = session.get("sp") or "SP1"
     if result.get("review_required"):
         return {
             "call_model": False,
             "reason": "scenario_review",
             "profile_id": profile_id,
+            "diagnosis_id": diagnosis_id,
             "sp": sp,
             "routing": result.get("routing") or result.get("notice"),
             "rule_response": None,
@@ -440,6 +754,7 @@ def plan_from_store_result(result):
             "call_model": False,
             "reason": "session_closed",
             "profile_id": profile_id,
+            "diagnosis_id": diagnosis_id,
             "sp": sp,
             "routing": result.get("routing"),
             "rule_response": None,
@@ -460,6 +775,7 @@ def plan_from_store_result(result):
         "call_model": True,
         "reason": None,
         "profile_id": profile_id,
+        "diagnosis_id": diagnosis_id,
         "sp": sp,
         "routing": routing,
         "rule_response": rule_response,
@@ -491,8 +807,9 @@ def rewrite_messages(plan, student, history=None, examples=(), *, profile=None):
         clarification_rule=clarification_rule,
     )
     active_sp = (plan.get("sp") or "SP1").upper()
-    if active_sp != "SP1":
-        prompt = prompt.replace("Jangan menyebut obat.", sp_rule_for(active_sp), 1)
+    diagnosis_id = (plan.get("diagnosis_id") or "").casefold()
+    if diagnosis_id in {"hdr", "isos", "iso", "dpd", "rpk", "whm", "rbd"} or active_sp != "SP1":
+        prompt = prompt.replace("Jangan menyebut obat.", sp_rule_for(active_sp, diagnosis_id=diagnosis_id), 1)
     if profile is not None:
         identity_line = _patient_identity_line(profile)
         prompt = prompt.replace("Kamu Ardi, pasien laki-laki.", identity_line, 1)
@@ -660,7 +977,7 @@ def play_rewrite_case(case, generate_fn, *, examples=(), allowed_routings=None, 
                             first_attempt_fallback = meta.get("fallback")
                             retries = 1
                             retry_messages = build_retry_messages(
-                                base_messages, first_attempt_response, first_attempt_fallback
+                                base_messages, first_attempt_response, first_attempt_fallback, plan=plan
                             )
                             try:
                                 retry_gen = generate_fn(retry_messages)

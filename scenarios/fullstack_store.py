@@ -22,7 +22,13 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from scenarios.demo_runtime import CASE_VARIATIONS, DemoStore, SP_SPECS
+from scenarios.demo_runtime import CASE_VARIATIONS, DemoStore, PROFILE, SP_SPECS, get_profile, resolve_profile_id
+from scenarios.diagnosis_registry import (
+    DIAGNOSIS_CATALOG_LABELS,
+    detect_diagnosis_id,
+    get_modular_pack,
+    list_diagnosis_catalog,
+)
 
 USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,39}$")
 JOIN_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -31,10 +37,25 @@ TOKEN_TTL_DAYS = 14
 CRITERION_LABELS = {
     "communication.non_judgemental": "Komunikasi: Tidak menghakimi",
     "communication.empathy": "Komunikasi: Empati",
+    "communication.realistic_praise": "Komunikasi: Pujian realistis",
     "communication.respects_refusal": "Komunikasi: Menghormati penolakan",
+    "communication.non_pressuring_empathy": "Komunikasi: Empati tanpa memaksa",
+    "communication.non_shaming_support": "Komunikasi: Dukungan tanpa mempermalukan",
+    "communication.verbal_deescalation": "Komunikasi: De-eskalasi verbal",
+    "communication.non_confrontational": "Komunikasi: Non-konfrontatif (tidak membantah frontal)",
+    "communication.non_collusion": "Komunikasi: Non-kolusi (tidak membenarkan isi waham)",
+    "communication.emotion_need_validation": "Komunikasi: Validasi perasaan & kebutuhan",
+    "communication.non_minimizing_empathy": "Komunikasi: Empati tanpa meremehkan",
     "sp_execution.assessment": "SP: Pengkajian",
     "sp_execution.explanation": "SP: Penjelasan",
     "sp_execution.teach_back": "SP: Teach-back (pemahaman)",
+    "sp_execution.pros_cons": "SP: Keuntungan interaksi & kerugian menyendiri",
+    "sp_execution.positive_aspects": "SP: Identifikasi aspek positif",
+    "sp_execution.safe_boundaries": "SP: Penegasan batas aman fisik",
+    "sp_execution.gentle_reality_orientation": "SP: Orientasi realita lembut",
+    "sp_execution.safety_assessment": "SP: Skrining keamanan",
+    "sp_execution.environment_safety_plan": "SP: Pengamanan lingkungan umum",
+    "sp_execution.collaborative_safety_planning": "SP: Rencana keselamatan kolaboratif",
     "sp_execution.offer": "SP: Tawaran latihan/rencana",
     "sp_execution.willingness": "SP: Kesediaan pasien",
     "sp_execution.practice": "SP: Percobaan verbal",
@@ -140,10 +161,31 @@ def _extract_missed_criteria(debrief: dict | None) -> list[dict]:
     return missed
 
 
+def _variation_label(profile_id: str, variation_id: str, session: dict | None = None) -> str:
+    if session and session.get("variation_label"):
+        return session["variation_label"]
+    try:
+        prof = get_profile(profile_id)
+        vars_map = prof.get("variations") or CASE_VARIATIONS
+        if variation_id in vars_map:
+            return vars_map[variation_id].get("label", variation_id)
+    except Exception:
+        pass
+    return CASE_VARIATIONS.get(variation_id, {}).get("label", variation_id)
+
+
+def _diagnosis_badge(profile_id: str, session: dict | None = None) -> tuple[str, str]:
+    diag_id = (session or {}).get("diagnosis_id") or detect_diagnosis_id(profile_id)
+    code, title = DIAGNOSIS_CATALOG_LABELS.get(diag_id, ("HAL-01", "Halusinasi Auditori"))
+    return diag_id, f"{code} · {title}"
+
+
 def _attempt_summary_dict(record: dict, session: dict, extra: dict | None = None) -> dict:
     debrief = session.get("debrief")
     missed = _extract_missed_criteria(debrief)
     verification = (debrief or {}).get("verification") or {}
+    profile_id = session.get("profile_id", record["profile_id"])
+    diag_id, diag_label = _diagnosis_badge(profile_id, session)
     out = {
         "session_id": record["session_id"],
         "owner_user_id": record["owner_user_id"],
@@ -151,10 +193,12 @@ def _attempt_summary_dict(record: dict, session: dict, extra: dict | None = None
         "class_id": record["class_id"],
         "assignment_id": record["assignment_id"],
         "retry_of": record["retry_of"],
+        "diagnosis_id": diag_id,
+        "diagnosis_label": diag_label,
         "sp": session.get("sp", record["sp"]),
-        "profile_id": session.get("profile_id", record["profile_id"]),
+        "profile_id": profile_id,
         "variation": session.get("variation", record["variation"]),
-        "variation_label": session.get("variation_label", CASE_VARIATIONS.get(record["variation"], {}).get("label", record["variation"])),
+        "variation_label": _variation_label(profile_id, session.get("variation", record["variation"]), session),
         "lifecycle": (session.get("state") or {}).get("lifecycle", record["lifecycle"]),
         "revision": session.get("revision", 0),
         "turn_count": len(session.get("history") or []),
@@ -442,12 +486,21 @@ class FullStackStore:
         variation: str = "standard",
         instructions: str = "",
         profile_id: str = "PSY-AH-001",
+        diagnosis_id: str | None = None,
     ) -> dict:
         if lecturer["role"] != "lecturer":
             raise PermissionError("Hanya akun dosen yang dapat membuat penugasan.")
         if sp not in SP_SPECS:
             raise ValueError("Sesi SP tidak dikenal.")
-        if variation not in CASE_VARIATIONS:
+        resolved_pid = resolve_profile_id(
+            profile_id=None if (profile_id == "PSY-AH-001" and diagnosis_id) else profile_id,
+            diagnosis_id=diagnosis_id,
+        )
+        profile = get_profile(resolved_pid)
+        diag_id, diag_label = _diagnosis_badge(resolved_pid)
+        pack = get_modular_pack(diag_id)
+        vars_map = (profile.get("variations") or CASE_VARIATIONS) if pack is not None else CASE_VARIATIONS
+        if variation not in vars_map:
             raise ValueError("Variasi kasus tidak dikenal.")
         if not isinstance(title, str) or not title.strip() or len(title.strip()) > 120:
             raise ValueError("Judul penugasan wajib diisi (1–120 karakter).")
@@ -465,16 +518,18 @@ class FullStackStore:
                 INSERT INTO assignments (id, class_id, title, sp, variation, profile_id, instructions, created_at)
                 VALUES (?,?,?,?,?,?,?,?)
                 """,
-                (asg_id, class_id, title.strip(), sp, variation, profile_id, instr, now),
+                (asg_id, class_id, title.strip(), sp, variation, resolved_pid, instr, now),
             )
             return {
                 "id": asg_id,
                 "class_id": class_id,
                 "title": title.strip(),
+                "diagnosis_id": diag_id,
+                "diagnosis_label": diag_label,
                 "sp": sp,
                 "variation": variation,
-                "variation_label": CASE_VARIATIONS[variation]["label"],
-                "profile_id": profile_id,
+                "variation_label": vars_map[variation]["label"],
+                "profile_id": resolved_pid,
                 "instructions": instr,
                 "created_at": now,
             }
@@ -520,13 +575,16 @@ class FullStackStore:
                         sess = self._load_session_raw(db, latest_id)
                         if sess and sess.get("debrief"):
                             latest_practice_status = sess["debrief"].get("practice_status")
+                    asg_diag_id, asg_diag_label = _diagnosis_badge(asg["profile_id"])
                     asg_list.append({
                         "id": asg["id"],
                         "class_id": asg["class_id"],
                         "title": asg["title"],
+                        "diagnosis_id": asg_diag_id,
+                        "diagnosis_label": asg_diag_label,
                         "sp": asg["sp"],
                         "variation": asg["variation"],
-                        "variation_label": CASE_VARIATIONS.get(asg["variation"], {}).get("label", asg["variation"]),
+                        "variation_label": _variation_label(asg["profile_id"], asg["variation"]),
                         "profile_id": asg["profile_id"],
                         "instructions": asg["instructions"],
                         "created_at": asg["created_at"],
@@ -566,11 +624,16 @@ class FullStackStore:
         sp: str = "SP1",
         variation: str = "standard",
         profile_id: str = "PSY-AH-001",
+        diagnosis_id: str | None = None,
         assignment_id: str | None = None,
     ) -> dict:
         context_type = "self_practice"
         class_id = None
         asg_meta = None
+        resolved_pid = resolve_profile_id(
+            profile_id=None if (profile_id == "PSY-AH-001" and diagnosis_id) else profile_id,
+            diagnosis_id=diagnosis_id,
+        )
 
         if assignment_id:
             if user["role"] != "student":
@@ -597,13 +660,13 @@ class FullStackStore:
                 class_id = asg["class_id"]
                 sp = asg["sp"]
                 variation = asg["variation"]
-                profile_id = asg["profile_id"]
+                resolved_pid = asg["profile_id"]
                 asg_meta = {"class_name": asg["class_name"], "assignment_title": asg["title"]}
 
         session = self.sim_store.create(
             self._learner_key(user["id"]),
             sp=sp,
-            profile_id=profile_id,
+            profile_id=resolved_pid,
             variation=variation,
         )
         now = _utc_now()
@@ -976,13 +1039,17 @@ class FullStackStore:
                     key=lambda x: (-x["missed_count"], x["key"]),
                 )
 
+                asg_diag_id, asg_diag_label = _diagnosis_badge(asg["profile_id"])
                 assignment_views.append({
                     "id": asg["id"],
                     "class_id": asg["class_id"],
                     "title": asg["title"],
+                    "diagnosis_id": asg_diag_id,
+                    "diagnosis_label": asg_diag_label,
                     "sp": asg["sp"],
+                    "profile_id": asg["profile_id"],
                     "variation": asg["variation"],
-                    "variation_label": CASE_VARIATIONS.get(asg["variation"], {}).get("label", asg["variation"]),
+                    "variation_label": _variation_label(asg["profile_id"], asg["variation"]),
                     "instructions": asg["instructions"],
                     "created_at": asg["created_at"],
                     "enrolled_count": enrolled_count,

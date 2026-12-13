@@ -10,11 +10,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from scenarios.demo_runtime import DemoStore, ROOT
+from scenarios.demo_runtime import CASE_VARIATIONS, DemoStore, PROFILE, ROOT, SP_SPECS
+from scenarios.diagnosis_registry import list_diagnosis_catalog
 from scenarios.live_rewrite import LiveRewriteAdapter
 
 
 def make_handler(store, *, status_info=None):
+    diagnoses_catalog = list_diagnosis_catalog(SP_SPECS, PROFILE, CASE_VARIATIONS)
     runtime_status = status_info or {
         "ok": True,
         "service": "psychnurse-demo",
@@ -22,6 +24,9 @@ def make_handler(store, *, status_info=None):
         "llm_enabled": False,
         "llm_model": None,
         "allowed_sps": ["SP1", "SP2", "SP3", "SP4"],
+        "supported_diagnoses": [d["id"] for d in diagnoses_catalog],
+        "supported_profiles": [d["profile_id"] for d in diagnoses_catalog],
+        "diagnoses": diagnoses_catalog,
         "rewrite_sp_core": False,
     }
 
@@ -56,7 +61,14 @@ def make_handler(store, *, status_info=None):
                 if not isinstance(data, dict):
                     raise ValueError("Permintaan harus berupa objek")
                 if self.path == "/api/create":
-                    result = store.create(data["learner"], data.get("sp", "SP1"), variation=data.get("variation", "standard"))
+                    result = store.create(
+                        data["learner"],
+                        data.get("sp", "SP1"),
+                        profile_id=data.get("profile_id", "PSY-AH-001"),
+                        variation=data.get("variation", "standard"),
+                        case_id=data.get("case_id"),
+                        diagnosis_id=data.get("diagnosis_id"),
+                    )
                 elif self.path == "/api/load":
                     result = store.load(data["id"], data["learner"])
                 elif self.path == "/api/action":
@@ -78,7 +90,7 @@ def build_parser():
         default=None,
         help="Opsional: URL server OpenAI-compatible (mis. http://127.0.0.1:8081) untuk mode rewrite.",
     )
-    parser.add_argument("--llm-model", default="student-qwen3-1.7b-sp1-sp4-v2")
+    parser.add_argument("--llm-model", default="student-qwen3-1.7b-all7-v1")
     parser.add_argument("--llm-max-retries", type=int, default=1, choices=[0, 1])
     parser.add_argument(
         "--llm-sps",
@@ -88,7 +100,7 @@ def build_parser():
     parser.add_argument(
         "--llm-rewrite-sp-core",
         action="store_true",
-        help="Izinkan LLM me-rewrite turn inti sp2_*/sp3_*/sp4_* (khusus untuk student v2 yang sudah lulus release gate SP2-SP4).",
+        help="Izinkan LLM me-rewrite turn inti SP1–SP4 lintas 7 diagnosis.",
     )
     return parser
 
@@ -115,6 +127,7 @@ if __name__ == "__main__":
         if args.llm_url
         else "DETERMINISTIC RULES BASELINE"
     )
+    diagnoses_catalog = list_diagnosis_catalog(SP_SPECS, PROFILE, CASE_VARIATIONS)
     status_info = {
         "ok": True,
         "service": "psychnurse-demo",
@@ -122,6 +135,9 @@ if __name__ == "__main__":
         "llm_enabled": bool(args.llm_url),
         "llm_model": args.llm_model if args.llm_url else None,
         "allowed_sps": list(sorted(parsed_sps)),
+        "supported_diagnoses": [d["id"] for d in diagnoses_catalog],
+        "supported_profiles": [d["profile_id"] for d in diagnoses_catalog],
+        "diagnoses": diagnoses_catalog,
         "rewrite_sp_core": bool(args.llm_rewrite_sp_core) if args.llm_url else False,
     }
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(store, status_info=status_info))

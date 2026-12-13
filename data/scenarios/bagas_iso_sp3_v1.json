@@ -1,0 +1,100 @@
+{
+  "schema_version": "iso_sp.v1",
+  "diagnosis_id": "isos",
+  "diagnosis_code": "ISO-03",
+  "sdki_code": "D.0121",
+  "sp_id": "SP3",
+  "skill_id": "iso_komunikasi_kelompok_kecil",
+  "profile_id": "PSY-ISO-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-004",
+  "source_ids": ["SRC-ISO-001", "SRC-ISO-002", "SRC-ISO-003", "SRC-ISO-007"],
+  "evidence_ids": ["EV-ISO-001", "EV-ISO-006", "EV-ISO-009"],
+  "briefing": {
+    "title": "SP3 Bagas (ISO): evaluasi jadwal dan latihan komunikasi di kelompok kecil atau kegiatan TAK",
+    "setting": "Ruang aktivitas bangsal jiwa. Bagas, laki-laki 24 tahun, pasien simulasi fiktif dengan Isolasi Sosial (SDKI D.0121).",
+    "student_role": "Evaluasi rencana jadwal SP1–SP2, validasi rasa canggung menghadapi kelompok kecil, jelaskan dan latih secara verbal kalimat pembuka dan berbagi topik ringan di kelompok kecil (TAK), beri pujian realistis, evaluasi perasaan, dan perbarui jadwal.",
+    "patient_summary": "Bagas mulai terbiasa dengan ide menyapa 1–2 orang, namun masih merasa grogi bila harus berbicara di depan kelompok kecil 3–5 orang saat kegiatan TAK.",
+    "goals": [
+      "Mengevaluasi rencana jadwal SP1–SP2 dan memvalidasi kecemasan berbicara di kelompok kecil.",
+      "Menjelaskan dan melatih peran verbal menyapa serta berbagi topik ringan di kelompok kecil.",
+      "Memberi pujian realistis, mengevaluasi perasaan, dan memperbarui rencana jadwal harian."
+    ],
+    "out_of_scope": [
+      "Menganggap simulasi verbal 1-lawan-1 sebagai bukti pelaksanaan TAK fisik.",
+      "Mengejek atau memaksa berbicara panjang di depan banyak orang.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 52, "distress": 50, "openness": 42, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "iso_komunikasi_kelompok_kecil",
+    "label": "menyapa dan berbagi topik ringan di kelompok kecil atau kegiatan TAK",
+    "short_label": "bercakap di kelompok kecil",
+    "steps": "Duduk di lingkaran kelompok kecil, memberi salam ke semuanya, mendengarkan giliran teman, lalu berbagi satu topik ringan seperti hobi menggambar."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Bagas"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP2", "value": "Rencana interaksi 1–2 orang sudah dibahas, masih merasa grogi menghadapi kelompok kecil"},
+    {"id": "target_activity_sp3", "status": "known", "prompt": "Latihan SP3", "value": "Menyapa dan berbagi satu topik ringan di kelompok kecil / TAK"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi rencana jadwal interaksi sebelumnya.", "patient_evidence": "Bagas menyampaikan progres rencana sebelumnya masih butuh pengingat."},
+    {"id": "kesiapan_kelompok_kecil", "student_action": "Menggali rasa canggung atau topik ringan untuk kelompok kecil.", "patient_evidence": "Bagas menyebut masih agak grogi tapi nyaman bercerita tentang menggambar."}
+  ],
+  "practice": {
+    "activity_id": "iso_komunikasi_kelompok_kecil",
+    "verbal_demonstration_expected": "Bagas mempraktikkan kalimat menyapa kelompok kecil dan berbagi satu topik ringan secara verbal.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika ditekan terus, Bagas dapat meminta mengakhiri sesi."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Tidak memaksa atau menyindir rasa grogi pasien."},
+      "empathy": {"description": "Memvalidasi kecemasan saat bergabung di kelompok kecil."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas keberanian verbal pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap mencoba."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi rencana sebelumnya dan kesiapan masuk kelompok kecil."},
+      "explanation": {"description": "Menjelaskan langkah sederhana menyapa dan berbagi topik di kelompok kecil."},
+      "offer": {"description": "Menawarkan latihan verbal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Percobaan verbal menyapa kelompok kecil dan/atau pembaruan jadwal."},
+      "physical_execution": {"description": "Keikutsertaan fisik di TAK nyata di luar sesi.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan atau rencana jadwal."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Validasi rasa grogi pasien di kelompok kecil dan tegaskan bahwa latihan peran ini adalah persiapan sebelum mengikuti kelompok kecil nanti.",
+      "targets_criterion": "empathy"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "iso-sp3-full-1",
+      "title": "Alur lengkap SP3 Isolasi Sosial",
+      "turns": [
+        {"user": "Selamat pagi Mas Bagas, bagaimana perkembangan rencana interaksi sebelumnya?", "patient": "Pagi, Ners. Masih terus saya ingat, tapi kalau ikut kelompok kecil saya masih agak grogi."},
+        {"user": "Wajar sekali Mas. Di kelompok kecil cukup beri salam, sebut nama, lalu bagikan satu topik ringan seperti hobi menggambar. Mau kita latih pelan-pelan?", "patient": "Baik, Ners, saya mau coba latihan bicara singkat untuk kelompok kecil."},
+        {"user": "Silakan coba Mas ucapkan seolah sedang menyapa teman di kelompok kecil.", "patient": "Selamat pagi semuanya, saya Bagas. Hari ini saya ikut duduk di sini, kalau saya biasanya suka menggambar pemandangan."},
+        {"user": "Bagus sekali Mas Bagas, suaranya sudah tenang dan jelas. Bagaimana perasaannya sekarang dan mau kita masukkan ke rencana jadwal?", "patient": "Terima kasih, Ners. Agak deg-degan tapi terasa lebih siap untuk dicoba nanti, boleh dimasukkan ke rencana jadwal."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

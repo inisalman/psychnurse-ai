@@ -1,0 +1,44 @@
+[
+  {
+    "source_id": "SRC-KTI-ISO-01",
+    "citation": "Nabilah, R. P. (2019). Asuhan Keperawatan Pada Tn. D dengan Masalah Utama Isolasi Sosial di Ruang Sadewa RS. Dr. H. Marzoeki Mahdi Bogor [Karya Tulis Ilmiah, Program Studi DIII Keperawatan]. Jakarta: Jurusan Keperawatan, Politeknik Kesehatan Kementerian Kesehatan Jakarta I.",
+    "doi": null,
+    "url": null,
+    "source_type": "diploma_nursing_case_study_kti",
+    "retrieved_on": "2026-12-07",
+    "access_observation": "Salinan PDF hasil scan 159 halaman diberikan langsung oleh pengguna untuk diekstrak menjadi dataset referensi kasus klinis terstruktur. OCR dilakukan per halaman dengan verifikasi visual PNG untuk tabel pengkajian, pohon masalah, dan catatan perkembangan SOAP. Teks mentah OCR disimpan lokal di data/raw/kti_v1/ (gitignored).",
+    "rights_observation": "Karya Tulis Ilmiah mahasiswa berhak cipta dan memuat studi kasus pasien nyata (teridentifikasi hanya dengan inisial Tn. D). Tidak memiliki izin redistribusi atau izin training AI; hanya digunakan sebagai referensi internal desain skenario, rubrik, dan evaluasi.",
+    "limitations": "Kualitas hasil scan dan ketidakkonsistenan penulisan tahun/ruangan pada beberapa halaman naskah asli; seluruh naskah SP merupakan rencana tertulis ucapan perawat (template script) tanpa transkrip respons verbal aktual klien; perlu review klinis Ns. Salman Al Farisi, S.Kep.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false
+  },
+  {
+    "source_id": "SRC-KTI-RPK-01",
+    "citation": "Rohadi, U. S. (2019). Asuhan Keperawatan Pada Ny. A Dengan Risiko Perilaku Kekerasan Di Ruang Utari RS. Dr. H. Marzoeki Mahdi Bogor [Karya Tulis Ilmiah, Program Studi DIII Keperawatan]. Jakarta: Jurusan Keperawatan, Politeknik Kesehatan Kementerian Kesehatan Jakarta I.",
+    "doi": null,
+    "url": null,
+    "source_type": "diploma_nursing_case_study_kti",
+    "retrieved_on": "2026-12-07",
+    "access_observation": "Salinan PDF hasil scan 180 halaman diberikan langsung oleh pengguna untuk diekstrak menjadi dataset referensi kasus klinis terstruktur. OCR dilakukan per halaman dengan verifikasi visual PNG untuk checkbox pengkajian, genogram, pohon masalah, dan seluruh tabel catatan perkembangan SOAP (p167–176). Teks mentah OCR disimpan lokal di data/raw/kti_v1/ (gitignored).",
+    "rights_observation": "Karya Tulis Ilmiah mahasiswa berhak cipta dan memuat studi kasus pasien nyata (teridentifikasi hanya dengan inisial Ny. A). Tidak memiliki izin redistribusi atau izin training AI; hanya digunakan sebagai referensi internal desain skenario, rubrik, dan evaluasi.",
+    "limitations": "Terdapat ketidakkonsistenan tahun pada catatan perkembangan dan SP naskah asli (tertulis 2017/2018 padahal perawatan April 2019), serta obat yang dihentikan terkait kehamilan 19 minggu masih muncul di naskah SP2; seluruh SP berupa template ucapan perawat saja; perlu review klinis.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false
+  },
+  {
+    "source_id": "SRC-KTI-DPD-01",
+    "citation": "Syarah, S. (2017). Asuhan Keperawatan pada Tn. I yang Mengalami Gangguan Jiwa dengan Defisit Perawatan Diri di Ruang Antareja RS. Dr. H. Marzoeki Mahdi Bogor [Karya Tulis Ilmiah, Program Studi DIII Keperawatan]. Jakarta: Jurusan Keperawatan, Politeknik Kesehatan Kementerian Kesehatan Jakarta I.",
+    "doi": null,
+    "url": null,
+    "source_type": "diploma_nursing_case_study_kti",
+    "retrieved_on": "2026-12-07",
+    "access_observation": "Salinan PDF hasil scan 198 halaman diberikan langsung oleh pengguna untuk diekstrak menjadi dataset referensi kasus klinis terstruktur. OCR dilakukan per halaman dengan verifikasi visual PNG untuk pohon masalah, pengkajian, dan seluruh 29 halaman isi catatan perkembangan SOAP (p152–184). Halaman SP DPD yang berulang antarhari telah dideduplikasi dan dicatat pada source_pages. Teks mentah OCR disimpan lokal di data/raw/kti_v1/ (gitignored).",
+    "rights_observation": "Karya Tulis Ilmiah mahasiswa berhak cipta dan memuat studi kasus pasien nyata (teridentifikasi hanya dengan inisial Tn. I). Nomor rekam medis (No.CM) yang sempat muncul di lembar asli telah dibuang total. Tidak memiliki izin redistribusi atau izin training AI; hanya digunakan sebagai referensi internal desain skenario, rubrik, dan evaluasi.",
+    "limitations": "Terdapat beberapa salah ketik tanggal/bulan dan label SP pada naskah asli KTI (mis. SP3 Isolasi Sosial berlabel 'SP 2' di p150, jam tidak dicantumkan pada catatan perkembangan); seluruh SP berupa template ucapan perawat saja; perlu review klinis.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false
+  }
+]

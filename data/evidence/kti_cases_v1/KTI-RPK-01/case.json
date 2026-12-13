@@ -1,0 +1,317 @@
+{
+  "case_id": "KTI-RPK-01",
+  "source_id": "SRC-KTI-RPK-01",
+  "record_type": "kti_case",
+  "client": {
+    "initial": "Ny. A",
+    "sex": "P",
+    "age": 24,
+    "marital_status": "Menikah",
+    "education": "SMK",
+    "occupation": "Tidak bekerja (sempat bekerja sebagai penjaga toko baju)",
+    "religion": "Islam",
+    "ward": "Utari",
+    "admission_context": "Masuk IGD RSMM tanggal 31 Maret 2019 diantar keluarga karena sudah 3 hari menunjukkan marah-marah verbal, memukul alat rumah tangga, bermain air dan sabun, bicara/tertawa sendiri, tidak mau mandi, bicara kacau, mondar-mandir, gelisah, menyobek dan menggunting foto/kertas, serta kurang nafsu makan. Awalnya dirawat di Ruang Kresna Wanita (ruang gawat), kemudian pindah ke Ruang Utari (ruang tenang) pada 8 April 2019. Pengkajian dilakukan 9 April 2019; saat dirawat klien sedang hamil G1P0A0 usia kehamilan 19 minggu."
+  },
+  "primary_diagnosis": {
+    "label_kti": "Risiko Perilaku Kekerasan",
+    "project_code": "RPK-06",
+    "sdki": "D.0146"
+  },
+  "nursing_diagnoses_prioritized": [
+    "Risiko Perilaku Kekerasan",
+    "Gangguan Persepsi Sensori: Halusinasi Pendengaran",
+    "Isolasi Sosial",
+    "Harga Diri Rendah Kronis",
+    "Risiko Cedera pada Janin"
+  ],
+  "medical_diagnosis": "Skizofrenia Paranoid",
+  "assessment": {
+    "reason_for_admission": "Klien masuk tanggal 31 Maret 2019 diantar keluarga ke IGD RSMM karena selama 3 hari di rumah menunjukkan gejala marah-marah verbal, memukul alat rumah tangga, sering bermain air dan sabun, bicara dan tertawa sendiri, tidak mau mandi, bicara kacau, mondar-mandir, gelisah, menyobek dan menggunting foto serta kertas, dan kurang nafsu makan. Dirawat di Ruang Kresna Wanita lalu dipindahkan ke Ruang Utari pada 8 April 2019.",
+    "predisposing_factors": {
+      "past_mental_illness": "Pernah mengalami gangguan jiwa sebelumnya sejak tahun 2010, dirawat selama 7 hari di Yayasan Sindang karena depresi setelah ibunya meninggal; didiagnosis bipolar dan mengonsumsi Depakote 500 mg selama 9 tahun. Terakhir dirawat pada 22 Maret 2019 di Ruang Abimanyu dengan diagnosis medis Skizofrenia Paranoid.",
+      "previous_treatment": "Kurang berhasil (klien mengaku tidak pernah putus obat dan pada perawatan sebelumnya pulang dalam kondisi membaik atas persetujuan dokter, namun kambuh kembali dalam hitungan hari).",
+      "trauma": [
+        {
+          "type": "Aniaya fisik",
+          "role": "korban",
+          "age": 22,
+          "detail": "Pernah diikat tangan dan kakinya serta dipukul oleh satpam di ruangan sebelumnya sehingga menyebabkan sakit; klien merasa sangat kesal dan benci bila mengingatnya."
+        },
+        {
+          "type": "Penolakan",
+          "role": "korban",
+          "age": 14,
+          "detail": "Pernah mengalami penolakan oleh seorang pria saat SMP."
+        }
+      ],
+      "family_history": "Tidak ada anggota keluarga yang pernah atau sedang mengalami gangguan jiwa menurut pengakuan klien.",
+      "unpleasant_experience": "1) Ditinggal meninggal oleh ibu kandung untuk selama-lamanya; 2) Sering dimarahi kakaknya yang galak dan merasa kakaknya tidak mau mengurusnya serta menyerahkannya kepada suaminya, sehingga klien kesal, gelisah, dan melempar alat rumah tangga; 3) Pernah diikat tangan dan kaki serta dipukul oleh satpam; 4) Sering diejek temannya dengan sebutan 'kuntet' karena bertubuh pendek sehingga klien dendam, malu, dan memilih menyendiri di kamar."
+    },
+    "precipitating_factors": "Klien merasa disantet oleh temannya yang menyukai dirinya, konflik dan perasaan kesal terhadap kakaknya yang sering memarahi, beban pikiran/frustrasi pascakehilangan ibu, serta ejekan dari temannya; gejala kambuh 3 hari di rumah pascapulang rawat 22 Maret 2019.",
+    "physical": {
+      "vital_signs": {
+        "bp_mmhg": "91/70",
+        "hr_bpm": 82,
+        "temp_c": 36.0,
+        "rr_rpm": 18
+      },
+      "height_weight": "TB 155 cm, BB 45 kg",
+      "complaints": "Sedikit mual (tidak ada keluhan fisik lain yang dicentang pada form). Klien hamil G1P0A0; USG menunjukkan gravida 19 minggu, berat janin 253 g, panjang janin 15,3 cm, DJJ 130 x/menit. Hasil lab 1 April 2019: Hb 10,2 g/dL (rendah; rujukan 12-14), Ht 40%, Leukosit 7,98 x 10^3/uL, Trombosit 294 x 10^3/uL, SGOT 20 U/L, SGPT 21 U/L, Ureum 19,2 mg/dL, Kreatinin 0,51 mg/dL, Glukosa sewaktu 83 mg/dL."
+    },
+    "psychosocial": {
+      "genogram_summary": "Klien perempuan usia 24 tahun, anak ketiga dari 3 bersaudara (memiliki dua kakak laki-laki), sedang hamil anak pertama. Ibu kandung sudah meninggal, ayah menikah lagi dengan ibu tiri. Klien sudah menikah dan tinggal serumah bersama ayah, ibu tiri, dan suaminya. Pengambil keputusan dalam keluarga adalah suami dan ayah secara musyawarah; sumber ekonomi dari suami; pola komunikasi keluarga dinilai baik.",
+      "self_concept": {
+        "body_image": "Menyukai seluruh bagian tubuhnya, terutama bagian pinggul dan dada.",
+        "identity": "Mampu menyebutkan nama dan asalnya; merasa puas sebagai wanita karena sebentar lagi akan menjadi ibu.",
+        "role": "Sebagai anak dan istri saat di rumah.",
+        "ideal": "Berharap bisa sembuh dan kembali berkumpul bersama keluarga dan suami.",
+        "self_esteem": "Merasa malu dan minder karena kondisinya saat ini serta teringat ejekan temannya yang menyebut dirinya 'kuntet'."
+      },
+      "social_relations": {
+        "significant_other": "Keluarga, suami, dan calon anak yang sedang dikandung.",
+        "group_participation": "Sebelumnya sering mengikuti pengajian dan aktif di karang taruna; setelah menikah mengikuti pengajian 2 kali sebulan. Saat di rumah sakit jarang mengikuti kegiatan seperti senam dan TAK karena merasa sebagian orang tidak mengerti kondisinya.",
+        "barriers": "Di rumah mengaku tidak ada hambatan, namun di rumah sakit tidak mau dan malas memulai pembicaraan, lebih senang menyendiri untuk menulis/menggambar, cepat merasa bosan, dan curiga bahwa orang yang mendekatinya ingin mencelakakan kandungannya."
+      },
+      "spiritual": {
+        "values_beliefs": "Beragama Islam dan meyakini bahwa Allah SWT adalah Tuhan satu-satunya.",
+        "worship": "Melaksanakan sholat 5 waktu dan sering mengaji (di rumah sakit mengaji menggunakan Juz Amma)."
+      }
+    },
+    "mental_status": {
+      "appearance": "Cukup rapi dan sesuai; rambut bersih, halus, tersisir rapi dan dikuncir; kuku pendek dan bersih; selalu memakai alas kaki/sandal.",
+      "speech": "Cepat dan keras; berbicara dengan nada tinggi dan menggebu-gebu, bahkan diselingi memukul meja.",
+      "motor_activity": "Tegang dan gelisah; wajah tampak tegang dan memerah, mondar-mandir, menghindar saat didekati, lebih sering menyendiri, pandangan tajam serta mata melotot.",
+      "mood": "Khawatir (khawatir bila suara-suara halusinasi muncul kembali).",
+      "affect": "Tidak sesuai dan labil (emosi berubah-ubah); sering diam, menyendiri, dengan sorot mata tajam.",
+      "interaction": "Defensif dan mudah tersinggung; saat anamnesis/berbincang sangat kuat mempertahankan argumennya walaupun salah, dan cenderung marah jika diberi penjelasan yang benar.",
+      "perception": "Halusinasi pendengaran: sering mendengar suara laki-laki yang mengajaknya berbincang dan menyatakan menyukai serta ingin hidup bersama klien; muncul tiba-tiba, lebih sering malam hari; klien khawatir dan kesal, merespons dengan mondar-mandir, komat-kamit, dan gelisah.",
+      "thought_process": "Sirkumstansial (berbicara memutar-mutar namun akhirnya tetap sampai pada inti pembicaraan).",
+      "thought_content": "Obsesi/waham kebesaran: selalu mengatakan dirinya adalah adik dari aktor Vino G Bastian dan mengaku sebagai seorang sutradara; juga mengatakan dirinya disantet oleh temannya.",
+      "consciousness": "Compos mentis, tidak ada disorientasi waktu/tempat/orang, namun sesekali terlihat kebingungan.",
+      "memory": "Tidak ada gangguan daya ingat jangka panjang maupun jangka pendek (ingat saat awal masuk RSMM dan ingat 1 minggu terakhir sebelum pindah ke Ruang Utari).",
+      "concentration_calculation": "Kooperatif namun sedikit lambat dalam berhitung.",
+      "judgment": "Baik; mampu membedakan hal baik dan buruk serta menentukan pilihan sederhana (misalnya memilih minum dahulu sebelum makan).",
+      "insight": "Baik; klien sudah mengetahui penyakitnya dan ingin sembuh."
+    },
+    "discharge_needs": {
+      "eating": "Mandiri; makan 3x sehari, selalu menghabiskan 1 porsi, mencuci tangan 6 langkah dengan sabun sebelum dan sesudah makan seperti yang diajarkan perawat lain.",
+      "bathing": "Mandiri; mandi 2x sehari memakai sabun, sikat gigi dengan pasta gigi, keramas 2 hari sekali.",
+      "dressing": "Mandiri; berpakaian cukup rapi, mampu memilih baju sendiri, menyisir dan menguncir rambut dengan rapi.",
+      "elimination": "Mandiri; BAB/BAK di kamar mandi, membersihkan diri dengan air, lalu mencuci tangan dengan sabun dan air.",
+      "sleep": "Tidur siang rutin pukul 14.00-16.00; tidur malam pukul 20.00-05.00; sebelum tidur rutin mengaji Juz Amma.",
+      "medication": "Bantuan minimal; rutin dan teratur minum obat selama dirawat karena dimotivasi; menyatakan akan minum obat secara teratur di rumah.",
+      "health_maintenance": "Memerlukan perawatan lanjutan (Ya) dan perawatan pendukung (Ya). Target discharge planning total rawat 23 hari (10 hari di ruang gawat, 13 hari di ruang tenang Utari) dengan target mengaplikasikan SP 1-5 RPK, SP 1-4 Halusinasi, serta pemeriksaan lab, USG, dan konsultasi dokter kandungan terkait terapi medik aman bagi ibu dan janin.",
+      "activities": "Di dalam rumah: mempersiapkan makanan (Ya), menjaga kerapihan rumah seperti menyapu dan merapikan kamar (Ya), mencuci pakaian (Tidak), pengaturan keuangan (Tidak). Di luar rumah: belanja (Ya), transportasi (Tidak)."
+    },
+    "coping_mechanism": {
+      "adaptive": [
+        "Bicara dengan orang lain (suami, ayah, dan ibu)",
+        "Menggunakan teknik relaksasi",
+        "Aktivitas konstruktif (membantu merapikan rumah)",
+        "Olahraga (senang melakukan senam)"
+      ],
+      "maladaptive": [
+        "Reaksi lambat/berlebih (jika pusing sering melempar-lempar peralatan rumah tangga)",
+        "Menghindar (bila ada masalah memilih dipendam)"
+      ]
+    },
+    "psychosocial_environmental_problems": [],
+    "knowledge_deficits": [],
+    "medical_therapy_as_documented": [
+      "Trihexyphenidyl 1 mg / 12 jam PO (dihentikan pada 10 April 2019)",
+      "Clozapine 50 mg / 24 jam PO (dihentikan pada 10 April 2019)",
+      "Lorazepam 2 mg / 24 jam PO (dihentikan pada 10 April 2019)",
+      "Seroquel (Quetiapine) 200 mg / 12 jam PO",
+      "Kalsium Laktat 200 mg / 12 jam PO",
+      "Penambah darah (Fe) 300 mg / 12 jam PO"
+    ]
+  },
+  "data_analysis": [
+    {
+      "problem": "Risiko Perilaku Kekerasan",
+      "subjective": [
+        "Klien mengatakan disantet oleh temannya yang menyukai klien.",
+        "Klien mengatakan kakaknya sangat galak, tidak suka dengan klien, dan sering memarahinya.",
+        "Klien mengatakan kakaknya tidak ingin mengurus klien dan menyerahkannya kepada suaminya.",
+        "Klien mengatakan kesal jika mengingat kakaknya.",
+        "Klien mengatakan di rumah sering melempar-lempar alat rumah tangga.",
+        "Berdasarkan rekam medis, keluarga mengatakan klien terakhir dirawat 22 Maret 2019 dan selama 3 hari di rumah menunjukkan marah-marah verbal, memukul alat rumah tangga, gelisah, serta menyobek dan menggunting foto dan kertas."
+      ],
+      "objective": [
+        "Wajah klien tampak tegang dan memerah.",
+        "Saat diajak berbincang-bincang klien sering memukul meja.",
+        "Saat berbincang-bincang klien bicara dengan nada tinggi.",
+        "Pandangan mata klien tajam dan melotot.",
+        "Klien sedang hamil G1P0A0, hasil USG gravida 19 minggu, berat janin 253 g, panjang janin 15,3 cm, DJJ 130 x/menit; Hb 10,2 g/dL (lab 1 April 2019)."
+      ]
+    },
+    {
+      "problem": "Gangguan Sensori Persepsi: Halusinasi Pendengaran",
+      "subjective": [
+        "Klien mengatakan sering mendengar suara-suara yang mengajak berbincang-bincang.",
+        "Klien mengatakan suara tersebut berupa suara laki-laki yang menyatakan menyukai klien dan ingin hidup dengan klien.",
+        "Suara muncul secara tiba-tiba dan lebih sering pada malam hari.",
+        "Klien mengatakan kesal jika suara itu muncul."
+      ],
+      "objective": [
+        "Klien tampak mondar-mandir.",
+        "Klien tampak tegang dan gelisah.",
+        "Afek tidak sesuai.",
+        "Klien tampak berbicara dan tertawa sendiri."
+      ]
+    },
+    {
+      "problem": "Isolasi Sosial",
+      "subjective": [
+        "Klien hanya berteman dengan orang yang mengerti keadaannya.",
+        "Klien mengatakan orang yang mendekatinya hanya ingin mencelakakan kandungannya.",
+        "Klien mengatakan lebih senang sendiri karena dapat menggambar dan mendengarkan musik.",
+        "Klien sudah mengetahui cara berkenalan tetapi malas memulai pembicaraan dengan orang lain.",
+        "Klien mengatakan cepat merasa bosan."
+      ],
+      "objective": [
+        "Klien tampak lebih sering menyendiri.",
+        "Jarang berinteraksi dengan pasien lain ataupun perawat.",
+        "Klien tampak asyik dengan pikirannya sendiri.",
+        "Klien sedang hamil G1P0A0, USG gravida 19 minggu, berat janin 253 g, panjang janin 15,3 cm, DJJ 130 x/menit."
+      ]
+    },
+    {
+      "problem": "Harga Diri Rendah Kronis",
+      "subjective": [
+        "Klien mengatakan merasa minder karena sakit dan dirinya lebih pendek dibanding orang lain.",
+        "Klien mengatakan tidak mau memulai pembicaraan dengan orang yang belum dikenalnya."
+      ],
+      "objective": [
+        "Klien tampak menyendiri dan lebih banyak diam.",
+        "Klien tampak lesu.",
+        "Saat berbincang-bincang klien lebih sering menatap arah lain.",
+        "Klien tampak pesimis dengan keadaannya sekarang."
+      ]
+    },
+    {
+      "problem": "Risiko Cedera pada Janin",
+      "subjective": [
+        "Klien mengatakan sedikit mual."
+      ],
+      "objective": [
+        "Klien sedang hamil G1P0A0, hasil USG gravida 19 minggu, berat janin 253 g, panjang janin 15,3 cm, DJJ 130 x/menit.",
+        "Klien mendapat terapi medik Trihexyphenidyl 1 mg/12 jam PO (stop 10 April 2019), Clozapine 50 mg/24 jam PO (stop 10 April 2019), Lorazepam 2 mg/24 jam PO (stop 10 April 2019), Seroquel 200 mg/12 jam PO, Kalsium Laktat 200 mg/12 jam PO, dan Fe 300 mg/12 jam PO."
+      ]
+    }
+  ],
+  "problem_tree": {
+    "effect": [
+      "Risiko mencederai diri, orang lain, dan lingkungan",
+      "Risiko cedera pada janin"
+    ],
+    "core_problem": "Risiko Perilaku Kekerasan",
+    "causa": [
+      "Gangguan Persepsi Sensori: Halusinasi Pendengaran",
+      "Isolasi Sosial",
+      "Harga Diri Rendah"
+    ]
+  },
+  "care_plan": [
+    {
+      "diagnosis": "Risiko Perilaku Kekerasan",
+      "goals": [
+        "TUM: Klien tidak melakukan perilaku kekerasan / dapat mengontrol perilaku kekerasan.",
+        "TUK 1: Klien dapat membina hubungan saling percaya.",
+        "TUK 2-5: Klien dapat mengidentifikasi penyebab, tanda dan gejala, jenis perilaku kekerasan yang pernah dilakukan, serta akibat perilaku kekerasan.",
+        "TUK 6-7: Klien dapat mengidentifikasi dan mendemonstrasikan cara konstruktif mengontrol perilaku kekerasan (fisik, verbal/sosial, spiritual).",
+        "TUK 8: Klien mendapat dukungan keluarga dalam mengontrol perilaku kekerasan.",
+        "TUK 9: Klien menggunakan obat sesuai program yang ditetapkan."
+      ],
+      "evaluation_criteria": [
+        "Setelah 3x pertemuan klien menunjukkan tanda percaya pada perawat (wajah cerah, tersenyum, mau berkenalan, ada kontak mata, bersedia menceritakan perasaan).",
+        "Klien mampu menyebutkan penyebab marah, tanda fisik/emosional/sosial, jenis ekspresi marah, dan akibat terhadap diri, orang lain, serta lingkungan.",
+        "Klien mampu memperagakan cara mengontrol marah secara fisik (tarik napas dalam, pukul bantal/kasur), verbal/asertif, dan spiritual (sholat/doa/dzikir).",
+        "Klien mampu menjelaskan manfaat, kerugian tidak minum obat, nama, warna, bentuk, dosis, waktu, cara, dan efek obat serta meminum obat teratur."
+      ],
+      "interventions": [
+        "Bina hubungan saling percaya dengan komunikasi terapeutik (salam, perkenalan, panggil nama kesukaan, empati, jujur, kontrak jelas).",
+        "Identifikasi penyebab, tanda-tanda, jenis perilaku kekerasan, dan akibat negatifnya bersama klien.",
+        "Latih cara fisik mengontrol marah: tarik napas dalam dan pukul kasur/bantal, lalu masukkan ke jadwal harian.",
+        "Latih kepatuhan minum obat secara teratur dengan prinsip benar obat.",
+        "Latih cara verbal/sosial (meminta dengan baik, menolak dengan baik, mengungkapkan perasaan kesal secara asertif).",
+        "Latih cara spiritual (berwudhu, sholat 5 waktu, berdoa/dzikir).",
+        "Libatkan dan edukasi keluarga sebagai sistem pendukung."
+      ],
+      "rationale": [
+        "Hubungan saling percaya memfasilitasi komunikasi terapeutik.",
+        "Identifikasi penyebab dan tanda marah membantu mengurangi stres dan meningkatkan kesadaran klien untuk membedakan perilaku konstruktif vs destruktif.",
+        "Latihan fisik, verbal, dan spiritual memberi alternatif penyaluran emosi yang sehat dan konstruktif.",
+        "Edukasi obat dan keterlibatan keluarga mendukung keberhasilan terapi dan mencegah kekambuhan."
+      ]
+    },
+    {
+      "diagnosis": "Gangguan Persepsi Sensori: Halusinasi Pendengaran",
+      "goals": [
+        "TUM: Klien dapat mengontrol atau mengendalikan halusinasi yang dialaminya.",
+        "TUK 1: Klien dapat membina hubungan saling percaya.",
+        "TUK 2: Klien dapat mengenal halusinasinya (isi, waktu, frekuensi, situasi pencetus, perasaan dan respons).",
+        "TUK 3: Klien dapat mengontrol halusinasinya (menghardik, bercakap-cakap, aktivitas terjadwal).",
+        "TUK 4: Klien mendapat dukungan keluarga dalam mengontrol halusinasi.",
+        "TUK 5: Klien dapat memanfaatkan obat dengan baik."
+      ],
+      "evaluation_criteria": [
+        "Setelah 3x interaksi klien menunjukkan tanda percaya pada perawat (ekspresi bersahabat, kontak mata, mau berjabat tangan dan duduk berdampingan).",
+        "Klien dapat menyebutkan isi, waktu, frekuensi, situasi pencetus, serta perasaan/respons saat halusinasi muncul.",
+        "Klien dapat memilih dan memperagakan 4 cara mengontrol halusinasi: menghardik, minum obat teratur, bercakap-cakap, dan aktivitas terjadwal.",
+        "Klien dapat menjelaskan manfaat, kerugian berhenti obat, nama, warna, dosis, dan efek obat."
+      ],
+      "interventions": [
+        "Bina hubungan saling percaya dan lakukan kontak sering serta singkat secara bertahap.",
+        "Observasi perilaku terkait halusinasi; validasi pengalaman klien tanpa membenarkan isi halusinasi dan diskusikan isi, waktu, frekuensi, pencetus, dan dampaknya.",
+        "Ajarkan dan latih cara menghardik halusinasi.",
+        "Latih mengontrol halusinasi dengan minum obat secara teratur (prinsip 6 benar).",
+        "Latih mengontrol halusinasi dengan bercakap-cakap bersama perawat/teman dan aktivitas harian terjadwal serta anjurkan mengikuti TAK.",
+        "Diskusikan peran keluarga dalam merawat klien dengan halusinasi di rumah."
+      ],
+      "rationale": [
+        "Kepercayaan dan kontak sering memudahkan pendekatan terapeutik.",
+        "Mengenal pola halusinasi membantu klien menyadari konsekuensi dan memilih koping adaptif.",
+        "Menghardik, distraksi melalui bercakap-cakap, dan aktivitas terjadwal memutus fokus pada halusinasi; obat menstabilkan gejala."
+      ]
+    },
+    {
+      "diagnosis": "Isolasi Sosial",
+      "goals": [
+        "TUM: Klien dapat berinteraksi dan berkomunikasi dengan orang lain secara optimal.",
+        "TUK 1: Klien dapat membina hubungan saling percaya.",
+        "TUK 2: Klien mampu menyebutkan penyebab menarik diri.",
+        "TUK 3: Klien mampu menyebutkan keuntungan berhubungan sosial dan kerugian menarik diri.",
+        "TUK 4-5: Klien dapat melaksanakan hubungan sosial secara bertahap dan mengungkapkan perasaannya setelah berinteraksi.",
+        "TUK 6-7: Klien mendapat dukungan keluarga dan memanfaatkan obat dengan baik."
+      ],
+      "evaluation_criteria": [
+        "Setelah 1-3x interaksi klien menunjukkan tanda percaya pada perawat dan mampu menyebutkan minimal satu penyebab menarik diri.",
+        "Klien mampu menyebutkan keuntungan berhubungan sosial (banyak teman, tidak kesepian, bisa diskusi, saling menolong) dan kerugian menarik diri.",
+        "Klien mampu berkenalan dan berinteraksi secara bertahap (perawat, perawat lain, klien lain, kelompok) serta mengungkapkan perasaannya.",
+        "Klien mampu menjelaskan dan menggunakan obat sesuai program."
+      ],
+      "interventions": [
+        "Bina hubungan saling percaya dan tanyakan orang terdekat serta penyebab menarik diri.",
+        "Diskusikan keuntungan berhubungan sosial dan kerugian menarik diri, beri pujian.",
+        "Ajarkan dan latih cara berkenalan secara bertahap (dengan perawat, perawat lain, 1-2 klien lain, hingga 3 orang atau lebih/kelompok).",
+        "Libatkan klien dalam TAK sosialisasi dan masukkan latihan berkenalan ke jadwal kegiatan harian.",
+        "Diskusikan peran serta keluarga dan manfaat penggunaan obat secara teratur."
+      ],
+      "rationale": [
+        "Memahami penyebab menarik diri dan manfaat interaksi meningkatkan motivasi sosialisasi.",
+        "Interaksi bertahap dan keterlibatan dalam TAK memberi pengalaman positif langsung dan meningkatkan konsep diri klien."
+      ]
+    }
+  ],
+  "source_pages": {
+    "case_narrative_bab3": [29, 46],
+    "assessment_form": [79, 98],
+    "care_plan": [104, 131]
+  },
+  "ocr_quality": "fair",
+  "notes": "Terdapat beberapa ketidakkonsistenan penulisan tahun dan hari pada naskah asli KTI: di BAB III p29 tertulis '9-11 April 2018', di Rencana Harian/Jadwal/Renpra/Catatan Perkembangan tertulis '2018' atau '2017' (seharusnya 9-12 April 2019 sesuai tanggal masuk 31 Maret 2019, pindah Ruang Utari 8 April 2019, dan sidang Mei 2019). Pada Kata Pengantar p6 tertulis 'Ruang Antareja', sedangkan halaman judul, pengesahan, BAB III-V, dan seluruh lampiran menyebut 'Ruang Utari'. Pada BAB III p37 daftar diagnosis hanya mencantumkan 4 diagnosis meski paragraf berikutnya menyebut 5 diagnosis (diagnosis ke-5 'Risiko Cedera pada Janin' tercantum lengkap pada Lampiran 2 p98). Data identitas sensitif (nomor registrasi pasien, alamat lengkap, nama teman dan nama perawat lain) telah dihilangkan/dianonimkan sesuai aturan privasi.",
+  "review_status": "pending_human_review",
+  "training_permission": "not_cleared"
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": "rbd_training_profiles.v1",
+  "usage_policy": "training_only_disjoint_from_eval_and_other_diagnoses",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "profiles": [
+    {
+      "case_id": "TRAIN-RBD-101",
+      "diagnosis_id": "rbd",
+      "patient": { "name": "Farhan", "age": 25, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "hopelessness_signal": "Saya merasa sangat lelah secara batin dan kadang ingin menyerah saja karena tekanan terasa menumpuk.",
+        "trusted_support": "kakak laki-laki saya dan perawat jaga",
+        "positive_aspects": "keluarga masih peduli dan saya masih suka membuat catatan ringan",
+        "future_hope": "lebih tenang dulu lalu menata kembali kegiatan harian bersama keluarga"
+      }
+    },
+    {
+      "case_id": "TRAIN-RBD-102",
+      "diagnosis_id": "rbd",
+      "patient": { "name": "Laila", "age": 22, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "hopelessness_signal": "Akhir-akhir ini hati saya terasa penuh dan buntu, kadang rasanya tidak kuat lagi menanggung beban sendiri.",
+        "trusted_support": "ibu saya dan perawat ruangan",
+        "positive_aspects": "ibu selalu mendengarkan dan saya masih sanggup merapikan catatan belajar",
+        "future_hope": "kondisi stabil dulu supaya bisa pulang bertemu ibu dengan tenang"
+      }
+    },
+    {
+      "case_id": "TRAIN-RBD-103",
+      "diagnosis_id": "rbd",
+      "patient": { "name": "Iqbal", "age": 28, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "hopelessness_signal": "Saya sering merasa kosong dan sangat capek batin, seolah tidak ada jalan keluar dari masalah saya.",
+        "trusted_support": "paman saya dan perawat jaga",
+        "positive_aspects": "masih ada kerabat yang menjenguk dan saya masih sabar membantu merapikan meja",
+        "future_hope": "tidur lebih teratur dulu lalu pelan-pelan mencari kesibukan ringan"
+      }
+    },
+    {
+      "case_id": "TRAIN-RBD-104",
+      "diagnosis_id": "rbd",
+      "patient": { "name": "Tiara", "age": 24, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "hopelessness_signal": "Saya merasa terlalu lelah memendam kesedihan sendiri sampai kadang terlintas pikiran ingin menyerah.",
+        "trusted_support": "sahabat dekat saya dan perawat jaga",
+        "positive_aspects": "sahabat saya masih menanyakan kabar dan saya senang menulis jurnal harian",
+        "future_hope": "merasa lebih lega pelan-pelan dan kembali berbagi cerita dengan sahabat"
+      }
+    },
+    {
+      "case_id": "TRAIN-RBD-105",
+      "diagnosis_id": "rbd",
+      "patient": { "name": "Arif", "age": 27, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "hopelessness_signal": "Beban pikiran membuat saya sangat lesu dan putus asa, rasanya berat sekali menjalani hari.",
+        "trusted_support": "adik saya dan perawat ruangan",
+        "positive_aspects": "adik saya selalu menyemangati dan saya masih suka membaca buku singkat",
+        "future_hope": "menjaga diri tetap aman dulu lalu menyusun langkah kecil satu per satu"
+      }
+    },
+    {
+      "case_id": "TRAIN-RBD-106",
+      "diagnosis_id": "rbd",
+      "patient": { "name": "Citra", "age": 23, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "hopelessness_signal": "Saya merasa sedih berkepanjangan dan lelah sekali secara mental, kadang ingin berhenti saja.",
+        "trusted_support": "tante saya dan perawat jaga",
+        "positive_aspects": "tante saya sangat perhatian dan saya masih suka menggambar pola sederhana",
+        "future_hope": "kondisi batin lebih tenang dulu agar bisa kembali beraktivitas ringan di rumah"
+      }
+    }
+  ]
+}

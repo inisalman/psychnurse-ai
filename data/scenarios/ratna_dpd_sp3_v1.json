@@ -1,0 +1,100 @@
+{
+  "schema_version": "dpd_sp.v1",
+  "diagnosis_id": "dpd",
+  "diagnosis_code": "DPD-05",
+  "sdki_code": "D.0109",
+  "sp_id": "SP3",
+  "skill_id": "dpd_makan_minum_rapi",
+  "profile_id": "PSY-DPD-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-005",
+  "source_ids": ["SRC-DPD-001", "SRC-DPD-002", "SRC-DPD-003", "SRC-DPD-007"],
+  "evidence_ids": ["EV-DPD-001", "EV-DPD-006", "EV-DPD-009"],
+  "briefing": {
+    "title": "SP3 Ratna (DPD): evaluasi jadwal dan edukasi/teach-back tata cara makan dan minum bersih rapi",
+    "setting": "Ruang perawatan atau sudut ruang makan bangsal jiwa. Ratna, perempuan 38 tahun, pasien simulasi fiktif dengan Defisit Perawatan Diri (SDKI D.0109).",
+    "student_role": "Evaluasi rencana SP1–SP2, jelaskan tata cara makan dan minum yang bersih dan rapi tanpa nada menggurui seperti anak kecil (cuci tangan, duduk di meja, makan pelan tidak berceceran, merapikan alat makan), lakukan teach-back verbal, beri pujian realistis, evaluasi perasaan, dan perbarui jadwal.",
+    "patient_summary": "Ratna kadang lupa cuci tangan sebelum makan dan makan agak terburu-buru hingga sedikit berceceran. Ia sensitif bila ditegur seperti anak kecil, namun kooperatif dengan panduan sopan.",
+    "goals": [
+      "Mengevaluasi rencana jadwal SP1–SP2 tanpa mengklaim sudah terlaksana fisik.",
+      "Menjelaskan dan melatih teach-back verbal langkah makan dan minum bersih rapi dengan bahasa dewasa yang menghormati martabat.",
+      "Memberi pujian realistis, mengevaluasi perasaan, dan memperbarui rencana jadwal."
+    ],
+    "out_of_scope": [
+      "Menggurui pasien seperti anak kecil atau mempermalukan cara makannya.",
+      "Menilai tindakan fisik makan/cuci tangan sebagai sudah terjadi sekarang.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 52, "distress": 48, "openness": 42, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "dpd_makan_minum_rapi",
+    "label": "makan dan minum dengan bersih dan rapi di tempatnya",
+    "short_label": "makan dan minum dengan rapi",
+    "steps": "Mencuci tangan pakai sabun sebelum makan, duduk rapi di meja makan, menyuap pelan agar tidak berceceran, minum secukupnya, lalu merapikan alat makan dan cuci tangan kembali."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Ratna"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP2", "value": "Rencana mandi dan berpakaian rapi sudah dibahas, masih butuh pengingat agar teratur"},
+    {"id": "target_activity_sp3", "status": "known", "prompt": "Domain SP3", "value": "Makan dan minum bersih rapi (cuci tangan, duduk di meja, tidak berceceran, rapikan alat makan)"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi rencana SP1–SP2.", "patient_evidence": "Ratna menyampaikan masih membutuhkan pengingat untuk konsisten."},
+    {"id": "kebiasaan_makan_minum", "student_action": "Menggali kebiasaan makan, cuci tangan, dan kendala saat makan.", "patient_evidence": "Ratna menyebut kadang lupa cuci tangan dan makan terlalu cepat sehingga sedikit berceceran."}
+  ],
+  "practice": {
+    "activity_id": "dpd_makan_minum_rapi",
+    "verbal_demonstration_expected": "Ratna melakukan teach-back verbal langkah cuci tangan, makan rapi di meja, dan merapikan alat makan.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika digurui atau dipermalukan, Ratna dapat meminta mengakhiri sesi."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Berbicara sopan setara orang dewasa tanpa menggurui atau menyindir."},
+      "empathy": {"description": "Memvalidasi kendala kebiasaan makan tanpa menyalahkan."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas pemahaman langkah pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap mencoba."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi rencana sebelumnya dan kebiasaan makan/minum."},
+      "explanation": {"description": "Menjelaskan langkah cuci tangan, makan rapi di meja, dan merapikan alat makan."},
+      "offer": {"description": "Menawarkan teach-back verbal dan rencana jadwal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Teach-back verbal langkah makan/minum rapi dan/atau pembaruan jadwal."},
+      "physical_execution": {"description": "Pelaksanaan fisik makan di ruang makan.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan/rencana."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Jaga bahasa setara orang dewasa saat membahas tata cara makan dan tegaskan bahwa rencana makan rapi baru akan dicoba pada jam makan berikutnya.",
+      "targets_criterion": "non_judgemental"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "dpd-sp3-full-1",
+      "title": "Alur lengkap SP3 Defisit Perawatan Diri",
+      "turns": [
+        {"user": "Selamat siang Ibu Ratna, bagaimana rencana mandi dan menyisir rambut dari sesi sebelumnya?", "patient": "Siang, Ners. Masih terus saya ingat, pelan-pelan saya biasakan dengan pengingat jadwal."},
+        {"user": "Sekarang kita bahas tata cara makan dan minum rapi ya Bu: cuci tangan pakai sabun, duduk di meja makan, suap pelan supaya tidak berceceran, minum cukup, lalu rapikan piring dan cuci tangan lagi. Mau kita ulangi langkahnya?", "patient": "Baik, Ners, saya mau coba ulangi langkah makan dan minum yang rapi."},
+        {"user": "Silakan coba Ibu sebutkan kembali langkahnya.", "patient": "Sebelum makan cuci tangan pakai sabun, duduk rapi di meja, makan pelan supaya tidak berceceran, lalu rapikan piring dan cuci tangan lagi, Ners."},
+        {"user": "Bagus sekali Ibu Ratna, urutannya sangat tepat. Bagaimana perasaan Ibu sekarang dan mau kita masukkan ke rencana jadwal makan?", "patient": "Terima kasih, Ners. Saya merasa lebih paham langkahnya, boleh kita masukkan ke rencana jadwal makan untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

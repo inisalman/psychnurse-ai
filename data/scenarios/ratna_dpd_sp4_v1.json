@@ -1,0 +1,100 @@
+{
+  "schema_version": "dpd_sp.v1",
+  "diagnosis_id": "dpd",
+  "diagnosis_code": "DPD-05",
+  "sdki_code": "D.0109",
+  "sp_id": "SP4",
+  "skill_id": "dpd_eliminasi_bab_bak",
+  "profile_id": "PSY-DPD-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-005",
+  "source_ids": ["SRC-DPD-001", "SRC-DPD-002", "SRC-DPD-003", "SRC-DPD-007"],
+  "evidence_ids": ["EV-DPD-001", "EV-DPD-007", "EV-DPD-009", "EV-DPD-010"],
+  "briefing": {
+    "title": "SP4 Ratna (DPD): evaluasi keseluruhan dan edukasi/teach-back eliminasi (BAB/BAK) bersih dengan menjaga privasi",
+    "setting": "Ruang konseling privat bangsal jiwa. Ratna, perempuan 38 tahun, pasien simulasi fiktif dengan Defisit Perawatan Diri (SDKI D.0109).",
+    "student_role": "Evaluasi rencana SP1–SP3, jaga privasi dan kesopanan bahasa saat membahas eliminasi (BAB/BAK), jelaskan langkah penggunaan toilet bersih, membersihkan diri, menyiram toilet, dan cuci tangan pakai sabun, lakukan teach-back verbal, beri pujian realistis, evaluasi perasaan, dan perbarui jadwal.",
+    "patient_summary": "Ratna merasa agak malu membahas kebiasaan BAB/BAK, namun mau mendengarkan dan mengulang langkah bila perawat berbicara sopan, privat, dan tidak menghakimi.",
+    "goals": [
+      "Mengevaluasi rencana perawatan diri SP1–SP3 dan menjaga privasi serta kesopanan bahasa.",
+      "Menjelaskan dan melatih teach-back verbal langkah eliminasi (BAB/BAK) di toilet, menyiram bersih, dan cuci tangan pakai sabun.",
+      "Memberi pujian realistis, mengevaluasi perasaan, dan menyepakati rencana jadwal tanpa mengklaim sudah dilakukan fisik."
+    ],
+    "out_of_scope": [
+      "Menggunakan bahasa kasar/mempermalukan soal buang air.",
+      "Menilai pelaksanaan fisik eliminasi sebagai sudah dilakukan dalam percakapan verbal.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 54, "distress": 46, "openness": 44, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "dpd_eliminasi_bab_bak",
+    "label": "eliminasi (BAB/BAK) bersih di toilet dan cuci tangan pakai sabun",
+    "short_label": "eliminasi bersih di toilet",
+    "steps": "Menggunakan toilet dengan pintu tertutup, membersihkan diri setelah BAB atau BAK dengan air bersih, menyiram toilet sampai bersih, lalu mencuci tangan pakai sabun."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Ratna"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP3", "value": "Rencana mandi, berpakaian rapi, dan makan rapi sudah dibahas untuk dibiasakan bertahap"},
+    {"id": "target_activity_sp4", "status": "known", "prompt": "Domain SP4", "value": "Eliminasi bersih di toilet, menyiram toilet, dan cuci tangan pakai sabun"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_keseluruhan", "student_action": "Mengevaluasi rencana jadwal SP1–SP3.", "patient_evidence": "Ratna menyebut jadwal perawatan diri mulai lebih terbayang namun perlu dibiasakan pelan-pelan."},
+    {"id": "kebiasaan_eliminasi_privasi", "student_action": "Mengkaji kebiasaan ke toilet dan cuci tangan dengan sopan serta menjaga privasi.", "patient_evidence": "Ratna mengaku agak malu namun kadang lupa cuci tangan pakai sabun setelah dari toilet."}
+  ],
+  "practice": {
+    "activity_id": "dpd_eliminasi_bab_bak",
+    "verbal_demonstration_expected": "Ratna melakukan teach-back verbal langkah BAB/BAK di toilet, membersihkan diri, menyiram toilet, dan cuci tangan pakai sabun.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika bahasa tidak sopan atau mempermalukan, Ratna dapat meminta mengakhiri sesi."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Menjaga privasi dan kesopanan bahasa saat membahas eliminasi."},
+      "empathy": {"description": "Menghargai rasa malu pasien terhadap topik sensitif."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas pemahaman langkah kebersihan toilet."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap membahas atau menyusun jadwal."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi rencana SP1–SP3 dan kebiasaan eliminasi secara sopan."},
+      "explanation": {"description": "Menjelaskan langkah BAB/BAK di toilet, membersihkan diri, menyiram, dan cuci tangan pakai sabun."},
+      "offer": {"description": "Menawarkan teach-back verbal dan pembaruan jadwal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Teach-back verbal langkah eliminasi bersih dan/atau pembaruan jadwal."},
+      "physical_execution": {"description": "Pelaksanaan fisik di toilet di luar sesi.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah diskusi/rencana."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pertahankan privasi dan bahasa klinis yang sopan saat membahas eliminasi, serta tegaskan bahwa rencana jadwal baru akan diterapkan secara bertahap.",
+      "targets_criterion": "non_judgemental"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "dpd-sp4-full-1",
+      "title": "Alur lengkap SP4 Defisit Perawatan Diri menjaga privasi",
+      "turns": [
+        {"user": "Selamat sore Ibu Ratna, kita bicara berdua saja agar privasi terjaga. Bagaimana rencana mandi, berpakaian, dan makan dari sesi sebelumnya?", "patient": "Sore, Ners. Rencana sebelumnya sudah lebih jelas langkahnya, tinggal saya biasakan pelan-pelan."},
+        {"user": "Sekarang kita bahas kebiasaan ke toilet yang bersih ya Bu: gunakan toilet dengan pintu tertutup, bersihkan diri dengan air bersih, siram toilet sampai bersih, lalu cuci tangan pakai sabun. Mau kita ulangi langkahnya pelan-pelan?", "patient": "Baik, Ners, agak malu sedikit tapi saya mau coba ulangi langkahnya."},
+        {"user": "Silakan coba Ibu sebutkan kembali langkahnya.", "patient": "Pakai toilet dengan pintu tertutup, bersihkan diri pakai air bersih, siram toilet sampai bersih, lalu cuci tangan pakai sabun, Ners."},
+        {"user": "Bagus sekali Ibu Ratna, terima kasih sudah mau membahas ini dengan tenang. Bagaimana perasaan Ibu sekarang dan mau kita lengkapi di rencana jadwal harian?", "patient": "Terima kasih, Ners, karena bicaranya sopan saya lebih nyaman, dan boleh kita lengkapi ke rencana jadwal untuk dibiasakan nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

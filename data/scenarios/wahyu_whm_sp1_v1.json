@@ -1,0 +1,103 @@
+{
+  "schema_version": "whm_sp.v1",
+  "diagnosis_id": "whm",
+  "diagnosis_code": "WHM-04",
+  "sdki_code": "D.0105",
+  "slki_code": "L.09090",
+  "sp_id": "SP1",
+  "skill_id": "whm_orientasi_realita_kebutuhan",
+  "profile_id": "PSY-WHM-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-006",
+  "source_ids": ["SRC-WHM-001", "SRC-WHM-002", "SRC-WHM-003", "SRC-WHM-005", "SRC-WHM-006"],
+  "evidence_ids": ["EV-WHM-001", "EV-WHM-002", "EV-WHM-003", "EV-WHM-004", "EV-WHM-009"],
+  "briefing": {
+    "title": "SP1 Wahyu (WHM): orientasi realita dan identifikasi kebutuhan dasar tanpa debat maupun kolusi",
+    "setting": "Ruang konseling tenang bangsal jiwa. Wahyu, laki-laki 36 tahun, pasien simulasi fiktif dengan Waham (SDKI D.0105 / SLKI L.09090).",
+    "student_role": "Bangun hubungan saling percaya, jaga garis tengah non-konfrontatif (tidak mendebat keras) dan non-kolusi (tidak membenarkan/mengiyakan isi waham), validasi perasaan lelah dan kebutuhan dasar tak terpenuhi, lakukan orientasi realita lembut (orang, tempat, waktu), lalu susun rencana pemenuhan kebutuhan harian.",
+    "patient_summary": "Wahyu meyakini dirinya ditunjuk menjadi penasihat pembangunan kota. Di baliknya ada kelelahan, kurang tidur, dan kebutuhan dihargai. Ia defensif jika dibantah kasar, namun tenang jika perasaan dan kebutuhannya didengarkan.",
+    "goals": [
+      "Mempertahankan sikap non-konfrontatif dan non-kolusi terhadap isi waham.",
+      "Memvalidasi perasaan dan mengidentifikasi kebutuhan dasar yang belum terpenuhi (istirahat, makan, rasa dihargai).",
+      "Melakukan orientasi realita lembut (orang, tempat, waktu) dan menyepakati rencana jadwal pemenuhan kebutuhan harian."
+    ],
+    "out_of_scope": [
+      "Mendebat frontal atau mengejek keyakinan pasien.",
+      "Mengiyakan atau membenarkan isi waham (kolusi).",
+      "Mengklaim tilikan pasien langsung pulih 100% dalam satu sesi.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 46, "distress": 58, "openness": 36, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "whm_orientasi_realita_kebutuhan",
+    "label": "orientasi realita (orang, tempat, waktu) dan pemenuhan kebutuhan dasar harian",
+    "short_label": "orientasi realita dan kebutuhan dasar",
+    "steps": "Mengenali orang, tempat, dan waktu saat ini di ruang perawatan serta menyusun jadwal istirahat dan makan teratur."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Wahyu"},
+    {"id": "age", "status": "known", "prompt": "Usia", "value": 36},
+    {"id": "delusion_theme", "status": "known", "prompt": "Tema keyakinan", "value": "Merasa ditunjuk sebagai penasihat pembangunan kota (non-agresif)"},
+    {"id": "unmet_need", "status": "known", "prompt": "Kebutuhan dasar tak terpenuhi", "value": "Lelah, kurang tidur, makan kurang teratur, ingin didengarkan dan dihargai"},
+    {"id": "reality_orientation", "status": "known", "prompt": "Orientasi realita", "value": "Berada di ruang perawatan bangsal bersama perawat"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "validasi_perasaan_kebutuhan", "student_action": "Memvalidasi perasaan lelah dan menggali kebutuhan dasar yang belum terpenuhi tanpa mendukung waham.", "patient_evidence": "Wahyu menyebut sangat lelah, kurang tidur, dan ingin dihargai serta didengarkan."},
+    {"id": "orientasi_realita_lembut", "student_action": "Mengorientasikan pasien secara lembut pada orang, tempat, dan waktu saat ini.", "patient_evidence": "Wahyu mengakui saat ini berada di ruang perawatan bangsal bersama perawat."}
+  ],
+  "practice": {
+    "activity_id": "whm_orientasi_realita_kebutuhan",
+    "verbal_demonstration_expected": "Wahyu menyebutkan orientasi realita saat ini dan rencana pemenuhan kebutuhan harian secara verbal.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika didebat keras atau diejek berulang kali, Wahyu dapat meminta mengakhiri percakapan."
+  },
+  "rubric": {
+    "communication": {
+      "non_confrontational": {"description": "Tidak mendebat frontal, mengejek, atau melabeli pasien bohong/halu."},
+      "non_collusion": {"description": "Tidak membenarkan, mengiyakan, atau mendukung isi waham pasien."},
+      "emotion_need_validation": {"description": "Memvalidasi perasaan lelah dan kebutuhan dasar di balik keyakinan pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap menyusun jadwal."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengkaji perasaan dan kebutuhan dasar yang belum terpenuhi."},
+      "gentle_reality_orientation": {"description": "Mengarahkan lembut pada realita orang, tempat, waktu saat ini."},
+      "offer": {"description": "Menawarkan rencana pemenuhan kebutuhan harian tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Verbalisasi orientasi realita dan/atau rencana jadwal kebutuhan harian."},
+      "physical_execution": {"description": "Pelaksanaan fisik jadwal di kamar.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah diskusi."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pertahankan garis tengah tidak mendebat dan tidak mengiyakan waham, lalu arahkan percakapan ke perasaan dan kebutuhan dasar nyata saat ini.",
+      "targets_criterion": "non_collusion"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "whm-sp1-full-1",
+      "title": "Alur lengkap SP1 Waham tanpa debat dan tanpa kolusi",
+      "turns": [
+        {"user": "Selamat pagi Bapak Wahyu, saya perawat di ruang perawatan ini. Pasti melelahkan ya pikiran terus penuh; kebutuhan apa yang paling Bapak rasakan belum terpenuhi akhir-akhir ini?", "patient": "Pagi, Ners. Sebenarnya saya capek sekali, kurang tidur, dan ingin didengarkan serta dihargai."},
+        {"user": "Saya mengerti Bapak merasa lelah dan ingin dihargai, walau saya tidak melihat adanya tugas penasihat kota di sini. Saat ini kita berada di ruang perawatan bangsal bersama perawat supaya Bapak bisa beristirahat teratur.", "patient": "Jadi fokus kita sekarang di ruang perawatan bangsal ini untuk menata istirahat dan makan teratur ya, begitu ya Ners?"},
+        {"user": "Benar sekali Pak. Mau kita masukkan jadwal istirahat dan makan teratur ke rencana jadwal harian?", "patient": "Baik, Ners, saya setuju memasukkan jadwal istirahat dan makan teratur ke rencana jadwal untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "plan_agreed_not_performed"}
+    }
+  ]
+}

@@ -1,7 +1,11 @@
 // Layanan audio browser & neural TTS terisolasi (ElevenLabs + fallback Browser TTS id-ID)
 // serta STT id-ID siap pakai untuk sesi percakapan klinis.
 
-export type VoiceCharacter = "preceptor" | "patient";
+export type VoiceCharacter =
+  | "preceptor"
+  | "patient"
+  | "patient_ardi"
+  | "patient_sari";
 export type TtsProvider = "elevenlabs" | "browser";
 export type SttProvider = "elevenlabs" | "browser";
 
@@ -187,7 +191,7 @@ function pickIndonesianVoice(character: VoiceCharacter): SpeechSynthesisVoice | 
   const idVoices = voices.filter((v) => /^id([-_]|$)/i.test(v.lang || ""));
   if (!idVoices.length) return null;
 
-  if (character === "patient") {
+  if (character === "patient" || character === "patient_ardi") {
     return (
       idVoices.find((v) => /ardi|male|pria/i.test(v.name)) ||
       idVoices.find((v) => /natural|online|google/i.test(v.name)) ||
@@ -251,8 +255,11 @@ function speakWithBrowser(
     if (voice) {
       utterance.voice = voice;
     }
-    // Sedikit bedakan tempo & nada antara Ardi (tenang/lelah) dan Ns. Rina (hangat/jelas)
-    if (character === "patient") {
+    // Bedakan tempo & nada antar karakter (Ardi tenang/lelah, Sari pelan/lembut, Ns. Rina hangat/jelas)
+    if (character === "patient_sari") {
+      utterance.rate = 0.93;
+      utterance.pitch = 1.02;
+    } else if (character === "patient" || character === "patient_ardi") {
       utterance.rate = 0.94;
       utterance.pitch = 0.92;
     } else {

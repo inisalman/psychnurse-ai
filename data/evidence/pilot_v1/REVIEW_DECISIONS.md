@@ -42,3 +42,24 @@ Cakupan yang disetujui:
 3. **Batas klinis lintas SP dipertahankan:** *teach-back* terpisah dari praktik verbal, penolakan pasien yang dihormati mendapat kredit komunikasi dengan keterampilan `not_evaluable`, diskusi SP2 tidak pernah berarti obat sudah diminum atau suara langsung hilang, dan SP4 selalu menetapkan `physical_execution = not_evaluable`.
 4. **Profil evaluasi disjoint** `EVAL-AH-002` (**Budi**) & `EVAL-AH-003` (**Damar**) di `data/evaluation/simulator_profiles_v1.json` disetujui khusus evaluasi (`evaluation_only_never_training`).
 5. **Dataset & Model Student v2 (`student-qwen3-1.7b-sp1-sp4-v2`):** dataset `670 SFT + 335 DPO` (`data/candidates/sp1_sp4_student_v2/`) disetujui, lolos Release Gate lokal Apple M1 **7/7 PASS** (`READY_FOR_SP2_SP4_PRODUCTION_AND_HELD_OUT`), dan terverifikasi pada evaluasi final 1× *single-shot* (`reports/sp2_sp4_final_held_out_v2/FINAL_EVALUATION_REPORT_SP1_SP4.md`).
+
+---
+
+## RD-003 (Draft — Menunggu ACC Klinis): Pemetaan SP1–SP4 Diagnosis ke-2 Harga Diri Rendah (`HDR-02`)
+
+Tanggal usulan: 6 Desember 2026  
+Reviewer target: **Ns. Salman Al Farisi, S.Kep**  
+Status: **Draft (`draft_pending_clinical_review`)** — menunggu review dan persetujuan klinis sebelum training final Student v3.
+
+Pemetaan SP yang diusulkan untuk **Harga Diri Rendah Kronis (SDKI `D.0086` / SLKI `L.09069` / SIKI `I.09308` Promosi Harga Diri)**:
+
+1. **SP1 (`hdr_identifikasi_latih1`):** Pengkajian penilaian diri negatif & perasaan, identifikasi kemampuan dan aspek positif yang masih dimiliki, memilih dan melatih kemampuan ke-1 (**merapikan tempat tidur / melipat selimut**), pujian realistis, evaluasi perasaan, dan rencana jadwal harian.
+2. **SP2 (`hdr_latih_kemampuan2`):** Evaluasi jadwal kemampuan ke-1, memilih dan melatih kemampuan ke-2 (**menyapu ringan / merapikan meja ruang aktivitas**), pujian realistis, evaluasi perasaan, dan pembaruan rencana jadwal.
+3. **SP3 (`hdr_latih_kemampuan3`):** Evaluasi jadwal kemampuan ke-1 & ke-2, memilih dan melatih kemampuan ke-3 (**mencuci gelas/piring sendiri atau merapikan alat makan**), penguatan positif realistis, evaluasi perasaan, dan pembaruan jadwal.
+4. **SP4 (`hdr_latih_kemampuan4`):** Evaluasi jadwal keseluruhan, memilih dan melatih kemampuan ke-4 (**menulis catatan harian atau menyapa & berbincang ringan dengan teman sekamar/perawat**), diskusi manfaat menjaga kegiatan positif, dan penyusunan rencana mandiri.
+
+### Profil Fiktif & Batas Klinis `HDR-02`
+- **Profil pengembangan utama:** `PSY-HDR-001` (**Sari**, perempuan, 27 tahun, `original_synthetic`).
+- **Profil evaluasi disjoint (`evaluation_only_never_training`):** `EVAL-HDR-002` (**Lina**, 30 tahun) dan `EVAL-HDR-003` (**Fajar**, 25 tahun).
+- **Profil training tambahan (`hdr_training_profiles_v1.json`):** `TRAIN-HDR-101..106` (**Nadia**, **Bayu**, **Wulan**, **Rizki**, **Intan**, **Yusuf**) — 100% disjoint dari seluruh profil Halusinasi (`HAL-01`) dan profil evaluasi HDR.
+- **Invarian keras:** Latihan verbal & kesepakatan jadwal berstatus `discussed_not_performed` (`physical_execution = not_evaluable`); tidak pernah mengklaim harga diri langsung pulih 100% setelah satu latihan; penolakan saat `openness <= 30` wajib dihormati; nama/dosis obat medis tetap dikunci (`scenario_review`); tidak ada ide menyakiti diri/orang lain pada kasus non-RBD ini (`denied_by_patient_in_scenario`).

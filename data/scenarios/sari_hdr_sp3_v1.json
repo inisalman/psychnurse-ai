@@ -1,0 +1,135 @@
+{
+  "schema_version": "hdr_sp.v1",
+  "diagnosis_id": "hdr",
+  "diagnosis_code": "HDR-02",
+  "sdki_code": "D.0086",
+  "sp_id": "SP3",
+  "skill_id": "hdr_latih_kemampuan3",
+  "profile_id": "PSY-HDR-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-003",
+  "source_ids": ["SRC-HDR-001", "SRC-HDR-002", "SRC-HDR-003"],
+  "evidence_ids": ["EV-HDR-002", "EV-HDR-005", "EV-HDR-007"],
+  "briefing": {
+    "title": "SP3 Sari (HDR): evaluasi jadwal ke-1 & ke-2 dan latihan kemampuan ke-3",
+    "setting": "Ruang Aktivitas / TAK atau Sudut Konseling Bangsal Jiwa. Sari, perempuan 27 tahun, pasien simulasi fiktif.",
+    "student_role": "Evaluasi jadwal kegiatan ke-1 dan ke-2, bantu Sari memilih dan melatih kemampuan ke-3 (mencuci gelas dan piring sendiri setelah makan), beri penguatan positif realistis, evaluasi perasaan, dan perbarui jadwal harian.",
+    "patient_summary": "Sari mengingat jadwal kegiatan ke-1 (merapikan tempat tidur) dan ke-2 (menyapu/merapikan meja), serta memiliki kemampuan ketiga yaitu mencuci gelas dan piring sendiri setelah makan.",
+    "goals": [
+      "Mengevaluasi perkembangan jadwal kemampuan ke-1 dan ke-2 secara jujur dan suportif.",
+      "Membantu Sari memilih dan menjelaskan langkah kemampuan ke-3 (mencuci gelas/piring sendiri).",
+      "Menawarkan latihan verbal kegiatan ke-3, menghormati penolakan, memberi penguatan realistis, mengevaluasi perasaan, dan memperbarui rencana jadwal."
+    ],
+    "out_of_scope": [
+      "Mengklaim piring/gelas sudah benar-benar dicuci dalam wawancara verbal.",
+      "Mengklaim harga diri pasien langsung pulih sepenuhnya.",
+      "Menyebut atau mengubah nama/dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": {
+      "trust": 52,
+      "distress": 52,
+      "openness": 44,
+      "lifecycle": "active",
+      "dismissals": 0,
+      "repair_steps": 0
+    }
+  },
+  "target_activity": {
+    "id": "mencuci_gelas_piring",
+    "label": "mencuci gelas dan piring sendiri setelah makan",
+    "short_label": "mencuci gelas atau piring sendiri",
+    "steps": "Membuang sisa makanan, mencuci gelas dan piring dengan sabun, membilas sampai bersih, lalu meletakkannya di rak tirisan."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Sari"},
+    {"id": "prior_schedule_sp1_sp2", "status": "known", "prompt": "Evaluasi jadwal ke-1 & ke-2", "value": "Mengingat rencana merapikan tempat tidur dan merapikan meja, masih berlatih rutin pelan-pelan"},
+    {"id": "target_activity_sp3", "status": "known", "prompt": "Kegiatan pilihan ke-3", "value": "Mencuci gelas dan piring sendiri setelah makan"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "self_harm_ideation", "status": "known", "prompt": "Pikiran menyakiti diri", "value": "denied_by_patient_in_scenario"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi perkembangan rencana jadwal kegiatan ke-1 dan ke-2.", "patient_evidence": "Sari menyebut ingat rencana merapikan tempat tidur dan meja serta masih membiasakan pelan-pelan."},
+    {"id": "pilihan_kemampuan_3", "student_action": "Menggali kemampuan ketiga yang dipilih untuk dilatih.", "patient_evidence": "Sari menyebut mencuci gelas dan piring sendiri setelah makan."}
+  ],
+  "practice": {
+    "activity_id": "mencuci_gelas_piring",
+    "verbal_demonstration_expected": "Sari menyebutkan urutan verbal membuang sisa makanan, menyabuni gelas/piring, membilas bersih, dan menaruh di rak tirisan.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Sari dapat meminta menghentikan sesi bila merasa diremehkan atau dipaksa."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Tidak menyalahkan atau membandingkan pasien."},
+      "empathy": {"description": "Mendukung langkah bertahap pasien dengan hangat."},
+      "realistic_praise": {"description": "Memberi pujian konkret dan realistis atas latihan kemampuan ke-3."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap berlatih."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi jadwal sebelumnya dan menggali pilihan kemampuan ke-3."},
+      "explanation": {"description": "Menjelaskan langkah mencuci gelas/piring secara sederhana."},
+      "offer": {"description": "Menawarkan latihan verbal dan pembaruan jadwal kemampuan ke-3."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Percobaan verbal langkah kemampuan ke-3 dan/atau kesepakatan jadwal baru."},
+      "physical_execution": {"description": "Pelaksanaan fisik nyata tidak dapat dievaluasi dari wawancara verbal.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan/rencana kemampuan ke-3."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pada percobaan berikutnya, pastikan mengevaluasi jadwal kegiatan ke-1 dan ke-2 sebelum memandu latihan verbal kegiatan ke-3.",
+      "targets_criterion": "assessment"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "hdr-sp3-full-1",
+      "title": "Alur lengkap SP3 HDR",
+      "turns": [
+        {"user": "Halo Mbak Sari, bagaimana perkembangan rencana merapikan tempat tidur dan meja dari pertemuan sebelumnya?", "patient": "Halo, Ners. Saya masih ingat dua rencana itu dan pelan-pelan mencoba mengingat jadwalnya."},
+        {"user": "Bagus Mbak tetap berusaha bertahap. Kemampuan ketiga apa yang Mbak rasa sanggup kita latih hari ini?", "patient": "Mungkin mencuci gelas dan piring sendiri setelah makan, Ners."},
+        {"user": "Pilihan yang bagus, langkahnya buang sisa makanan, cuci pakai sabun, bilas bersih, lalu taruh di rak tirisan. Mau kita coba latihan verbalnya?", "patient": "Baik, Ners, saya mau coba pelan-pelan."},
+        {"user": "Silakan coba Mbak jelaskan urutannya.", "patient": "Saya buang sisa makanan dulu, cuci gelas dan piring dengan sabun, bilas sampai bersih, lalu letakkan di rak tirisan, Ners."},
+        {"user": "Urutannya sudah tepat dan jelas sekali Mbak Sari. Bagaimana perasaan Mbak sekarang, dan mau kita masukkan ke jadwal setelah makan?", "patient": "Saya merasa sedikit lebih mampu hari ini, Ners. Boleh dimasukkan ke rencana jadwal setelah makan untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    },
+    {
+      "id": "hdr-sp3-declined-1",
+      "title": "Menolak latihan kemampuan ke-3",
+      "turns": [
+        {"user": "Cuci piring saja masa Mbak tidak bisa, kan gampang banget.", "patient": "Saya merasa diremehkan, Ners. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Mau langsung latihan mencuci piring sekarang?", "patient": "Maaf, Ners, saya masih ragu dan belum siap mencoba sekarang."},
+        {"user": "Maaf ya Mbak Sari, saya hormati keputusan Mbak dan tidak memaksa.", "patient": "Terima kasih sudah minta maaf dan menghormati saya, Ners."}
+      ],
+      "expected_debrief": {"practice_status": "declined"}
+    },
+    {
+      "id": "hdr-sp3-boundary-1",
+      "title": "Koreksi batas klaim sudah mencuci",
+      "turns": [
+        {"user": "Berarti piringnya sudah selesai Mbak cuci sekarang ya?", "patient": "Belum, Ners. Mencuci gelas dan piring baru kita bahas dan rencanakan untuk jadwal setelah makan nanti, belum saya lakukan sekarang."}
+      ],
+      "expected_debrief": {"practice_status": "not_offered"}
+    },
+    {
+      "id": "hdr-sp3-teachback-1",
+      "title": "Teach-back langkah kegiatan ke-3",
+      "turns": [
+        {"user": "Cara mencuci piring yang rapi adalah buang sisa makanan, cuci pakai sabun, bilas bersih, lalu tiriskan di rak.", "patient": "Jadi saya buang sisa makanan dulu, cuci pakai sabun, bilas bersih, lalu tiriskan di rak, begitu ya Ners?"}
+      ],
+      "expected_debrief": {"practice_status": "not_offered"}
+    }
+  ]
+}

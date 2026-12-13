@@ -219,7 +219,7 @@ def evaluate_case(
                 fallback = meta.get("fallback")
                 if fallback and max_retries > 0:
                     retries = 1
-                    retry_msgs = build_retry_messages(base_messages, raw_first_response, fallback)
+                    retry_msgs = build_retry_messages(base_messages, raw_first_response, fallback, plan=plan)
                     retry_gen = generate_fn(retry_msgs)
                     latency_s = round(latency_s + float(retry_gen.get("latency_s") or 0.0), 4)
                     if retry_gen.get("error"):

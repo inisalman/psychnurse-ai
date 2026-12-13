@@ -1,0 +1,74 @@
+{
+  "schema_version": "dpd_training_profiles.v1",
+  "usage_policy": "training_only_disjoint_from_eval_and_other_diagnoses",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "profiles": [
+    {
+      "case_id": "TRAIN-DPD-101",
+      "diagnosis_id": "dpd",
+      "patient": { "name": "Hadi", "age": 39, "gender": "male", "salutation": "Bapak", "address_student_as": "Ners" },
+      "presentation": {
+        "hygiene_barrier": "Badan terasa berat dan air pagi dingin sekali, jadi saya sering menunda mandi atau tidak memakai sabun.",
+        "current_routine": "Saya jarang gosok gigi rutin dan sering lupa menyisir rambut kalau belum diingatkan.",
+        "emotion": "Saya agak malu dibahas soal kebersihan, tapi memang tenaga saya cepat habis.",
+        "grooming_focus": "memakai baju bersih dan menyisir rambut rapi"
+      }
+    },
+    {
+      "case_id": "TRAIN-DPD-102",
+      "diagnosis_id": "dpd",
+      "patient": { "name": "Lestari", "age": 35, "gender": "female", "salutation": "Ibu", "address_student_as": "Ners" },
+      "presentation": {
+        "hygiene_barrier": "Saya sering merasa sangat lelah dan kehilangan semangat untuk memulai mandi atau ganti baju.",
+        "current_routine": "Beberapa hari ini saya baru sekadar cuci muka dan rambut belum disisir rapi.",
+        "emotion": "Saya sungkan bila dinilai jorok, padahal saya cuma sedang tidak bertenaga.",
+        "grooming_focus": "mengganti baju bersih dan menyisir rambut di depan cermin"
+      }
+    },
+    {
+      "case_id": "TRAIN-DPD-103",
+      "diagnosis_id": "dpd",
+      "patient": { "name": "Bambang", "age": 44, "gender": "male", "salutation": "Bapak", "address_student_as": "Ners" },
+      "presentation": {
+        "hygiene_barrier": "Kadang saya merasa badan sudah bersih walau tidak pakai sabun, dan malas bolak-balik ke kamar mandi.",
+        "current_routine": "Mandi hanya sesekali dan saat makan kadang masih berceceran karena terburu-buru.",
+        "emotion": "Saya merasa kurang bersemangat dan kadang lupa urutan langkah kalau terlalu panjang.",
+        "grooming_focus": "memilih pakaian bersih dan menyisir rambut rapi"
+      }
+    },
+    {
+      "case_id": "TRAIN-DPD-104",
+      "diagnosis_id": "dpd",
+      "patient": { "name": "Ani", "age": 32, "gender": "female", "salutation": "Ibu", "address_student_as": "Ners" },
+      "presentation": {
+        "hygiene_barrier": "Pagi hari badan terasa lemas sekali sehingga saya menunda mandi dan menunda menyisir rambut.",
+        "current_routine": "Saya sering lupa membawa sikat gigi dan malas ganti baju sebelum diingatkan perawat.",
+        "emotion": "Saya malu kalau dibahas di depan orang, lebih nyaman dibicarakan pelan-pelan berdua.",
+        "grooming_focus": "mengganti pakaian bersih dan merapikan rambut dengan sisir"
+      }
+    },
+    {
+      "case_id": "TRAIN-DPD-105",
+      "diagnosis_id": "dpd",
+      "patient": { "name": "Surya", "age": 36, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "hygiene_barrier": "Rasanya pikiran kosong dan badan berat, jadi untuk mandi dan merapikan diri sering tertunda.",
+        "current_routine": "Saya jarang keramas dan kadang lupa cuci tangan pakai sabun setelah dari toilet.",
+        "emotion": "Saya agak kaku dan takut dimarahi kalau belum sempat mandi.",
+        "grooming_focus": "mengganti baju bersih dan menyisir rambut"
+      }
+    },
+    {
+      "case_id": "TRAIN-DPD-106",
+      "diagnosis_id": "dpd",
+      "patient": { "name": "Mega", "age": 30, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "hygiene_barrier": "Saya sering lesu berkepanjangan sehingga hal kecil seperti gosok gigi atau ganti baju terasa berat.",
+        "current_routine": "Mandi masih tidak teratur dan makan kadang tidak duduk rapi sampai selesai.",
+        "emotion": "Saya malu kalau merasa digurui, tapi terbantu kalau dijelaskan langkah kecil satu per satu.",
+        "grooming_focus": "memakai baju bersih dan menyisir rambut pelan-pelan"
+      }
+    }
+  ]
+}

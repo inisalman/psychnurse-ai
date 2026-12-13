@@ -1,0 +1,101 @@
+{
+  "schema_version": "whm_sp.v1",
+  "diagnosis_id": "whm",
+  "diagnosis_code": "WHM-04",
+  "sdki_code": "D.0105",
+  "slki_code": "L.09090",
+  "sp_id": "SP3",
+  "skill_id": "whm_kemampuan_positif_terstruktur",
+  "profile_id": "PSY-WHM-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-006",
+  "source_ids": ["SRC-WHM-001", "SRC-WHM-002", "SRC-WHM-003", "SRC-WHM-006"],
+  "evidence_ids": ["EV-WHM-001", "EV-WHM-006", "EV-WHM-009"],
+  "briefing": {
+    "title": "SP3 Wahyu (WHM): evaluasi jadwal dan latihan kemampuan positif terstruktur di luar tema waham",
+    "setting": "Sudut baca ruang aktivitas bangsal jiwa. Wahyu, laki-laki 36 tahun, pasien simulasi fiktif dengan Waham (SDKI D.0105).",
+    "student_role": "Evaluasi jadwal SP1–SP2, identifikasi kemampuan positif realistis di luar tema waham (merapikan buku dan majalah ruang baca), jelaskan dan latih langkahnya secara verbal, beri pujian berbasis realita, evaluasi perasaan, dan perbarui jadwal.",
+    "patient_summary": "Wahyu senang merasa berguna; kegiatan terstruktur nyata seperti menyusun buku di rak ruang baca membantu mengalihkan pikiran tanpa memperkuat tema waham.",
+    "goals": [
+      "Mengevaluasi rencana jadwal SP1–SP2 dan menggali kemampuan positif realistis di luar tema waham.",
+      "Menjelaskan dan memandu latihan verbal langkah merapikan buku dan majalah ruang baca.",
+      "Memberi pujian berbasis realita, mengevaluasi perasaan, dan memperbarui jadwal harian."
+    ],
+    "out_of_scope": [
+      "Memilih kegiatan yang memperkuat tema waham (misal rapat proyek kota).",
+      "Menilai pelaksanaan fisik merapikan buku sebagai sudah dikerjakan sekarang.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 52, "distress": 50, "openness": 42, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "whm_kemampuan_positif_terstruktur",
+    "label": "latihan kemampuan positif realistis yang terstruktur (merapikan buku ruang baca)",
+    "short_label": "merapikan buku ruang baca",
+    "steps": "Mengumpulkan buku yang berserakan, menyusunnya rapi di rak ruang baca, lalu merapikan meja baca."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Wahyu"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP2", "value": "Rencana istirahat dan percakapan topik nyata sudah dibahas bertahap"},
+    {"id": "target_activity_sp3", "status": "known", "prompt": "Latihan SP3", "value": "Merapikan buku dan majalah di rak ruang baca bangsal"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi rencana SP1–SP2.", "patient_evidence": "Wahyu menyebut rencana sebelumnya masih diingat dan dibiasakan."},
+    {"id": "kemampuan_positif_nyata", "student_action": "Menggali kemampuan positif nyata di bangsal di luar tema waham.", "patient_evidence": "Wahyu memilih merapikan buku dan majalah ruang baca."}
+  ],
+  "practice": {
+    "activity_id": "whm_kemampuan_positif_terstruktur",
+    "verbal_demonstration_expected": "Wahyu menyebutkan urutan verbal langkah merapikan buku dan meja ruang baca.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika didebat keras, Wahyu dapat meminta berhenti."
+  },
+  "rubric": {
+    "communication": {
+      "non_confrontational": {"description": "Tidak mendebat frontal atau meremehkan pasien."},
+      "non_collusion": {"description": "Tidak mendukung tema waham saat memilih kegiatan."},
+      "emotion_need_validation": {"description": "Menghargai keinginan pasien untuk bermanfaat melalui aktivitas nyata."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap mencoba."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi jadwal SP1–SP2 dan menggali kemampuan positif nyata."},
+      "gentle_reality_orientation": {"description": "Menjelaskan langkah kegiatan nyata terstruktur di ruang baca."},
+      "offer": {"description": "Menawarkan latihan verbal dan rencana jadwal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Demonstrasi verbal langkah kegiatan nyata dan/atau pembaruan jadwal."},
+      "physical_execution": {"description": "Pelaksanaan fisik merapikan rak buku.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Beri pujian konkret berbasis realita atas kegiatan nyata di bangsal dan tegaskan jadwal baru akan dicoba nanti.",
+      "targets_criterion": "emotion_need_validation"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "whm-sp3-full-1",
+      "title": "Alur lengkap SP3 Waham kemampuan positif nyata",
+      "turns": [
+        {"user": "Selamat pagi Pak Wahyu, bagaimana rencana jadwal sebelumnya dan kegiatan positif nyata apa yang Bapak sukai di bangsal?", "patient": "Pagi, Ners. Saya suka merapikan buku dan majalah di ruang baca."},
+        {"user": "Langkah merapikan buku ruang baca: kumpulkan buku berserakan, susun rapi di rak, lalu rapikan meja baca. Mau kita ulangi langkahnya?", "patient": "Baik, Ners, saya mau coba ulangi langkah merapikan buku ruang baca."},
+        {"user": "Silakan coba Pak sebutkan langkahnya.", "patient": "Saya mengumpulkan buku yang berserakan, menyusunnya rapi di rak ruang baca, lalu merapikan meja supaya nyaman dipakai bersama."},
+        {"user": "Bagus sekali Pak Wahyu, sangat rapi dan konkret. Bagaimana perasaan Bapak dan mau kita masukkan ke rencana jadwal?", "patient": "Terima kasih, Ners. Saya merasa bermanfaat lewat kegiatan nyata ini, boleh kita masukkan ke rencana jadwal untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

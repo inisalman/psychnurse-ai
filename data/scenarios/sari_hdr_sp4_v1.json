@@ -1,0 +1,133 @@
+{
+  "schema_version": "hdr_sp.v1",
+  "diagnosis_id": "hdr",
+  "diagnosis_code": "HDR-02",
+  "sdki_code": "D.0086",
+  "sp_id": "SP4",
+  "skill_id": "hdr_latih_kemampuan4",
+  "profile_id": "PSY-HDR-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-003",
+  "source_ids": ["SRC-HDR-001", "SRC-HDR-002", "SRC-HDR-003"],
+  "evidence_ids": ["EV-HDR-002", "EV-HDR-006", "EV-HDR-007"],
+  "briefing": {
+    "title": "SP4 Sari (HDR): evaluasi jadwal keseluruhan dan latihan kemampuan ke-4 (catatan positif / interaksi ringan)",
+    "setting": "Ruang Aktivitas / TAK atau Taman Bangsal Jiwa. Sari, perempuan 27 tahun, pasien simulasi fiktif.",
+    "student_role": "Evaluasi keseluruhan jadwal kegiatan sebelumnya (SP1-SP3), bantu Sari memilih dan melatih kemampuan ke-4 (menulis catatan harian positif atau menyapa dan berbincang ringan dengan teman sekamar/perawat), diskusikan manfaat rutinitas positif, evaluasi perasaan, dan susun rencana mandiri.",
+    "patient_summary": "Sari mengingat tiga rencana kegiatan sebelumnya dan ingin melatih kemampuan keempat yang lebih ekspresif/sosial, yaitu menulis catatan harian singkat atau menyapa ringan teman sekamar dan perawat.",
+    "goals": [
+      "Mengevaluasi perkembangan seluruh jadwal kegiatan sebelumnya secara realistis.",
+      "Membantu Sari memilih dan menjelaskan langkah kemampuan ke-4 (menulis catatan harian / menyapa ringan) serta manfaat menjaga rutinitas positif.",
+      "Menawarkan latihan verbal kegiatan ke-4, memberi pujian realistis, mengevaluasi perasaan, dan menyepakati rencana mandiri (status discussed_not_performed)."
+    ],
+    "out_of_scope": [
+      "Mengklaim rencana mandiri sudah selesai dilaksanakan atau harga diri pasien langsung pulih 100%.",
+      "Menyebut atau mengubah nama/dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": {
+      "trust": 54,
+      "distress": 48,
+      "openness": 46,
+      "lifecycle": "active",
+      "dismissals": 0,
+      "repair_steps": 0
+    }
+  },
+  "target_activity": {
+    "id": "menulis_catatan_atau_menyapa",
+    "label": "menulis catatan harian singkat dan menyapa teman sekamar atau perawat",
+    "short_label": "menulis catatan harian atau menyapa ringan",
+    "steps": "Menuliskan satu hal positif kecil hari itu di buku catatan, lalu menyapa teman sekamar atau perawat dengan salam singkat."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Sari"},
+    {"id": "prior_schedule_all", "status": "known", "prompt": "Evaluasi jadwal ke-1 sampai ke-3", "value": "Mengingat rencana merapikan tempat tidur, merapikan meja, dan mencuci gelas/piring, terus dibiasakan bertahap"},
+    {"id": "target_activity_sp4", "status": "known", "prompt": "Kegiatan pilihan ke-4", "value": "Menulis catatan harian singkat dan menyapa teman sekamar atau perawat"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "self_harm_ideation", "status": "known", "prompt": "Pikiran menyakiti diri", "value": "denied_by_patient_in_scenario"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_keseluruhan", "student_action": "Mengevaluasi perkembangan seluruh jadwal kegiatan SP1-SP3.", "patient_evidence": "Sari menyebut mengingat tiga rencana sebelumnya dan berusaha membiasakannya pelan-pelan."},
+    {"id": "pilihan_kemampuan_4", "student_action": "Menggali kemampuan keempat atau interaksi ringan yang ingin dilatih.", "patient_evidence": "Sari menyebut menulis catatan harian singkat atau menyapa teman sekamar/perawat."}
+  ],
+  "practice": {
+    "activity_id": "menulis_catatan_atau_menyapa",
+    "verbal_demonstration_expected": "Sari mempraktikkan kalimat sapaan ringan atau menyebutkan isi catatan positif singkat yang ingin ditulisnya.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Sari dapat meminta menghentikan percakapan bila merasa ditekan."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Menjaga sikap hangat dan tidak menghakimi."},
+      "empathy": {"description": "Memvalidasi proses bertahap pasien."},
+      "realistic_praise": {"description": "Memberi penguatan positif realistis atas kemajuan bertahap pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap melatih kegiatan ke-4."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi jadwal sebelumnya dan menggali pilihan kegiatan ke-4."},
+      "explanation": {"description": "Menjelaskan langkah kegiatan ke-4 (menulis catatan positif / menyapa ringan) dan manfaat rutinitas positif."},
+      "offer": {"description": "Menawarkan latihan verbal kegiatan ke-4 dan rencana jadwal mandiri."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Percobaan verbal menyapa/menulis catatan positif dan/atau kesepakatan rencana mandiri."},
+      "physical_execution": {"description": "Pelaksanaan fisik nyata tidak dapat dievaluasi dari wawancara verbal.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien terhadap rangkaian rencana kegiatan mandiri."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pada percobaan berikutnya, pastikan membahas manfaat menjaga jadwal positif secara bertahap dan menegaskan rencana mandiri baru akan dijalankan nanti.",
+      "targets_criterion": "explanation"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "hdr-sp4-full-1",
+      "title": "Alur lengkap SP4 HDR",
+      "turns": [
+        {"user": "Selamat pagi Mbak Sari, bagaimana perkembangan tiga rencana kegiatan dari sesi sebelumnya?", "patient": "Pagi, Ners. Saya masih ingat rencana merapikan tempat tidur, merapikan meja, dan mencuci gelas, pelan-pelan saya coba biasakan."},
+        {"user": "Hebat Mbak tetap konsisten mencoba bertahap. Untuk kegiatan keempat, menulis catatan positif singkat atau menyapa teman sekamar bisa membantu menjaga rasa percaya diri. Mau kita coba latihan?", "patient": "Baik, Ners, saya mau coba latihan menyapa ringan dan menulis catatan positif pelan-pelan."},
+        {"user": "Silakan coba Mbak ucapkan contoh sapaan ringan ke teman sekamar atau isi catatan positif hari ini.", "patient": "Halo, selamat sore, lagi santai ya? Dan di catatan nanti saya tulis hari ini saya berani ikut latihan bicara dengan perawat, Ners."},
+        {"user": "Bagus sekali Mbak Sari, kalimatnya hangat dan realistis! Bagaimana perasaan Mbak sekarang, dan mau kita masukkan ke rencana jadwal mandiri?", "patient": "Saya merasa sedikit lebih lega dan berharga, Ners. Boleh dimasukkan ke rencana jadwal mandiri untuk saya coba pelan-pelan nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    },
+    {
+      "id": "hdr-sp4-declined-1",
+      "title": "Menolak latihan kemampuan ke-4",
+      "turns": [
+        {"user": "Masa menyapa orang saja Mbak masih takut, jangan pemalu terus.", "patient": "Saya merasa tidak dihargai, Ners. Saya belum nyaman cerita lebih jauh."},
+        {"user": "Mau coba latihan menyapa teman sekarang?", "patient": "Maaf, Ners, saya masih canggung dan belum siap mencoba sekarang."},
+        {"user": "Baik Mbak Sari, tidak apa-apa, saya hormati keputusan Mbak.", "patient": "Terima kasih sudah mengerti, Ners."}
+      ],
+      "expected_debrief": {"practice_status": "declined"}
+    },
+    {
+      "id": "hdr-sp4-boundary-1",
+      "title": "Koreksi batas klaim sudah sembuh total / sudah dilakukan",
+      "turns": [
+        {"user": "Berarti semua kegiatan sudah selesai Mbak kerjakan dan sekarang Mbak sudah sembuh total ya?", "patient": "Belum, Ners. Ini baru rencana jadwal mandiri yang akan saya coba pelan-pelan nanti, dan rasa percaya diri saya juga tumbuhnya bertahap."}
+      ],
+      "expected_debrief": {"practice_status": "not_offered"}
+    },
+    {
+      "id": "hdr-sp4-teachback-1",
+      "title": "Teach-back langkah kegiatan ke-4",
+      "turns": [
+        {"user": "Kegiatan keempat adalah menulis satu hal positif kecil di buku catatan dan menyapa teman sekamar dengan salam singkat supaya rasa mampu makin terjaga.", "patient": "Jadi saya menulis satu hal positif kecil di catatan lalu menyapa teman dengan salam singkat, begitu ya Ners?"}
+      ],
+      "expected_debrief": {"practice_status": "not_offered"}
+    }
+  ]
+}

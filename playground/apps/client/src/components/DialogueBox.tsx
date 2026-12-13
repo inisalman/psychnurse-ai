@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AVATAR_PRESETS } from "@playground/shared";
+import { AVATAR_PRESETS, getWardCaseById } from "@playground/shared";
 import { useGameStore } from "../store/useGameStore";
 import {
   speakIndonesian,
@@ -14,19 +14,14 @@ import {
   SpeakerOnIcon,
 } from "./Icons";
 
-const PARTNER_PORTRAITS = {
-  preceptor: {
-    src: "/assets/portraits/ns_rina.png",
-    alt: "Potret Ns. Rina",
-  },
-  patient: {
-    src: "/assets/portraits/ardi.png",
-    alt: "Potret Ardi",
-  },
+const PRECEPTOR_PORTRAIT = {
+  src: "/assets/portraits/ns_rina.png",
+  alt: "Potret Ns. Rina",
 } as const;
 
 export function DialogueBox() {
   const activeDialogue = useGameStore((s) => s.activeDialogue);
+  const activeCaseId = useGameStore((s) => s.activeCaseId);
   const profile = useGameStore((s) => s.profile);
   const audioEnabled = useGameStore((s) => s.audioEnabled);
   const ttsProvider = useGameStore((s) => s.ttsProvider);
@@ -42,10 +37,17 @@ export function DialogueBox() {
 
   const studentPreset =
     AVATAR_PRESETS.find((p) => p.id === profile?.avatarId) ?? AVATAR_PRESETS[0];
+  const activeCase = getWardCaseById(activeCaseId);
+  const patientVoiceChar: VoiceCharacter =
+    activeCase?.voiceCharacter || "patient_ardi";
+  const patientPortrait = {
+    src: activeCase?.portraitUrl || "/assets/portraits/ardi.png",
+    alt: `Potret ${activeCase?.patientName || "Pasien"}`,
+  };
 
   const frame = activeDialogue?.frames[activeDialogue.frameIndex] ?? null;
 
-  // Bacakan dialog Ns. Rina / Ardi lewat mesin TTS terpilih bila Audio aktif
+  // Bacakan dialog Ns. Rina / Pasien aktif lewat mesin TTS terpilih bila Audio aktif
   useEffect(() => {
     if (!frame || !audioEnabled) {
       stopSpeaking();
@@ -55,7 +57,8 @@ export function DialogueBox() {
     }
 
     if (frame.speakerKind === "preceptor" || frame.speakerKind === "patient") {
-      const voiceChar: VoiceCharacter = frame.speakerKind;
+      const voiceChar: VoiceCharacter =
+        frame.speakerKind === "patient" ? patientVoiceChar : "preceptor";
       setTtsNotice(null);
       speakIndonesian(frame.text, voiceChar, {
         provider: ttsProvider,
@@ -91,6 +94,7 @@ export function DialogueBox() {
     frame,
     audioEnabled,
     ttsProvider,
+    patientVoiceChar,
     setTtsNotice,
   ]);
 
@@ -135,15 +139,23 @@ export function DialogueBox() {
   const partnerKind: "preceptor" | "patient" | null =
     frame.speakerKind === "preceptor" || activeDialogue.id.startsWith("preceptor_")
       ? "preceptor"
-      : frame.speakerKind === "patient" || activeDialogue.id.startsWith("ardi_")
+      : frame.speakerKind === "patient" ||
+          activeDialogue.id.startsWith("patient_") ||
+          activeDialogue.id.startsWith("ardi_") ||
+          activeDialogue.id.startsWith("sari_")
         ? "patient"
         : null;
 
-  const partnerPortrait = partnerKind ? PARTNER_PORTRAITS[partnerKind] : null;
+  const partnerPortrait =
+    partnerKind === "preceptor"
+      ? PRECEPTOR_PORTRAIT
+      : partnerKind === "patient"
+        ? patientPortrait
+        : null;
 
   // Active Speaker Spotlight:
   // - Kiri (Mahasiswa) aktif saat ada pilihan respons mahasiswa (narrator + choices)
-  // - Kanan (Ns. Rina / Ardi) aktif saat mereka berbicara
+  // - Kanan (Ns. Rina / Pasien) aktif saat mereka berbicara
   const studentActive = frame.speakerKind === "narrator" && hasChoices;
   const partnerActive =
     frame.speakerKind === "preceptor" || frame.speakerKind === "patient";
@@ -154,8 +166,10 @@ export function DialogueBox() {
   const handleReplay = (overrideProvider?: TtsProvider) => {
     if (!canReplayAudio) return;
     const activeProvider = overrideProvider ?? ttsProvider;
+    const voiceChar: VoiceCharacter =
+      frame.speakerKind === "patient" ? patientVoiceChar : "preceptor";
     setTtsNotice(null);
-    speakIndonesian(frame.text, frame.speakerKind as VoiceCharacter, {
+    speakIndonesian(frame.text, voiceChar, {
       provider: activeProvider,
       onLoading: () => {
         setIsLoadingAudio(true);

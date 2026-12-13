@@ -58,7 +58,16 @@ V2_EXTRA_FILES = (
     "data/candidates/sp1_ardi/dialog_rewrite_dev_v2.jsonl",
 )
 
-FORBIDDEN_MARKERS = ("held_out", "ardi-lora-pilot", "student-qwen3-1.7b-sp1-v1")
+FORBIDDEN_MARKERS = (
+    "held_out",
+    "ardi-lora-pilot",
+    "student-qwen3-1.7b-sp1-v1",
+    "student-qwen3-1.7b-sp1-sp4-v2",
+    "student-qwen3-1.7b-all5-v1",
+    "student-qwen3-1.7b-all7-v1",
+    "kti_cases_v1",
+    "data/raw",
+)
 
 
 def build_bundle(
@@ -97,6 +106,31 @@ def build_bundle(
 
     for rel in rel_list:
         _add(ROOT / rel)
+
+    # Always include all synthetic scenario contracts & eval profile registries required by
+    # scenarios/diagnosis_registry.py and assert_no_evaluation_leakage (never held_out*).
+    for p in sorted((ROOT / "data/scenarios").glob("*.json")):
+        _add(p)
+    for p in sorted((ROOT / "data/evaluation").glob("*_profiles_v1.json")):
+        _add(p)
+    for p in sorted((ROOT / "data/candidates").glob("*training_profiles_v1.json")):
+        _add(p)
+
+    for extra_script in (
+        "scripts/build_multi_diagnosis_student_v3_dataset.py",
+        "scripts/build_wave1_student_dataset.py",
+        "scripts/build_all5_student_dataset.py",
+        "scripts/build_all7_student_dataset.py",
+        "scripts/build_all7_v2_student_dataset.py",
+        "scripts/generate_teacher_wave1_dataset.py",
+        "scripts/run_all5_llm_benchmark.py",
+        "scripts/run_all7_llm_benchmark.py",
+        "data/evaluation/all5_eval_v1/llm_eval_cases.json",
+        "data/evaluation/all7_eval_v1/llm_eval_cases.json",
+    ):
+        ep = ROOT / extra_script
+        if ep.exists():
+            _add(ep)
 
     for fname in ("sft_train_candidates.jsonl", "dpo_pairs_candidates.jsonl", "dataset_manifest.json"):
         _add(ds_dir / fname)

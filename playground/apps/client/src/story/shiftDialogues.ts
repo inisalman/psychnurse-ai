@@ -1,8 +1,10 @@
 import {
   ESCORT_DESTINATIONS,
   PRECEPTOR_PROFILE,
+  WARD_CASES,
   getWardCaseById,
   type EscortDestinationId,
+  type WardCaseDefinition,
 } from "@playground/shared";
 import { useGameStore } from "../store/useGameStore";
 
@@ -10,9 +12,17 @@ function getStudentName(): string {
   return useGameStore.getState().profile?.name || "Mahasiswa";
 }
 
+function getActiveOrDefaultCase(): WardCaseDefinition {
+  const activeId = useGameStore.getState().activeCaseId;
+  return getWardCaseById(activeId) ?? WARD_CASES[0];
+}
+
 export function triggerPreceptorInteraction(): void {
   const store = useGameStore.getState();
   const name = getStudentName();
+  const activeCase = getActiveOrDefaultCase();
+  const patientName = activeCase.patientName || "pasien";
+  const areaLabel = activeCase.npcSpawn?.areaLabel || "bangsal";
 
   if (
     store.storyStep === "report_preceptor" ||
@@ -58,17 +68,19 @@ export function triggerPreceptorInteraction(): void {
 
   if (store.storyStep === "find_patient") {
     store.openDialogue({
-      id: "preceptor_reminder_garden",
+      id: "preceptor_reminder_patient",
       frames: [
         {
           speakerKind: "preceptor",
           speakerName: PRECEPTOR_PROFILE.name,
           speakerRole: PRECEPTOR_PROFILE.title,
-          text: "Ardi tadi terlihat di Taman Bangsal dekat bangku barat. Lewat pintu Selasar di tengah ruangan saja ya, lalu dekati pelan-pelan.",
+          text:
+            activeCase.storyBeats?.reminderHint ||
+            `${patientName} tadi terlihat di ${areaLabel}. Dekati pelan-pelan ya.`,
           choices: [
             {
-              id: "go_garden",
-              label: "Siap, menuju Taman Bangsal",
+              id: "go_patient",
+              label: `Siap, menuju ${areaLabel}`,
               tone: "primary",
               onSelect: () => useGameStore.getState().closeDialogue(),
             },
@@ -96,7 +108,7 @@ export function triggerPreceptorInteraction(): void {
           speakerKind: "preceptor",
           speakerName: PRECEPTOR_PROFILE.name,
           speakerRole: PRECEPTOR_PROFILE.title,
-          text: `Ardi sedang berjalan bersamamu menuju ${dest}. Ajak ia melangkah santai ke lokasi yang disepakati ya.`,
+          text: `${patientName} sedang berjalan bersamamu menuju ${dest}. Ajak ia melangkah santai ke lokasi yang disepakati ya.`,
         },
       ],
     });
@@ -111,13 +123,13 @@ export function triggerPreceptorInteraction(): void {
           speakerKind: "preceptor",
           speakerName: PRECEPTOR_PROFILE.name,
           speakerRole: PRECEPTOR_PROFILE.title,
-          text: `Selamat datang kembali, ${name}. Bagus sekali kamu sudah menghampiri Ardi dan mendengarkan pilihannya dengan tenang.`,
+          text: `Selamat datang kembali, ${name}. Bagus sekali kamu sudah menghampiri ${patientName} dan mendengarkan pilihannya dengan tenang.`,
         },
         {
           speakerKind: "preceptor",
           speakerName: PRECEPTOR_PROFILE.name,
           speakerRole: PRECEPTOR_PROFILE.title,
-          text: "Mari kita lihat ringkasan alur akhir shift untuk bahan refleksi latihanmu hari ini.",
+          text: "Mari kita lihat ringkasan alur akhir shift dan debrief formatif untuk bahan refleksi latihanmu hari ini.",
           choices: [
             {
               id: "open_summary",
@@ -144,7 +156,7 @@ export function triggerPreceptorInteraction(): void {
         speakerKind: "preceptor",
         speakerName: PRECEPTOR_PROFILE.name,
         speakerRole: PRECEPTOR_PROFILE.title,
-        text: "Shift pagi untuk kasus Ardi sudah selesai. Kamu bisa berkeliling mengenal bangsal, meninjau catatan kasus, atau mengulang shift dari awal.",
+        text: `Shift pagi untuk kasus ${patientName} (${activeCase.diagnosisLabel}) sudah selesai. Kamu bisa memilih kasus lain di Papan Kasus, meninjau catatan, atau mengulang shift dari awal.`,
         choices: [
           {
             id: "summary",
@@ -154,7 +166,7 @@ export function triggerPreceptorInteraction(): void {
           },
           {
             id: "board",
-            label: "Buka Papan Kasus",
+            label: "Buka Papan Kasus (Pilih Pasien Lain)",
             tone: "secondary",
             onSelect: () => useGameStore.getState().openNurseModal("cases"),
           },
@@ -182,6 +194,9 @@ export function acceptWardCase(caseId: string): void {
   store.setStoryStep("find_patient");
   store.closeNurseModal();
 
+  const areaLabel = wardCase.npcSpawn?.areaLabel || "bangsal";
+  const isOutdoor = wardCase.npcSpawn?.section !== "indoor";
+
   store.openDialogue({
     id: "preceptor_handover_done",
     frames: [
@@ -189,17 +204,21 @@ export function acceptWardCase(caseId: string): void {
         speakerKind: "preceptor",
         speakerName: PRECEPTOR_PROFILE.name,
         speakerRole: PRECEPTOR_PROFILE.title,
-        text: `Baik, kamu dampingi ${wardCase.patientName} hari ini. Tadi ia bilang ingin cari angin di Taman Bangsal dekat bangku barat.`,
+        text:
+          wardCase.storyBeats?.handoverHint ||
+          `Baik, kamu dampingi ${wardCase.patientName} hari ini di ${areaLabel}.`,
       },
       {
         speakerKind: "preceptor",
         speakerName: PRECEPTOR_PROFILE.name,
         speakerRole: PRECEPTOR_PROFILE.title,
-        text: "Lewati pintu Selasar di tengah bangsal, amati dulu kondisinya sebelum menyapa, dan tawarkan pilihan tempat jika ia ingin suasana lebih tenang.",
+        text: isOutdoor
+          ? "Lewati pintu Selasar di tengah bangsal, amati dulu kondisinya sebelum menyapa, dan tawarkan pilihan tempat jika ia ingin suasana lebih tenang."
+          : "Amati dulu kondisinya sebelum menyapa, bangun suasana yang hangat tanpa membandingkan, dan tawarkan pilihan tempat bila ia ingin suasana lebih privat.",
         choices: [
           {
             id: "go_find",
-            label: `Siap, temui ${wardCase.patientName} di Taman`,
+            label: `Siap, temui ${wardCase.patientName} di ${areaLabel}`,
             tone: "primary",
             onSelect: () => useGameStore.getState().closeDialogue(),
           },
@@ -214,18 +233,22 @@ export function triggerPatientInteraction(): void {
   const activeCase = getWardCaseById(store.activeCaseId);
   if (!activeCase || !activeCase.patientName) return;
 
+  const patientName = activeCase.patientName;
+  const beats = activeCase.storyBeats;
+  const salutation = activeCase.salutation || patientName;
+
   if (store.storyStep === "escort_patient") {
     const destLabel = store.escortDestination
       ? ESCORT_DESTINATIONS[store.escortDestination].label
       : "tempat yang lebih nyaman";
     store.openDialogue({
-      id: "ardi_while_escorting",
+      id: "patient_while_escorting",
       frames: [
         {
           speakerKind: "patient",
-          speakerName: activeCase.patientName,
+          speakerName: patientName,
           speakerRole: "Pasien Simulasi (Fiktif)",
-          text: `Saya ikut dari belakang ya, Sus. Kita jalan pelan-pelan ke ${destLabel}.`,
+          text: `Saya ikut dari belakang ya, Ners. Kita jalan pelan-pelan ke ${destLabel}.`,
         },
       ],
     });
@@ -237,17 +260,21 @@ export function triggerPatientInteraction(): void {
     store.storyStep === "free_roam"
   ) {
     store.openDialogue({
-      id: "ardi_after_session",
+      id: "patient_after_session",
       frames: [
         {
           speakerKind: "patient",
-          speakerName: activeCase.patientName,
+          speakerName: patientName,
           speakerRole: "Pasien Simulasi (Fiktif)",
-          text: "Terima kasih sudah menemani hari ini, Sus. Saya istirahat sebentar di sini dulu ya.",
+          text:
+            beats?.afterSessionLine ||
+            "Terima kasih sudah menemani hari ini, Ners. Saya istirahat sebentar di sini dulu ya.",
           choices: [
             {
               id: "close",
-              label: "Baik, Pak Ardi. Silakan beristirahat.",
+              label:
+                beats?.afterSessionReplyLabel ||
+                `Baik, ${salutation}. Silakan beristirahat.`,
               tone: "primary",
               onSelect: () => useGameStore.getState().closeDialogue(),
             },
@@ -266,22 +293,29 @@ export function triggerPatientInteraction(): void {
 
   // storyStep === "find_patient": Momen Observasi & Sapaan Pembuka
   const name = getStudentName();
+  const calmGreeting = (
+    beats?.calmGreetingTemplate ||
+    `"Selamat pagi, ${salutation}. Saya perawat {studentName}. Boleh saya menemani sebentar?"`
+  ).replace("{studentName}", name);
+
   store.openDialogue({
-    id: "ardi_approach_opening",
+    id: "patient_approach_opening",
     frames: [
       {
         speakerKind: "narrator",
         speakerName: "Observasi Perawat",
-        text: "Ardi duduk sendiri di dekat bangku taman. Ia tampak lelah, bahunya sedikit tegang, dan sesekali menoleh ke sekeliling.",
+        text:
+          beats?.observationLine ||
+          `${patientName} tampak duduk sendiri dan sedikit tegang.`,
       },
       {
         speakerKind: "narrator",
         speakerName: "Pilih Sapaan Pembuka",
-        text: "Bagaimana kamu membuka percakapan pertama dengan Ardi?",
+        text: `Bagaimana kamu membuka percakapan pertama dengan ${patientName}?`,
         choices: [
           {
             id: "greet_calm",
-            label: `"Selamat pagi, Pak Ardi. Saya perawat ${name}. Boleh saya menemani sebentar?"`,
+            label: calmGreeting,
             tone: "primary",
             onSelect: () => {
               useGameStore.getState().setOpeningApproach("calm");
@@ -290,7 +324,9 @@ export function triggerPatientInteraction(): void {
           },
           {
             id: "greet_direct",
-            label: '"Halo Pak Ardi, lagi dengar suara lagi ya? Ayo langsung kita latihan."',
+            label:
+              beats?.directGreetingLabel ||
+              `"Halo ${salutation}, ayo langsung kita mulai latihan sekarang."`,
             tone: "secondary",
             onSelect: () => openDirectRecoveryDialogue(),
           },
@@ -308,23 +344,32 @@ export function triggerPatientInteraction(): void {
 
 function openDirectRecoveryDialogue(): void {
   const store = useGameStore.getState();
+  const activeCase = getActiveOrDefaultCase();
+  const patientName = activeCase.patientName || "Pasien";
+  const salutation = activeCase.salutation || patientName;
+  const beats = activeCase.storyBeats;
+
   store.openDialogue({
-    id: "ardi_direct_pushback",
+    id: "patient_direct_pushback",
     frames: [
       {
         speakerKind: "patient",
-        speakerName: "Ardi",
+        speakerName: patientName,
         speakerRole: "Pasien Simulasi (Fiktif)",
-        text: "...Saya lagi capek, Sus. Belum mau langsung disuruh latihan. Tolong pelan-pelan saja ya.",
+        text:
+          beats?.directPushbackLine ||
+          "...Saya belum siap langsung latihan, Ners. Tolong pelan-pelan saja ya.",
       },
       {
         speakerKind: "narrator",
         speakerName: "Respon Perawat",
-        text: "Ardi tampak berhati-hati dan menjaga jarak. Perbaiki nada pendekatanmu:",
+        text: `${patientName} tampak berhati-hati dan menjaga jarak. Perbaiki nada pendekatanmu:`,
         choices: [
           {
             id: "recover_calm",
-            label: '"Maaf Pak Ardi, saya terlalu terburu-buru. Kita bicara santai sesuai kenyamanan Bapak saja ya."',
+            label:
+              beats?.directRecoveryLabel ||
+              `"Maaf ${salutation}, saya terlalu terburu-buru. Kita bicara santai sesuai kenyamanan saja ya."`,
             tone: "primary",
             onSelect: () => {
               useGameStore.getState().setOpeningApproach("direct_recovered");
@@ -339,24 +384,32 @@ function openDirectRecoveryDialogue(): void {
 
 function openLocationOfferDialogue(style: "calm" | "direct_recovered"): void {
   const store = useGameStore.getState();
+  const activeCase = getActiveOrDefaultCase();
+  const patientName = activeCase.patientName || "Pasien";
+  const beats = activeCase.storyBeats;
+  const areaLabel = activeCase.npcSpawn?.areaLabel || "Bangsal Jiwa";
+  const isFemale = (activeCase.patientGender || "").toLowerCase() === "perempuan";
+  const pronoun = isFemale ? "Mbak" : "Bapak";
+
   const replyLine =
     style === "calm"
-      ? "...Pagi, Sus. Boleh... maaf ya, semalam saya susah tidur lagi karena suara yang memanggil nama saya."
-      : "...Iya, tidak apa-apa. Semalam saya memang kurang tidur, jadi agak lelah hari ini.";
+      ? beats?.calmReplyLine || "...Pagi, Ners. Boleh, kita bicara pelan-pelan saja."
+      : beats?.directRecoveredReplyLine ||
+        "...Iya, tidak apa-apa, Ners. Kita ngobrol pelan-pelan saja.";
 
   store.openDialogue({
-    id: "ardi_location_choice",
+    id: "patient_location_choice",
     frames: [
       {
         speakerKind: "patient",
-        speakerName: "Ardi",
+        speakerName: patientName,
         speakerRole: "Pasien Simulasi (Fiktif)",
         text: replyLine,
       },
       {
         speakerKind: "narrator",
         speakerName: "Tawarkan Pilihan Tempat",
-        text: "Ardi mulai bersedia berbicara. Tawarkan pilihan tempat yang nyaman baginya:",
+        text: `${patientName} mulai bersedia berbicara. Tawarkan pilihan tempat yang nyaman baginya:`,
         choices: [
           {
             id: "offer_gazebo",
@@ -366,18 +419,24 @@ function openLocationOfferDialogue(style: "calm" | "direct_recovered"): void {
           },
           {
             id: "offer_counseling",
-            label: '"Kalau Bapak ingin ruang tenang dan tertutup, kita bisa ke Sudut Konseling 1 di dalam."',
+            label: `"Kalau ${pronoun} ingin ruang tenang dan tertutup, kita bisa ke Sudut Konseling 1 di dalam."`,
             tone: "primary",
             onSelect: () => startEscortTo("konseling_1"),
           },
           {
-            id: "stay_garden",
-            label: '"Kita ngobrol pelan-pelan di sini saja ya kalau Bapak sudah nyaman di taman."',
+            id: "stay_here",
+            label:
+              beats?.stayLocationChoiceLabel ||
+              `"Kita ngobrol pelan-pelan di ${areaLabel} saja ya kalau sudah nyaman di sini."`,
             tone: "secondary",
             onSelect: () => {
               const s = useGameStore.getState();
-              s.setChosenMeetingLocation("Taman Bangsal (Bangku Barat)");
-              openSessionCheckpointDialogue("Taman Bangsal (Bangku Barat)", false);
+              s.setChosenMeetingLocation(areaLabel);
+              openSessionCheckpointDialogue(
+                areaLabel,
+                false,
+                beats?.stayLocationOpeningLine,
+              );
             },
           },
         ],
@@ -389,23 +448,25 @@ function openLocationOfferDialogue(style: "calm" | "direct_recovered"): void {
 function startEscortTo(destId: EscortDestinationId): void {
   const dest = ESCORT_DESTINATIONS[destId];
   const store = useGameStore.getState();
+  const activeCase = getActiveOrDefaultCase();
+  const patientName = activeCase.patientName || "Pasien";
   const reply =
     destId === "gazebo_barat"
-      ? "Boleh, Sus. Di gazebo lebih teduh. Saya ikut jalan di belakang ya."
+      ? "Boleh, Ners. Di gazebo lebih teduh. Saya ikut jalan di belakang ya."
       : "Iya, sepertinya lebih tenang di ruang konseling di dalam. Mari, saya ikut di belakang.";
 
   store.openDialogue({
-    id: `ardi_agree_${destId}`,
+    id: `patient_agree_${destId}`,
     frames: [
       {
         speakerKind: "patient",
-        speakerName: "Ardi",
+        speakerName: patientName,
         speakerRole: "Pasien Simulasi (Fiktif)",
         text: reply,
         choices: [
           {
             id: "start_walk",
-            label: `Ajak Ardi berjalan ke ${dest.label}`,
+            label: `Ajak ${patientName} berjalan ke ${dest.label}`,
             tone: "amber",
             onSelect: () => {
               const s = useGameStore.getState();
@@ -423,11 +484,12 @@ function startEscortTo(destId: EscortDestinationId): void {
 export function triggerEscortArrival(destId: EscortDestinationId): void {
   const dest = ESCORT_DESTINATIONS[destId];
   const store = useGameStore.getState();
+  const activeCase = getActiveOrDefaultCase();
   store.setChosenMeetingLocation(dest.label);
   store.setEscortDestination(null);
   store.startVoiceSession({
-    caseId: store.activeCaseId || "ardi_halusinasi",
-    patientName: "Ardi",
+    caseId: activeCase.id,
+    patientName: activeCase.patientName || "Pasien",
     locationLabel: dest.label,
     openingPatientLine: dest.arrivalPatientLine,
   });
@@ -439,27 +501,33 @@ function openSessionCheckpointDialogue(
   arrivalLine?: string,
 ): void {
   const store = useGameStore.getState();
+  const activeCase = getActiveOrDefaultCase();
   store.startVoiceSession({
-    caseId: store.activeCaseId || "ardi_halusinasi",
-    patientName: "Ardi",
+    caseId: activeCase.id,
+    patientName: activeCase.patientName || "Pasien",
     locationLabel,
     openingPatientLine:
       arrivalLine ||
-      "Di sini saja tidak apa-apa, Sus. Udaranya segar dan saya cukup nyaman bicara di bangku ini. Bapak atau Ibu mau mulai tanya apa dulu?",
+      activeCase.storyBeats?.stayLocationOpeningLine ||
+      "Di sini saja tidak apa-apa, Ners. Saya cukup nyaman bicara di sini. Ners mau mulai tanya apa dulu?",
   });
 }
 
 export function finishVoiceSessionWithClosingBeat(): void {
   const store = useGameStore.getState();
+  const activeCase = getActiveOrDefaultCase();
+  const patientName = activeCase.patientName || "Pasien";
   store.closeVoiceSession();
   store.openDialogue({
-    id: "ardi_session_closing",
+    id: "patient_session_closing",
     frames: [
       {
         speakerKind: "patient",
-        speakerName: "Ardi",
+        speakerName: patientName,
         speakerRole: "Pasien Simulasi (Fiktif)",
-        text: "Terima kasih ya, Sus, sudah mau mendengarkan dan memberi pilihan tempat yang nyaman hari ini. Saya istirahat sebentar di sini dulu.",
+        text:
+          activeCase.storyBeats?.closingPatientLine ||
+          "Terima kasih ya, Ners, sudah mau mendengarkan dan memberi pilihan tempat yang nyaman hari ini. Saya istirahat sebentar di sini dulu.",
         choices: [
           {
             id: "back_to_nurse_station",

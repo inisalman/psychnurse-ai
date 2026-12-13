@@ -24,6 +24,11 @@ import {
 
 interface ActivePatientActor {
   caseId: string;
+  spriteKey: string;
+  patientName: string;
+  spawnSection: AreaSection;
+  areaLabel: string;
+  ambientBubble: string;
   container: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Sprite;
   markerRing: Phaser.GameObjects.Ellipse;
@@ -415,7 +420,8 @@ export class WorldScene extends Phaser.Scene {
       .ellipse(0, 11, 24, 10, 0xb45309, 0.18)
       .setStrokeStyle(1.5, 0xb45309, 0.65);
 
-    const sprite = this.add.sprite(0, 0, "npc_ardi", "0");
+    const spriteKey = activeCase.spriteKey || "npc_ardi";
+    const sprite = this.add.sprite(0, 0, spriteKey, "0");
     sprite.setInteractive({ useHandCursor: true });
     sprite.on("pointerdown", () => {
       const store = useGameStore.getState();
@@ -447,6 +453,11 @@ export class WorldScene extends Phaser.Scene {
 
     this.patientActor = {
       caseId: activeCase.id,
+      spriteKey,
+      patientName: activeCase.patientName || "Pasien",
+      spawnSection: activeCase.npcSpawn.section || "outdoor",
+      areaLabel: activeCase.npcSpawn.areaLabel,
+      ambientBubble: activeCase.ambientBubble || "...",
       container,
       sprite,
       markerRing,
@@ -768,7 +779,7 @@ export class WorldScene extends Phaser.Scene {
               ? "up"
               : "down";
         actor.direction = dir;
-        actor.sprite.play(`npc_ardi_walk_${dir}`, true);
+        actor.sprite.play(`${actor.spriteKey}_walk_${dir}`, true);
 
         useGameStore
           .getState()
@@ -786,10 +797,10 @@ export class WorldScene extends Phaser.Scene {
             ? "up"
             : "down";
       actor.direction = lookDir;
-      actor.sprite.play(`npc_ardi_idle_${lookDir}`, true);
+      actor.sprite.play(`${actor.spriteKey}_idle_${lookDir}`, true);
     }
 
-    // Cek apakah mahasiswa & Ardi telah tiba di zona tujuan pilihan
+    // Cek apakah mahasiswa & pasien telah tiba di zona tujuan pilihan
     const store = useGameStore.getState();
     if (
       !this.escortArrivalTriggered &&
@@ -798,7 +809,7 @@ export class WorldScene extends Phaser.Scene {
       distToPlayer <= TILE_SIZE * 4.2
     ) {
       this.escortArrivalTriggered = true;
-      actor.sprite.play(`npc_ardi_idle_${actor.direction}`, true);
+      actor.sprite.play(`${actor.spriteKey}_idle_${actor.direction}`, true);
       triggerEscortArrival(escortDestination);
     }
   }
@@ -857,14 +868,14 @@ export class WorldScene extends Phaser.Scene {
       );
       nearActivePatient = dist <= TILE_SIZE * 2.5;
 
-      // Ambient storytelling 1 kali saat mahasiswa pertama kali melihat Ardi di taman
+      // Ambient storytelling 1 kali saat mahasiswa pertama kali melihat pasien
       if (
         store.storyStep === "find_patient" &&
         !this.patientActor.ambientShown &&
         dist <= TILE_SIZE * 6.5
       ) {
         this.patientActor.ambientShown = true;
-        this.showPatientAmbientBubble("...Suara itu lagi...");
+        this.showPatientAmbientBubble(this.patientActor.ambientBubble);
       }
 
       if (store.storyStep !== "escort_patient" && dist <= TILE_SIZE * 3.5) {
@@ -880,7 +891,10 @@ export class WorldScene extends Phaser.Scene {
               : "down";
         if (lookDir !== this.patientActor.direction) {
           this.patientActor.direction = lookDir;
-          this.patientActor.sprite.play(`npc_ardi_idle_${lookDir}`, true);
+          this.patientActor.sprite.play(
+            `${this.patientActor.spriteKey}_idle_${lookDir}`,
+            true,
+          );
         }
       }
     }
@@ -940,8 +954,8 @@ export class WorldScene extends Phaser.Scene {
       finalTarget = {
         x: this.patientActor.x,
         y: this.patientActor.y,
-        section: "outdoor",
-        label: "Ardi di Taman Bangsal",
+        section: this.patientActor.spawnSection,
+        label: `${this.patientActor.patientName} di ${this.patientActor.areaLabel}`,
       };
     } else if (step === "escort_patient" && store.escortDestination) {
       const dest = ESCORT_DESTINATIONS[store.escortDestination];

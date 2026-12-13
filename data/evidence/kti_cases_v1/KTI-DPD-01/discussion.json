@@ -1,0 +1,122 @@
+{
+  "case_id": "KTI-DPD-01",
+  "by_stage": {
+    "assessment": {
+      "theory_vs_case_gaps": [
+        "Pada DPD, teori menyebut makan tidak pada tempatnya dan BAB/BAK tidak pada tempatnya, serta penelitian FIK UI (2015) mencatat perilaku gelisah; namun Tn. I mampu makan dan BAB/BAK pada tempatnya karena aturan ruang Antareja yang terstruktur dan pelatihan sebelumnya, serta tidak menunjukkan gelisah.",
+        "Pada halusinasi pendengaran, teori mencantumkan perilaku marah-marah tanpa sebab, sedangkan pada Tn. I tidak muncul marah-marah saat pengkajian karena halusinasinya dinilai berada pada tahap I (comforting) dengan respons diam, menutup telinga/mata, dan ketakutan.",
+        "Pada isolasi sosial, halusinasi penglihatan, dan terapi farmakologi (risperidone 2x2 mg, trihexyphenidyl 2x2 mg), tidak ditemukan kesenjangan antara teori dan temuan kasus."
+      ],
+      "supporting_factors": [
+        "Ketersediaan proposal KTI sebelum praktik membantu perawat memahami fokus data yang perlu dikaji.",
+        "Kerja sama dan arahan dari perawat ruangan dalam memberikan informasi kondisi klien.",
+        "Tersedianya data sekunder dari catatan rekam medis ruangan."
+      ],
+      "inhibiting_factors": [
+        "Klien sering tiba-tiba mengalihkan pembicaraan dan kurang fokus saat interaksi karena halusinasi muncul sehingga pertanyaan harus diulang dan klien perlu difokuskan kembali.",
+        "Klien masih malu-malu, gugup saat menjawab, dan jarang berkomunikasi sehingga sulit memulai percakapan.",
+        "Keluarga tidak berkunjung selama periode asuhan sehingga informasi dari keluarga tidak lengkap."
+      ],
+      "solutions": [
+        "Melatih kembali klien cara mengontrol halusinasi agar fokus interaksi membaik.",
+        "Melatih klien berinteraksi bertahap dengan orang lain untuk mengurangi rasa malu dan gugup.",
+        "Bekerja sama dengan perawat ruangan dan memanfaatkan catatan medis untuk melengkapi data pengkajian."
+      ]
+    },
+    "diagnosis": {
+      "theory_vs_case_gaps": [
+        "Dari 5 diagnosis prioritas yang ditemukan (DPD, isolasi sosial, halusinasi pendengaran dan penglihatan, harga diri rendah, risiko perilaku kekerasan), hanya 3 diagnosis utama (DPD, isolasi sosial, halusinasi) yang dibahas secara mendalam pada laporan.",
+        "Defisit perawatan diri ditetapkan sebagai diagnosis utama (meski isolasi sosial menjadi core problem di pohon masalah) karena tanda gejala DPD paling dominan saat pengkajian dan berisiko menimbulkan komplikasi fisik (kerusakan integritas kulit, infeksi) maupun psikososial, sementara klien sudah sempat mendapat latihan awal untuk halusinasi dan berkenalan di ruangan sebelumnya."
+      ],
+      "supporting_factors": [
+        "Data subjektif dan objektif saat pengkajian sesuai dengan teori tanda dan gejala untuk DPD, isolasi sosial, dan halusinasi.",
+        "Arahan dari perawat ruangan membantu penegakan dan penetapan prioritas diagnosis keperawatan."
+      ],
+      "inhibiting_factors": [
+        "Tidak ditemukan faktor penghambat pada tahap penetapan diagnosis keperawatan."
+      ],
+      "solutions": [
+        "Menyelaraskan data pengkajian aktual dengan referensi standar dan berkoordinasi dengan perawat ruangan dalam menentukan prioritas masalah."
+      ]
+    },
+    "planning": {
+      "theory_vs_case_gaps": [
+        "Tidak ditemukan kesenjangan antara intervensi keperawatan berdasarkan teori (Keliat dkk., 2011) dengan rencana tindakan yang disusun menggunakan Strategi Pelaksanaan (SP) untuk DPD, isolasi sosial, dan halusinasi."
+      ],
+      "supporting_factors": [
+        "Ketersediaan buku referensi keperawatan jiwa serta prosedur tetap intervensi keperawatan di ruangan.",
+        "Arahan perawat ruangan dalam menentukan prioritas intervensi.",
+        "Penyusunan naskah Strategi Pelaksanaan sebelum interaksi memudahkan persiapan."
+      ],
+      "inhibiting_factors": [
+        "Tidak ditemukan faktor penghambat pada tahap perencanaan keperawatan."
+      ],
+      "solutions": [
+        "Mempertahankan penggunaan panduan SP dan koordinasi dengan tim keperawatan ruangan saat menyusun rencana."
+      ]
+    },
+    "implementation": {
+      "theory_vs_case_gaps": [
+        "Strategi pelaksanaan untuk keluarga pada ketiga diagnosis utama (DPD, isolasi sosial, halusinasi) tidak dapat dilaksanakan karena keluarga tidak mengunjungi klien selama 3 hari masa asuhan (20-22 April 2017)."
+      ],
+      "supporting_factors": [
+        "Klien bersikap kooperatif selama tindakan keperawatan dan sudah memiliki pengetahuan awal mengenai cara menghardik halusinasi.",
+        "Adanya dokumen SP dan Nursing Care Plan (NCP) sebagai panduan tindakan.",
+        "Kegiatan rutin ruangan seperti senam pagi dan jalan pagi memudahkan latihan interaksi sosial dan aktivitas terjadwal.",
+        "Dukungan dan arahan dari perawat ruangan."
+      ],
+      "inhibiting_factors": [
+        "Klien sering kurang fokus saat interaksi karena halusinasi muncul dan belum mampu mengontrol halusinasi secara mandiri.",
+        "Klien sering malas melakukan kebersihan diri secara mandiri.",
+        "Klien gugup, lebih banyak diam saat memulai interaksi, dan mudah lupa nama teman yang baru dikenal.",
+        "Tidak ada kunjungan keluarga selama dinas sehingga SP keluarga tidak terlaksana."
+      ],
+      "solutions": [
+        "Melatih ulang secara rutin cara mengontrol halusinasi, kebersihan diri, dan bercakap-cakap dengan motivasi berkelanjutan.",
+        "Berkoordinasi dengan perawat ruangan agar melaksanakan SP keluarga ketika keluarga berkunjung."
+      ]
+    },
+    "evaluation": {
+      "theory_vs_case_gaps": [
+        "Pencapaian klien belum maksimal sepenuhnya sesuai seluruh kriteria hasil (misalnya penampilan masih belum sepenuhnya rapi, makan masih berceceran, dan kebersihan diri masih memerlukan motivasi/bimbingan) karena durasi asuhan mahasiswa hanya 3 hari dan SP keluarga belum terlaksana."
+      ],
+      "supporting_factors": [
+        "Klien kooperatif dan bersedia mengikuti anjuran perawat.",
+        "Data implementasi dan jadwal kegiatan harian terdokumentasi dengan baik serta adanya pengarahan dari pembimbing ruangan."
+      ],
+      "inhibiting_factors": [
+        "Waktu dinas yang singkat (3 hari) membatasi pemantauan perkembangan jangka panjang dan pencapaian kemandirian penuh.",
+        "Keluarga tidak berkunjung sehingga evaluasi dukungan keluarga tidak dapat dilakukan."
+      ],
+      "solutions": [
+        "Melakukan operan dan kerja sama dengan perawat ruangan untuk melanjutkan pelatihan, motivasi, evaluasi rutin terhadap klien, serta menindaklanjuti intervensi keluarga saat kunjungan."
+      ]
+    }
+  },
+  "conclusions": [
+    "Pengkajian pada Tn. I (20 April 2017) melalui wawancara klien, perawat ruangan, dan rekam medis menghasilkan data yang sesuai dengan teori.",
+    "Teridentifikasi 5 diagnosis keperawatan prioritas: defisit perawatan diri, isolasi sosial, gangguan persepsi sensori (halusinasi pendengaran dan penglihatan), harga diri rendah, dan risiko perilaku kekerasan.",
+    "Perencanaan dan implementasi difokuskan pada 3 diagnosis utama menggunakan Strategi Pelaksanaan komunikasi terapeutik selama 3 hari (20-22 April 2017).",
+    "Pada evaluasi akhir (22 April 2017): untuk DPD, klien memahami manfaat, alat, dan frekuensi perawatan diri serta mampu mandi, keramas, sikat gigi, ganti baju, menyisir rambut, gunting kuku, cuci tangan, dan memahami toileting dengan bimbingan/motivasi (makan masih berceceran); untuk isolasi sosial, klien memahami penyebab/keuntungan/kerugian dan mampu berinteraksi dengan perawat serta teman (hingga 4 orang); untuk halusinasi, klien mengenal halusinasinya dan mampu mempraktikkan 4 cara kontrol (menghardik, patuh obat, bercakap-cakap, aktivitas terjadwal)."
+  ],
+  "recommendations": [
+    "Bagi penulis/mahasiswa: tingkatkan kesabaran dalam membina hubungan saling percaya, libatkan keluarga sejak pengkajian untuk keakuratan data, dan perkuat kerja sama dengan perawat ruangan serta tim kesehatan lain.",
+    "Bagi perawat ruangan: pertahankan kolaborasi dengan mahasiswa praktik, lakukan komunikasi yang lebih intensif agar target kemandirian klien tercapai, dan motivasi keluarga untuk berkunjung agar SP keluarga dapat diberikan secara optimal.",
+    "Bagi wahana praktik (RS): tingkatkan sarana dan prasarana penunjang perawatan diri dan rehabilitasi guna mendukung perkembangan kesehatan klien."
+  ],
+  "simulation_relevant_insights": [
+    "Profil bicara & afek khas klien: berbicara lambat dengan nada pelan, cadel, afek tumpul (baru merespons saat diberi stimulus), kontak mata kurang, sering menundukkan kepala, dan merasa minder karena cadel, miskin, tidak punya penghasilan tetap, serta 4 kali ditolak perempuan.",
+    "Interupsi halusinasi di tengah percakapan: klien sering tiba-tiba terdiam, hilang fokus, mengalihkan pembicaraan, menutup telinga (bisikan memanggil/mengajak bicara/menyuruh pulang, 3x/hari saat sendiri), atau menutup mata ketakutan (sosok nenek yang sudah meninggal 4x/hari; juga melaporkan sosok hitam tinggi besar di kamar malam hari). Perawat perlu menepuk bahu/memfokuskan ulang dan mengulangi pertanyaan dengan sabar.",
+    "Rasionalisasi & hambatan khas DPD: klien menolak sabun karena merasa badannya sudah bersih tanpa sabun, malas mandi karena dingin, menolak mencukur kumis dan jenggot (tetapi bersedia dirapikan/gunting kuku), melewatkan sikat gigi bila tidak ada odol, malas membersihkan area genetalia setelah BAK, dan tetap makan berceceran meski sudah berlatih.",
+    "Gangguan memori jangka pendek memengaruhi latihan SP: klien mudah lupa nama teman yang baru diajak berkenalan, lupa nama-nama obat (risperidone/THP) meski tahu manfaatnya, lupa urutan cuci tangan 6 langkah, dan kadang lupa menghardik saat halusinasi muncul.",
+    "Pola respons terhadap intervensi: klien kooperatif dan responsif terhadap pujian/motivasi langsung serta merasakan manfaat konkret (badan/mulut lebih segar, tangan wangi, senang berkenalan dengan 4 orang meski sempat terhambat ketika sesama pasien tidak menjawab sapaannya), namun masih membutuhkan pengingat dan bimbingan eksternal untuk konsistensi.",
+    "Konteks keluarga untuk skenario edukasi/discharge: riwayat putus obat 1 tahun karena klien merasa sembuh dan keluarga tidak tegas memaksa, komunikasi keluarga tertutup, riwayat pasung 1 hari saat kambuh, serta tidak ada kunjungan keluarga selama rawat inap."
+  ],
+  "source_pages": {
+    "bab4": [54, 77],
+    "bab5": [78, 80]
+  },
+  "text_normalization": "paraphrase",
+  "review_status": "pending_human_review",
+  "training_permission": "not_cleared"
+}

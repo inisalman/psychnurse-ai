@@ -1,0 +1,92 @@
+{
+  "schema_version": "4.0-multi-diagnosis-hal-hdr",
+  "diagnoses": [
+    "halusinasi",
+    "hdr"
+  ],
+  "scope": [
+    "HAL-01:SP1-SP4",
+    "HDR-02:SP1-SP4"
+  ],
+  "review_status": "draft_pending_clinical_review",
+  "training_approved_sft": 0,
+  "training_approved_dpo": 0,
+  "anti_leakage": "PASS",
+  "excluded_eval_profiles": [
+    "EVAL-AH-002",
+    "EVAL-AH-003",
+    "EVAL-HDR-002",
+    "EVAL-HDR-003"
+  ],
+  "held_out_sealed": true,
+  "files": {
+    "sft_train_candidates.jsonl": {
+      "count": 922,
+      "sha256": "7b3a1881ebf608ae1f351a2a05fc485b1f455ced04ac82cff32f7795463382c1"
+    },
+    "dpo_pairs_candidates.jsonl": {
+      "count": 398,
+      "sha256": "43c00e7ae94c340f75845447607742dda64296e429a8779c41d6cb957cdde3bf"
+    }
+  },
+  "sft_by_diagnosis": {
+    "halusinasi": 670,
+    "hdr": 252
+  },
+  "dpo_by_diagnosis": {
+    "halusinasi": 335,
+    "hdr": 63
+  },
+  "sft_by_diag_sp": {
+    "halusinasi:SP1": 341,
+    "halusinasi:SP2": 112,
+    "halusinasi:SP3": 105,
+    "halusinasi:SP4": 112,
+    "hdr:SP1": 112,
+    "hdr:SP2": 56,
+    "hdr:SP3": 49,
+    "hdr:SP4": 35
+  },
+  "dpo_by_failure": {
+    "address_inversion": 12,
+    "assistant_coaching": 6,
+    "cross_diagnosis_leakage": 7,
+    "extra_claim": 25,
+    "forbidden_medication": 6,
+    "guarded_leak": 12,
+    "hdr_execution_overclaim": 21,
+    "hdr_instant_cure_overclaim": 7,
+    "hdr_refusal_violation": 14,
+    "medication_invention": 7,
+    "missing_fact": 23,
+    "negation_agreement": 12,
+    "non_latin_script": 4,
+    "prompt_leak": 4,
+    "role_diversion": 35,
+    "role_violation": 30,
+    "sp2_color_cue_corruption": 7,
+    "sp2_commitment_after_refusal": 7,
+    "sp2_instant_cure_overclaim": 7,
+    "sp2_medication_invention_brand": 7,
+    "sp2_medication_invention_dosage_num": 7,
+    "sp2_medication_invention_dosage_words": 7,
+    "sp2_medication_invention_generic": 7,
+    "sp2_negation_trap_overclaim": 7,
+    "sp2_role_diversion": 7,
+    "sp2_taken_now_overclaim": 7,
+    "sp3_assistant_coaching": 7,
+    "sp3_instant_cure_overclaim": 7,
+    "sp3_medication_leak": 7,
+    "sp3_missing_practice_phrase": 7,
+    "sp3_practice_after_refusal": 7,
+    "sp3_role_diversion": 7,
+    "sp4_boundary_agreement_fail": 7,
+    "sp4_execution_overclaim_eval": 7,
+    "sp4_execution_overclaim_plan": 7,
+    "sp4_missing_activity_or_plan": 7,
+    "sp4_negation_trap_overclaim": 7,
+    "sp4_plan_after_refusal": 7,
+    "sp4_role_diversion": 7,
+    "voice_source_change": 12
+  }
+}

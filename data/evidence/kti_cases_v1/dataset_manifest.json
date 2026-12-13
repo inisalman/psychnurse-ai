@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0-kti-case-reference",
+  "dataset": "kti_cases_v1",
+  "purpose": "Referensi kasus nyata (KTI) untuk desain skenario, rubrik, dan evaluasi; bukan data training.",
+  "review_status": "pending_human_review",
+  "training_permission": "not_cleared",
+  "cases": {
+    "KTI-DPD-01": {
+      "source_id": "SRC-KTI-DPD-01",
+      "client": "Tn. I",
+      "primary_diagnosis": "Defisit perawatan diri: kebersihan diri, berhias/berdandan, makan, dan toileting",
+      "project_code": "DPD-05",
+      "sp_sessions": 11,
+      "sp_turns": 98,
+      "progress_notes": 20,
+      "files": {
+        "case.json": {
+          "count": 1,
+          "sha256": "168cb094593ab22819398adb0734cf3549ddb10a66b523280b79317718fb0edf"
+        },
+        "sp_sessions.jsonl": {
+          "count": 11,
+          "sha256": "d5f7067a1ecffb52e397e617d13b16def6a23883a9bdbf12bfa05ed1ebedac77"
+        },
+        "progress_notes.jsonl": {
+          "count": 20,
+          "sha256": "d766503af7bfe19cc066853eeba82fc7d784a592cc4f14895460473fb7b31db9"
+        },
+        "discussion.json": {
+          "count": 1,
+          "sha256": "3d5b63f5c827bd0759de4eead12c1eb8d718480b64a08f088041f2c40a1da4b2"
+        }
+      }
+    },
+    "KTI-ISO-01": {
+      "source_id": "SRC-KTI-ISO-01",
+      "client": "Tn. D",
+      "primary_diagnosis": "Isolasi Sosial",
+      "project_code": "ISO-03",
+      "sp_sessions": 7,
+      "sp_turns": 195,
+      "progress_notes": 7,
+      "files": {
+        "case.json": {
+          "count": 1,
+          "sha256": "a2d7eae25dff9ddc70a1685c8a1be9972360b75ade9f957c8fe17ec2d22bf422"
+        },
+        "sp_sessions.jsonl": {
+          "count": 7,
+          "sha256": "0b086edb7d3074ebf9e4895a64101d68cf720bef57e56d9c2f812e926373ef22"
+        },
+        "progress_notes.jsonl": {
+          "count": 7,
+          "sha256": "e8ea4cea579b762dfa829c930008e202da99f5e6ceb08280af3341e168c4e65a"
+        },
+        "discussion.json": {
+          "count": 1,
+          "sha256": "6d073f55d90851812e06946b2670cd492fc1eee44a8753ac8892e0b3e092d02d"
+        }
+      }
+    },
+    "KTI-RPK-01": {
+      "source_id": "SRC-KTI-RPK-01",
+      "client": "Ny. A",
+      "primary_diagnosis": "Risiko Perilaku Kekerasan",
+      "project_code": "RPK-06",
+      "sp_sessions": 11,
+      "sp_turns": 103,
+      "progress_notes": 9,
+      "files": {
+        "case.json": {
+          "count": 1,
+          "sha256": "60343d498023f2cf3f4a0d6df15bd73dc2a8d604225211b68e5362d427dcb20c"
+        },
+        "sp_sessions.jsonl": {
+          "count": 11,
+          "sha256": "a4d097719ee5545ce766fdce8859b3882e8536383f62ffeb5f896aa8d3417d90"
+        },
+        "progress_notes.jsonl": {
+          "count": 9,
+          "sha256": "19e4de5cbb87fc702ced2c9c01de1ae1c00b4f6a8b69c4171153ef0d46a8bef4"
+        },
+        "discussion.json": {
+          "count": 1,
+          "sha256": "99053f4a60854e99728717b673d1ce8cdaf2e59ce10ba11e8d99482c45491301"
+        }
+      }
+    }
+  },
+  "totals": {
+    "cases": 3,
+    "progress_notes": 36,
+    "sp_sessions": 29,
+    "sp_turns": 396
+  },
+  "sp_by_diagnosis": {
+    "Defisit Perawatan Diri:SP1": 1,
+    "Defisit Perawatan Diri:SP2": 1,
+    "Defisit Perawatan Diri:SP3": 1,
+    "Defisit Perawatan Diri:SP4": 1,
+    "Gangguan Persepsi Sensori : Halusinasi Pendengaran:SP1": 1,
+    "Gangguan Persepsi Sensori : Halusinasi Pendengaran:SP2": 1,
+    "Gangguan Persepsi Sensori: Halusinasi Pendengaran:SP1": 1,
+    "Gangguan Persepsi Sensori: Halusinasi Pendengaran:SP2": 1,
+    "Gangguan Persepsi Sensori: Halusinasi Pendengaran:SP3": 1,
+    "Gangguan Persepsi Sensori: Halusinasi Pendengaran:SP4": 1,
+    "Gangguan Persepsi Sensori: Halusinasi:SP1": 1,
+    "Gangguan Persepsi Sensori: Halusinasi:SP2": 1,
+    "Gangguan Persepsi Sensori: Halusinasi:SP3": 1,
+    "Gangguan Persepsi Sensori: Halusinasi:SP4": 1,
+    "Harga Diri Rendah Kronis:SP1": 1,
+    "Harga Diri Rendah Kronis:SP2": 1,
+    "Isolasi Sosial:SP1": 3,
+    "Isolasi Sosial:SP2": 3,
+    "Isolasi Sosial:SP3": 3,
+    "Risiko Perilaku Kekerasan:SP1": 1,
+    "Risiko Perilaku Kekerasan:SP2": 1,
+    "Risiko Perilaku Kekerasan:SP3": 1,
+    "Risiko Perilaku Kekerasan:SP4": 1
+  },
+  "turns_by_speaker": {
+    "perawat": 396
+  }
+}

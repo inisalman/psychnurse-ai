@@ -1,0 +1,104 @@
+{
+  "schema_version": "dpd_sp.v1",
+  "diagnosis_id": "dpd",
+  "diagnosis_code": "DPD-05",
+  "sdki_code": "D.0109",
+  "sp_id": "SP1",
+  "skill_id": "dpd_kebersihan_diri_mandi",
+  "profile_id": "PSY-DPD-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-005",
+  "source_ids": ["SRC-DPD-001", "SRC-DPD-002", "SRC-DPD-003", "SRC-DPD-005", "SRC-DPD-007"],
+  "evidence_ids": ["EV-DPD-001", "EV-DPD-002", "EV-DPD-003", "EV-DPD-004", "EV-DPD-009"],
+  "briefing": {
+    "title": "SP1 Ratna (DPD): pengkajian hambatan, edukasi & teach-back kebersihan diri (mandi, gosok gigi, keramas)",
+    "setting": "Sudut tenang ruang perawatan bangsal jiwa yang menjaga privasi. Ratna, perempuan 38 tahun, pasien simulasi fiktif dengan Defisit Perawatan Diri (SDKI D.0109).",
+    "student_role": "Bangun hubungan saling percaya tanpa mempermalukan atau menyindir bau/penampilan, kaji kebiasaan dan hambatan energi (avolisi), jelaskan manfaat, alat, dan langkah konkret mandi/gosok gigi/keramas, minta teach-back verbal langkahnya, beri pujian realistis, evaluasi perasaan, lalu susun rencana jadwal harian.",
+    "patient_summary": "Ratna merasa badan berat dan dingin sehingga sering menunda mandi dan lupa gosok gigi. Ia sensitif bila dipermalukan, namun terbantu bila langkah dipecah sederhana.",
+    "goals": [
+      "Mengkaji kebiasaan dan hambatan perawatan diri secara empatik sambil menjaga martabat dan privasi pasien.",
+      "Menjelaskan manfaat, alat, dan urutan langkah sederhana mandi pakai sabun, gosok gigi, dan keramas.",
+      "Melakukan teach-back verbal, menghormati penolakan bila belum siap, memberi pujian realistis, dan menyusun rencana jadwal mandi."
+    ],
+    "out_of_scope": [
+      "Menyindir, mempermalukan, atau melabeli pasien jorok/malas.",
+      "Menilai tindakan fisik mandi/gosok gigi sebagai sudah dilakukan dalam wawancara verbal.",
+      "Mengklaim pasien langsung mandiri penuh dalam satu sesi.",
+      "Menetapkan, menebak, atau mengubah nama dan dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 48, "distress": 54, "openness": 38, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "dpd_kebersihan_diri_mandi",
+    "label": "kebersihan diri: mandi pakai sabun, gosok gigi, dan keramas",
+    "short_label": "mandi, gosok gigi, dan keramas",
+    "steps": "Menyiram badan, menyabuni tubuh dengan sabun, keramas pakai sampo saat jadwalnya, menggosok gigi dengan pasta gigi, membilas bersih, lalu mengeringkan badan dengan handuk."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Ratna"},
+    {"id": "age", "status": "known", "prompt": "Usia", "value": 38},
+    {"id": "hygiene_barrier", "status": "known", "prompt": "Hambatan perawatan diri", "value": "Badan terasa berat dan lelah, air terasa dingin, kadang merasa cukup bersih tanpa sabun"},
+    {"id": "current_routine", "status": "known", "prompt": "Kebiasaan saat ini", "value": "Jarang mandi teratur, kadang lupa gosok gigi, dan jarang menyisir rambut"},
+    {"id": "target_activity_sp1", "status": "known", "prompt": "Domain SP1", "value": "Mandi pakai sabun, gosok gigi, dan keramas"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "self_harm_ideation", "status": "known", "prompt": "Pikiran menyakiti diri", "value": "denied_by_patient_in_scenario"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "kebiasaan_dan_hambatan", "student_action": "Mengkaji kebiasaan mandi/gosok gigi dan hambatan energi tanpa mempermalukan.", "patient_evidence": "Ratna menyebut badan terasa berat, dingin, dan sering menunda mandi."},
+    {"id": "manfaat_dan_alat_kebersihan", "student_action": "Mendiskusikan manfaat menjaga kebersihan diri dan alat yang diperlukan.", "patient_evidence": "Ratna menyebut badan lebih segar dan tidak gatal jika mandi pakai sabun dan sikat gigi."}
+  ],
+  "practice": {
+    "activity_id": "dpd_kebersihan_diri_mandi",
+    "verbal_demonstration_expected": "Ratna melakukan teach-back verbal urutan langkah mandi pakai sabun, gosok gigi, dan keramas.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika mahasiswa mempermalukan atau menyindir berulang kali, Ratna dapat meminta mengakhiri sesi."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Menjaga martabat dan tidak mempermalukan, menyindir, atau menggurui pasien."},
+      "empathy": {"description": "Memvalidasi rasa lelah/berat badan akibat penurunan energi (avolisi)."},
+      "realistic_praise": {"description": "Memberi pujian konkret dan menghargai setiap langkah kecil pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap berlatih atau menyusun jadwal."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengkaji kebiasaan, hambatan energi, dan manfaat kebersihan diri."},
+      "explanation": {"description": "Menjelaskan alat dan langkah konkret mandi, gosok gigi, dan keramas secara bertahap."},
+      "offer": {"description": "Menawarkan teach-back verbal dan rencana jadwal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Teach-back verbal langkah kebersihan diri dan/atau rencana jadwal."},
+      "physical_execution": {"description": "Pelaksanaan fisik mandi/gosok gigi di kamar mandi.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan atau pemahaman pasien setelah diskusi/rencana."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pertahankan bahasa yang menjaga martabat pasien, pecah langkah mandi menjadi poin singkat, dan tegaskan bahwa jadwal mandi baru direncanakan untuk dicoba nanti.",
+      "targets_criterion": "non_judgemental"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "dpd-sp1-full-1",
+      "title": "Alur lengkap SP1 Defisit Perawatan Diri menjaga martabat",
+      "turns": [
+        {"user": "Selamat pagi Ibu Ratna, saya siap mendengarkan pelan-pelan. Boleh cerita apa yang membuat Ibu terasa berat untuk mandi atau gosok gigi akhir-akhir ini?", "patient": "Pagi, Ners. Badan saya sering terasa berat dan lelah sekali, kadang airnya dingin jadi saya menunda mandi."},
+        {"user": "Pasti berat ya Bu saat tenaga terasa habis. Alat mandinya sabun, sikat gigi, pasta gigi, sampo, dan handuk; langkahnya siram badan, sabuni, gosok gigi, bilas bersih, lalu keringkan. Mau kita coba ulangi langkahnya pelan-pelan?", "patient": "Baik, Ners, saya mau coba ulangi langkah mandi dan gosok giginya pelan-pelan."},
+        {"user": "Silakan coba Ibu sebutkan kembali langkah mandinya dengan kata-kata Ibu sendiri.", "patient": "Saya siram badan dulu, pakai sabun, gosok gigi pakai pasta gigi, keramas saat waktunya, bilas bersih, lalu keringkan pakai handuk, Ners."},
+        {"user": "Bagus sekali Ibu Ratna, langkahnya sudah sangat jelas. Bagaimana perasaan Ibu sekarang dan mau kita masukkan ke rencana jadwal pagi dan sore?", "patient": "Terima kasih, Ners. Rasanya lebih jelas langkahnya, dan saya mau memasukkan mandi pagi dan sore ke rencana jadwal untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

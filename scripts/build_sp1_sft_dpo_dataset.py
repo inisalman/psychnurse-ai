@@ -65,11 +65,20 @@ def _lc_first(text: str) -> str:
 
 
 def _load_forbidden_eval_markers() -> set[str]:
-    payload = json.loads(EVAL_PROFILES_PATH.read_text(encoding="utf-8"))
     markers: set[str] = set()
-    for p in payload.get("profiles") or []:
-        markers.add(p["case_id"].casefold())
-        markers.add(p["patient"]["name"].casefold())
+    eval_dir = ROOT / "data/evaluation"
+    paths = [EVAL_PROFILES_PATH]
+    if eval_dir.exists():
+        for path in sorted(eval_dir.glob("*_profiles_v1.json")):
+            if path not in paths:
+                paths.append(path)
+    for path in paths:
+        if not path.exists():
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        for p in payload.get("profiles") or []:
+            markers.add(p["case_id"].casefold())
+            markers.add(p["patient"]["name"].casefold())
     return markers
 
 

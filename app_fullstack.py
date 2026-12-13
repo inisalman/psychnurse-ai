@@ -15,7 +15,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from scenarios.demo_runtime import CASE_VARIATIONS, DemoStore, ROOT, SP_SPECS
+from scenarios.demo_runtime import CASE_VARIATIONS, DemoStore, PROFILE, ROOT, SP_SPECS
+from scenarios.diagnosis_registry import list_diagnosis_catalog
 from scenarios.fullstack_store import AuthError, ConflictError, FullStackStore
 from scenarios.live_rewrite import LiveRewriteAdapter
 
@@ -132,11 +133,13 @@ def make_fullstack_handler(store: FullStackStore, *, mode_label: str = "DETERMIN
                         }
                         for sp_id, spec in SP_SPECS.items()
                     ]
+                    diagnoses = list_diagnosis_catalog(SP_SPECS, PROFILE, CASE_VARIATIONS)
                     return self.send_json(
                         200,
                         {
                             "sps": sps,
                             "variations": list(CASE_VARIATIONS.values()),
+                            "diagnoses": diagnoses,
                             "mode": mode_label,
                             "demo_seeded": demo_seeded,
                         },
@@ -212,6 +215,7 @@ def make_fullstack_handler(store: FullStackStore, *, mode_label: str = "DETERMIN
                         sp=data.get("sp", "SP1"),
                         variation=data.get("variation", "standard"),
                         profile_id=data.get("profile_id", "PSY-AH-001"),
+                        diagnosis_id=data.get("diagnosis_id"),
                         assignment_id=data.get("assignment_id"),
                     )
                     return self.send_json(201, res)
@@ -249,6 +253,7 @@ def make_fullstack_handler(store: FullStackStore, *, mode_label: str = "DETERMIN
                             variation=data.get("variation", "standard"),
                             instructions=data.get("instructions", ""),
                             profile_id=data.get("profile_id", "PSY-AH-001"),
+                            diagnosis_id=data.get("diagnosis_id"),
                         )
                         return self.send_json(201, {"assignment": asg})
 
@@ -269,17 +274,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Opsional: URL server OpenAI-compatible (mis. http://127.0.0.1:8081) untuk mode rewrite student/teacher.",
     )
-    parser.add_argument("--llm-model", default="student-qwen3-1.7b-sp1-v1")
+    parser.add_argument("--llm-model", default="student-qwen3-1.7b-all7-v1")
     parser.add_argument("--llm-max-retries", type=int, default=1, choices=[0, 1])
     parser.add_argument(
         "--llm-sps",
         default="SP1",
-        help="Daftar SP yang boleh memakai LLM rewrite, dipisah koma (default: SP1; aktifkan SP1,SP2,SP3,SP4 hanya setelah student v2 lulus release gate).",
+        help="Daftar SP yang boleh memakai LLM rewrite, dipisah koma (mis. SP1,SP2,SP3,SP4).",
     )
     parser.add_argument(
         "--llm-rewrite-sp-core",
         action="store_true",
-        help="Izinkan LLM me-rewrite turn inti sp2_*/sp3_*/sp4_* (khusus untuk student v2 yang sudah lulus release gate SP2-SP4).",
+        help="Izinkan LLM me-rewrite turn inti SP1–SP4 lintas 7 diagnosis.",
     )
     return parser
 
@@ -291,7 +296,7 @@ def create_server(
     port: int = 8780,
     seed_demo: bool = False,
     llm_url: str | None = None,
-    llm_model: str = "student-qwen3-1.7b-sp1-v1",
+    llm_model: str = "student-qwen3-1.7b-all7-v1",
     llm_max_retries: int = 1,
     llm_sps: tuple[str, ...] | set[str] | frozenset[str] = ("SP1",),
     llm_rewrite_sp_core: bool = False,

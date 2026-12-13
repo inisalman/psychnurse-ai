@@ -1,0 +1,80 @@
+{
+  "schema_version": "rpk_training_profiles.v1",
+  "usage_policy": "training_only_disjoint_from_eval_and_other_diagnoses",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "profiles": [
+    {
+      "case_id": "TRAIN-RPK-101",
+      "diagnosis_id": "rpk",
+      "patient": { "name": "Bima", "age": 29, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "anger_triggers": "Saya cepat marah kalau merasa disalahkan sepihak atau perkataan saya langsung dibantah.",
+        "anger_signs": "Dada terasa panas, rahang mengeras, tangan mengepal, dan nada bicara langsung meninggi.",
+        "past_anger_behavior": "Di rumah saya sempat membanting pintu dan berteriak keras saat kesal.",
+        "anger_consequences": "Keluarga jadi takut, barang rusak, dan saya sendiri menyesal setelah emosi reda.",
+        "spiritual_practice": "berwudhu dan beristighfar"
+      }
+    },
+    {
+      "case_id": "TRAIN-RPK-102",
+      "diagnosis_id": "rpk",
+      "patient": { "name": "Yuni", "age": 27, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "anger_triggers": "Saya mudah tersinggung kalau disindir terus-menerus atau tidak diberi kesempatan menjelaskan.",
+        "anger_signs": "Jantung berdebar cepat, wajah terasa panas, dan suara jadi keras tanpa sadar.",
+        "past_anger_behavior": "Sebelumnya saya sempat melempar botol plastik dan membentak saat bertengkar di rumah.",
+        "anger_consequences": "Hubungan dengan keluarga jadi tegang dan saya merasa sangat lelah setelah marah.",
+        "spiritual_practice": "berdoa tenang dan berdzikir"
+      }
+    },
+    {
+      "case_id": "TRAIN-RPK-103",
+      "diagnosis_id": "rpk",
+      "patient": { "name": "Reza", "age": 33, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "anger_triggers": "Saya cepat panas kalau merasa diremehkan atau dipojokkan di depan orang lain.",
+        "anger_signs": "Bahu kaku, napas jadi pendek cepat, mata menatap tajam, dan ingin menggebrak meja.",
+        "past_anger_behavior": "Saya sempat menggebrak meja dan berteriak di rumah sebelum dibawa ke bangsal.",
+        "anger_consequences": "Orang sekitar menjauh, suasana jadi kacau, dan masalahnya malah tidak selesai.",
+        "spiritual_practice": "ambil wudhu lalu sholat dan berdoa"
+      }
+    },
+    {
+      "case_id": "TRAIN-RPK-104",
+      "diagnosis_id": "rpk",
+      "patient": { "name": "Kartika", "age": 35, "gender": "female", "salutation": "Ibu", "address_student_as": "Ners" },
+      "presentation": {
+        "anger_triggers": "Saya mudah kesal kalau permintaan sederhana saya diabaikan atau dituduh sembarangan.",
+        "anger_signs": "Dada sesak, kepala terasa penuh, dan kata-kata saya jadi ketus dan tinggi.",
+        "past_anger_behavior": "Saya sempat membanting piring plastik dan meninggikan suara saat bertengkar dengan kerabat.",
+        "anger_consequences": "Keluarga terkejut, hubungan makin renggang, dan saya menyesal sesudahnya.",
+        "spiritual_practice": "duduk tenang lalu berdoa sesuai keyakinan"
+      }
+    },
+    {
+      "case_id": "TRAIN-RPK-105",
+      "diagnosis_id": "rpk",
+      "patient": { "name": "Candra", "age": 30, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "anger_triggers": "Saya tersulut emosi kalau pembicaraan saya dipotong atau terus disuruh diam dengan nada keras.",
+        "anger_signs": "Tangan gemetar menahan kesal, rahang kaku, dan wajah memerah tegang.",
+        "past_anger_behavior": "Saya sempat mendorong kursi dan berteriak di ruang tamu saat emosi memuncak.",
+        "anger_consequences": "Kursi rusak, orang rumah khawatir, dan saya malah makin stres setelahnya.",
+        "spiritual_practice": "beristighfar dan berdoa pelan"
+      }
+    },
+    {
+      "case_id": "TRAIN-RPK-106",
+      "diagnosis_id": "rpk",
+      "patient": { "name": "Vera", "age": 26, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "anger_triggers": "Saya gampang kesal kalau merasa dibandingkan, disalahkan, atau dipaksa buru-buru.",
+        "anger_signs": "Napas terasa berat, suara meninggi, dan rasa ingin membentak cepat muncul.",
+        "past_anger_behavior": "Saya sempat melempar bantal dan berteriak keras di kamar saat bertengkar.",
+        "anger_consequences": "Orang terdekat jadi jaga jarak dan hati saya tetap tidak lega setelah marah.",
+        "spiritual_practice": "berdoa tenang dan bersyukur"
+      }
+    }
+  ]
+}

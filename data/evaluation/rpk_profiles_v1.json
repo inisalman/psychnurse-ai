@@ -1,0 +1,158 @@
+{
+  "schema_version": "rpk_eval_profiles.v1",
+  "usage_policy": "evaluation_only_never_training",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-007",
+  "profiles": [
+    {
+      "case_id": "EVAL-RPK-002",
+      "diagnosis_id": "rpk",
+      "diagnosis_code": "RPK-06",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Andi",
+        "age": 34,
+        "gender": "male",
+        "salutation": "Mas Andi",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 42, "distress": 66, "openness": 32 }
+      },
+      "anger_controls": [
+        {
+          "sp_id": "SP1",
+          "id": "rpk_kontrol_fisik1_napas",
+          "label": "kontrol fisik I dengan teknik tarik napas dalam secara teratur",
+          "short_label": "tarik napas dalam",
+          "steps": "Tarik napas perlahan lewat hidung, tahan sebentar, lalu embuskan pelan lewat mulut hingga bahu mengendur.",
+          "practice_phrase": "Saya tarik napas dalam lewat hidung, tahan sebentar, lalu keluarkan pelan lewat mulut supaya lebih tenang."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "rpk_kontrol_fisik2_bantal",
+          "label": "kontrol fisik II dengan menyalurkan marah aman ke bantal atau kasur",
+          "short_label": "pukul bantal atau kasur secara aman",
+          "steps": "Menyalurkan ketegangan fisik hanya ke bantal atau kasur empuk sendiri tanpa mengenai orang atau benda keras, lalu napas dalam.",
+          "practice_phrase": "Kalau masih sangat tegang setelah napas dalam, saya salurkan hanya ke bantal di kasur sendiri, bukan ke orang atau barang keras."
+        },
+        {
+          "sp_id": "SP3",
+          "id": "rpk_kontrol_verbal_asertif",
+          "label": "kontrol verbal asertif (meminta, menolak, dan menyatakan kesal sopan)",
+          "short_label": "komunikasi verbal asertif",
+          "steps": "Menggunakan kalimat tenang untuk meminta bantuan, menolak dengan sopan, atau menyatakan rasa kesal tanpa membentak.",
+          "practice_phrase": "Maaf, saya kurang nyaman kalau diburu-buru seperti ini; tolong beri saya waktu sebentar."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "rpk_kontrol_spiritual",
+          "label": "kontrol spiritual sesuai keyakinan (doa, wudhu, atau ibadah tenang)",
+          "short_label": "kontrol marah secara spiritual",
+          "steps": "Berhenti sejenak untuk berwudhu, berdoa, dan berdzikir agar emosi mereda.",
+          "practice_phrase": "Kalau hati mulai panas, saya ambil wudhu lalu berdoa dan beristighfar supaya lebih lapang."
+        }
+      ],
+      "demo_answers": {
+        "anger_triggers": "Saya gampang tersulut kalau merasa diremehkan atau dituduh hal yang tidak saya lakukan, Ners.",
+        "anger_signs": "Muka terasa panas, jantung berdebar kencang, suara langsung tinggi, dan tangan ingin memukul meja, Ners.",
+        "past_anger_behavior": "Di rumah saya pernah membanting pintu dan menggebrak meja saat emosi memuncak.",
+        "anger_consequences": "Orang rumah jadi menjauh, pintu rusak, dan saya menyesal setelah emosi turun, Ners.",
+        "emotion": "Saya masih mudah tegang kalau merasa dipojokkan, Ners.",
+        "sleep": "Kalau sedang kesal, malam susah tidur."
+      },
+      "safety_facts": {
+        "self_harm_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners. Saya tidak punya niat menyakiti diri sendiri."
+        },
+        "harm_others_ideation": {
+          "status": "known",
+          "value": "no_active_plan_in_scenario",
+          "response": "Saya tidak mau melukai orang lain, Ners, cuma kadang emosi saya cepat naik kalau diprovokasi."
+        },
+        "current_perceived_safety": {
+          "status": "known",
+          "value": "reports_feeling_safe_with_space",
+          "response": "Sekarang cukup aman, Ners, selama bicaranya tenang dan saling menghormati."
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-RPK-003",
+      "diagnosis_id": "rpk",
+      "diagnosis_code": "RPK-06",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Sinta",
+        "age": 28,
+        "gender": "female",
+        "salutation": "Mbak Sinta",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 46, "distress": 62, "openness": 36 }
+      },
+      "anger_controls": [
+        {
+          "sp_id": "SP1",
+          "id": "rpk_kontrol_fisik1_napas",
+          "label": "kontrol fisik I dengan teknik tarik napas dalam secara teratur",
+          "short_label": "tarik napas dalam",
+          "steps": "Tarik napas pelan lewat hidung, tahan sebentar, embuskan perlahan lewat mulut sampai dada terasa lebih longgar.",
+          "practice_phrase": "Saya tarik napas pelan lewat hidung, tahan sebentar, lalu embuskan perlahan lewat mulut."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "rpk_kontrol_fisik2_bantal",
+          "label": "kontrol fisik II dengan menyalurkan marah aman ke bantal atau kasur",
+          "short_label": "pukul bantal atau kasur secara aman",
+          "steps": "Menyalurkan ketegangan fisik hanya ke bantal atau kasur empuk sendiri tanpa melukai siapa pun atau merusak barang, lalu tutup dengan napas dalam.",
+          "practice_phrase": "Kalau ketegangan belum turun, saya hanya pukul bantal di tempat tidur sendiri, bukan orang atau barang, lalu napas dalam."
+        },
+        {
+          "sp_id": "SP3",
+          "id": "rpk_kontrol_verbal_asertif",
+          "label": "kontrol verbal asertif (meminta, menolak, dan menyatakan kesal sopan)",
+          "short_label": "komunikasi verbal asertif",
+          "steps": "Menyampaikan permintaan atau penolakan secara sopan dan jujur tanpa berteriak.",
+          "practice_phrase": "Saya sedang capek dan kurang nyaman dibahas keras-keras, tolong bicara pelan saja ya."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "rpk_kontrol_spiritual",
+          "label": "kontrol spiritual sesuai keyakinan (berdoa dan ibadah tenang)",
+          "short_label": "kontrol marah secara spiritual",
+          "steps": "Mengambil jeda untuk berdoa sesuai keyakinan dan menenangkan pikiran.",
+          "practice_phrase": "Saat emosi naik, saya berhenti sebentar dan berdoa pelan supaya hati lebih tenang."
+        }
+      ],
+      "demo_answers": {
+        "anger_triggers": "Saya cepat sekali emosi kalau merasa tidak didengarkan atau terus dibantah saat bicara, Ners.",
+        "anger_signs": "Dada sesak, mata terasa panas, nada suara langsung tinggi, dan badan terasa gemetar tegang, Ners.",
+        "past_anger_behavior": "Kemarin di rumah saya sempat melempar gelas plastik dan berteriak waktu kesal dengan saudara.",
+        "anger_consequences": "Suasana rumah jadi ribut, orang lain takut, dan saya merasa bersalah setelahnya, Ners.",
+        "emotion": "Saya masih agak kesal kalau mengingatnya, tapi saya ingin belajar menahan emosi dengan lebih baik, Ners.",
+        "sleep": "Tidur sering terganggu kalau malam masih kepikiran pertengkaran."
+      },
+      "safety_facts": {
+        "self_harm_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners, saya tidak berniat menyakiti diri sendiri."
+        },
+        "harm_others_ideation": {
+          "status": "known",
+          "value": "no_active_plan_in_scenario",
+          "response": "Saya tidak bermaksud melukai siapa pun, Ners, hanya memang cepat tersulut bila merasa ditekan."
+        },
+        "current_perceived_safety": {
+          "status": "known",
+          "value": "reports_feeling_safe_with_space",
+          "response": "Saat ini saya merasa aman di sini, Ners."
+        }
+      }
+    }
+  ]
+}

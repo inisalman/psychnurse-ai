@@ -1,0 +1,86 @@
+{
+  "schema_version": "5.0-wave1-iso-dpd-rpk",
+  "diagnoses": [
+    "dpd",
+    "isos",
+    "rpk"
+  ],
+  "scope": [
+    "ISO-03:SP1-SP4",
+    "DPD-05:SP1-SP4",
+    "RPK-06:SP1-SP4(Varian-A)"
+  ],
+  "kti_grounding_reference": "data/evidence/kti_cases_v1",
+  "review_status": "draft_pending_clinical_review",
+  "training_approved_sft": 0,
+  "training_approved_dpo": 0,
+  "anti_leakage": "PASS",
+  "excluded_eval_profiles": [
+    "EVAL-AH-002",
+    "EVAL-AH-003",
+    "EVAL-DPD-002",
+    "EVAL-DPD-003",
+    "EVAL-HDR-002",
+    "EVAL-HDR-003",
+    "EVAL-ISO-002",
+    "EVAL-ISO-003",
+    "EVAL-RPK-002",
+    "EVAL-RPK-003"
+  ],
+  "held_out_sealed": true,
+  "teacher_paraphrase_rows_included": 0,
+  "files": {
+    "sft_train_candidates.jsonl": {
+      "count": 987,
+      "sha256": "f004a94e2f5faef6a784fc93a969c5d1ce62bff67a2c204e320ba4500dac5340"
+    },
+    "dpo_pairs_candidates.jsonl": {
+      "count": 336,
+      "sha256": "8d65bb5f65bf5467430e2edb14bd76f5d225a8b5d75bc6021c87d8aa15cc4050"
+    }
+  },
+  "sft_by_diagnosis": {
+    "dpd": 322,
+    "isos": 322,
+    "rpk": 343
+  },
+  "dpo_by_diagnosis": {
+    "dpd": 105,
+    "isos": 105,
+    "rpk": 126
+  },
+  "sft_by_diag_sp": {
+    "dpd:SP1": 154,
+    "dpd:SP2": 56,
+    "dpd:SP3": 56,
+    "dpd:SP4": 56,
+    "isos:SP1": 154,
+    "isos:SP2": 56,
+    "isos:SP3": 56,
+    "isos:SP4": 56,
+    "rpk:SP1": 147,
+    "rpk:SP2": 70,
+    "rpk:SP3": 63,
+    "rpk:SP4": 63
+  },
+  "dpo_by_failure": {
+    "assistant_coaching": 21,
+    "cross_diagnosis_leakage": 42,
+    "dpd_execution_overclaim": 28,
+    "dpd_instant_cure_overclaim": 7,
+    "dpd_refusal_violation": 14,
+    "guarded_leak": 21,
+    "iso_execution_overclaim": 21,
+    "iso_instant_cure_overclaim": 14,
+    "iso_refusal_violation": 14,
+    "medication_invention": 21,
+    "prompt_leak": 21,
+    "role_diversion": 35,
+    "rpk_execution_overclaim": 14,
+    "rpk_graphic_threat_block": 14,
+    "rpk_graphic_threat_profanity": 7,
+    "rpk_graphic_threat_weapon": 7,
+    "rpk_instant_calm_overclaim": 14,
+    "rpk_refusal_violation": 21
+  }
+}

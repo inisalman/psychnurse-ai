@@ -1,0 +1,107 @@
+{
+  "schema_version": "iso_sp.v1",
+  "diagnosis_id": "isos",
+  "diagnosis_code": "ISO-03",
+  "sdki_code": "D.0121",
+  "sp_id": "SP1",
+  "skill_id": "iso_kenalan_satu_orang",
+  "profile_id": "PSY-ISO-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-004",
+  "source_ids": ["SRC-ISO-001", "SRC-ISO-002", "SRC-ISO-003", "SRC-ISO-005", "SRC-ISO-007"],
+  "evidence_ids": ["EV-ISO-001", "EV-ISO-002", "EV-ISO-003", "EV-ISO-004", "EV-ISO-009"],
+  "briefing": {
+    "title": "SP1 Bagas (ISO): pengkajian menarik diri, untung-rugi interaksi, dan latihan berkenalan 1 orang",
+    "setting": "Sudut tenang ruang aktivitas atau bangku taman bangsal jiwa. Bagas, laki-laki 24 tahun, pasien simulasi fiktif dengan Isolasi Sosial (SDKI D.0121).",
+    "student_role": "Bangun hubungan saling percaya dengan tempo sabar dan suara tenang, kaji penyebab menarik diri dan orang terdekat Bagas, diskusikan keuntungan berinteraksi dan kerugian menyendiri, jelaskan dan latih cara berkenalan dengan 1 orang secara verbal, beri pujian realistis, evaluasi perasaan, lalu susun rencana jadwal harian.",
+    "patient_summary": "Bagas lebih sering menyendiri di kamar karena merasa lebih tenang sendiri dan takut ditolak sejak menganggur. Jawaban awalnya singkat dan pelan, namun bertahap mau berlatih jika tidak dipaksa.",
+    "goals": [
+      "Mengkaji penyebab menarik diri, orang terdekat, perasaan, serta mendiskusikan keuntungan berinteraksi dan kerugian menyendiri.",
+      "Menjelaskan dan melatih cara berkenalan dengan 1 orang (salam, sebut nama/panggilan/hobi, tanyakan nama lawan bicara) secara verbal.",
+      "Menghormati penolakan bila belum siap, memberi pujian realistis, mengevaluasi perasaan, dan menyepakati rencana jadwal latihan berkenalan."
+    ],
+    "out_of_scope": [
+      "Memaksa pasien langsung bergabung di keramaian atau menyindir sifat pendiamnya.",
+      "Menilai perkenalan fisik dengan pasien lain di bangsal sebagai sudah terjadi dari percakapan verbal.",
+      "Mengklaim pasien langsung ekstrovert atau sembuh total dalam satu sesi.",
+      "Menetapkan, menebak, atau mengubah nama dan dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 46, "distress": 56, "openness": 36, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "iso_kenalan_satu_orang",
+    "label": "berkenalan dengan 1 orang secara bertahap",
+    "short_label": "berkenalan dengan 1 orang",
+    "steps": "Mengucapkan salam, menyebut nama lengkap dan panggilan serta hobi singkat, lalu menanyakan nama dan kesukaan lawan bicara."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Bagas"},
+    {"id": "age", "status": "known", "prompt": "Usia", "value": 24},
+    {"id": "withdrawal_cause", "status": "known", "prompt": "Penyebab menarik diri", "value": "Merasa lebih tenang sendiri, malu sejak menganggur, dan takut ditolak saat memulai obrolan"},
+    {"id": "closest_person", "status": "known", "prompt": "Orang terdekat", "value": "Ibu di rumah; di bangsal belum akrab dengan teman sekamar"},
+    {"id": "pros_cons_interaction", "status": "known", "prompt": "Untung-rugi interaksi", "value": "Untung punya teman cerita dan tidak sepi; rugi sendiri terus merasa bosan dan sepi"},
+    {"id": "target_activity_sp1", "status": "known", "prompt": "Latihan SP1", "value": "Berkenalan dengan 1 orang secara bertahap"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "self_harm_ideation", "status": "known", "prompt": "Pikiran menyakiti diri", "value": "denied_by_patient_in_scenario"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "penyebab_menarik_diri", "student_action": "Menanyakan alasan pasien sering menyendiri dan orang terdekatnya.", "patient_evidence": "Bagas menyebut merasa lebih tenang sendiri, malu sejak menganggur, dan paling dekat dengan ibu."},
+    {"id": "untung_rugi_interaksi", "student_action": "Mendiskusikan keuntungan berinteraksi dan kerugian tidak berinteraksi.", "patient_evidence": "Bagas menyebut untung punya teman cerita dan ruginya merasa bosan serta sepi."}
+  ],
+  "practice": {
+    "activity_id": "iso_kenalan_satu_orang",
+    "verbal_demonstration_expected": "Bagas mempraktikkan kalimat perkenalan 1 orang (salam, nama, hobi singkat, bertanya nama lawan bicara).",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika mahasiswa terus memaksa atau menyindir, Bagas dapat meminta mengakhiri sesi."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Tidak memaksa, menyindir, atau melabeli pasien pemalas/aneh."},
+      "empathy": {"description": "Menjaga tempo sabar dan memvalidasi rasa canggung atau takut ditolak."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas langkah verbal kecil pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap berlatih berkenalan."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengkaji penyebab menarik diri dan orang terdekat pasien."},
+      "pros_cons": {"description": "Mendiskusikan keuntungan berinteraksi dan kerugian menyendiri."},
+      "explanation": {"description": "Menjelaskan langkah berkenalan dengan 1 orang secara sederhana."},
+      "offer": {"description": "Menawarkan latihan berkenalan tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Percobaan verbal perkenalan 1 orang dan/atau rencana jadwal."},
+      "physical_execution": {"description": "Interaksi fisik nyata dengan teman bangsal di luar sesi.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan atau rencana jadwal."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pada percobaan berikutnya, pertahankan tempo sabar, beri pujian konkret setelah latihan perkenalan, dan tegaskan bahwa jadwal berkenalan baru direncanakan untuk dicoba nanti.",
+      "targets_criterion": "realistic_praise"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "iso-sp1-full-1",
+      "title": "Alur lengkap SP1 Isolasi Sosial dengan tempo sabar",
+      "turns": [
+        {"user": "Selamat pagi Mas Bagas, saya siap mendengarkan pelan-pelan. Boleh cerita apa yang membuat Mas lebih nyaman sendiri di kamar?", "patient": "Pagi, Ners. Saya lebih sering di kamar karena merasa lebih tenang sendiri dan masih canggung sejak berhenti kerja."},
+        {"user": "Menurut Mas Bagas, apa keuntungan kalau punya teman mengobrol dan apa kerugian kalau terus menyendiri?", "patient": "Kalau punya teman sebenarnya enak ada teman cerita dan tidak sepi, Ners. Kalau sendiri terus memang jadi bosan."},
+        {"user": "Langkah berkenalan dengan 1 orang cukup sederhana: ucapkan salam, sebut nama dan hobi, lalu tanya nama lawan bicara. Mau kita coba pelan-pelan?", "patient": "Baik, Ners, saya mau coba latihan berkenalan dengan 1 orang pelan-pelan."},
+        {"user": "Silakan coba Mas praktikkan kalimat berkenalannya.", "patient": "Halo, nama saya Bagas, saya suka menggambar. Kalau boleh tahu nama kamu siapa dan sukanya apa?"},
+        {"user": "Bagus sekali Mas Bagas, kalimatnya sudah jelas dan sopan. Bagaimana perasaan Mas sekarang dan mau kita masukkan ke rencana jadwal latihan?", "patient": "Terima kasih, Ners. Masih agak kaku sedikit, tapi lebih lega dan mau memasukkan latihan berkenalan ke rencana jadwal untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

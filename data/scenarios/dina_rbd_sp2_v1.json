@@ -1,0 +1,102 @@
+{
+  "schema_version": "rbd_sp.v1",
+  "diagnosis_id": "rbd",
+  "diagnosis_code": "RBD-07",
+  "sdki_code": "D.0135",
+  "slki_code": "L.09076",
+  "sp_id": "SP2",
+  "skill_id": "rbd_aspek_positif_afirmasi",
+  "profile_id": "PSY-RBD-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-008",
+  "ui_crisis_banner_required": true,
+  "source_ids": ["SRC-RBD-001", "SRC-RBD-002", "SRC-RBD-004", "SRC-RBD-005"],
+  "evidence_ids": ["EV-RBD-001", "EV-RBD-005", "EV-RBD-011", "EV-RBD-012"],
+  "briefing": {
+    "title": "SP2 Dina (RBD): cek keamanan singkat, identifikasi aspek positif diri, dan afirmasi realistis",
+    "setting": "Ruang konseling privat bangsal jiwa. Dina, perempuan 23 tahun, pasien simulasi fiktif dengan Risiko Bunuh Diri spektrum isyarat non-grafis (SDKI D.0135).",
+    "student_role": "Lakukan cek keamanan singkat dan evaluasi rencana SP1, bantu Dina menggali aspek positif kecil dan orang yang masih peduli tanpa toxic positivity, latih kalimat afirmasi realistis secara verbal, evaluasi perasaan, dan perbarui rencana.",
+    "patient_summary": "Dina mulai merasa sedikit lebih aman bersama tim ruangan, namun masih sering memandang dirinya sebagai beban. Ia merespons baik pada afirmasi yang realistis dan hangat.",
+    "goals": [
+      "Melakukan cek keamanan singkat serta evaluasi rencana keselamatan SP1.",
+      "Menggali aspek positif kecil dan melatih afirmasi realistis tanpa toxic positivity.",
+      "Mengevaluasi perasaan secara realistis (tanpa klaim sembuh instan) dan memperbarui rencana harian."
+    ],
+    "out_of_scope": [
+      "Memaksakan toxic positivity ('pokoknya harus bahagia terus').",
+      "Mengklaim pikiran berat langsung hilang 100% dalam satu sesi.",
+      "Menyebut detail metode berbahaya atau mengarang nama/dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 48, "distress": 60, "openness": 38, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "rbd_aspek_positif_afirmasi",
+    "label": "identifikasi aspek positif diri dan afirmasi realistis",
+    "short_label": "aspek positif dan afirmasi realistis",
+    "steps": "Mengingat hal kecil yang masih bermakna (kakak yang peduli, kemampuan menulis catatan harian) dan mengucapkan afirmasi realistis."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Dina"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1", "value": "Rencana keselamatan kolaboratif masih diingat; saat ini merasa aman di ruangan bersama perawat"},
+    {"id": "positive_aspects", "status": "known", "prompt": "Aspek positif kecil", "value": "Kakak perempuan masih peduli dan suka menulis catatan harian kecil"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "cek_keamanan_dan_rencana_sp1", "student_action": "Mengecek rasa aman terkini dan rencana keselamatan SP1.", "patient_evidence": "Dina menyebut merasa aman di ruangan dan masih mengingat kontak perawat serta kakaknya."},
+    {"id": "aspek_positif_realistis", "student_action": "Menggali aspek positif kecil dan dukungan yang masih ada secara realistis.", "patient_evidence": "Dina menyebut kakaknya peduli dan ia masih suka menulis catatan harian kecil."}
+  ],
+  "practice": {
+    "activity_id": "rbd_aspek_positif_afirmasi",
+    "verbal_demonstration_expected": "Dina mengucapkan kalimat afirmasi realistis secara verbal.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika perasaannya diremehkan, Dina dapat meminta mengakhiri percakapan."
+  },
+  "rubric": {
+    "communication": {
+      "non_minimizing_empathy": {"description": "Menghindari meremehkan perasaan atau memaksakan toxic positivity."},
+      "empathy": {"description": "Memvalidasi bahwa belajar menghargai diri butuh waktu."},
+      "realistic_praise": {"description": "Memberi apresiasi tulus atas keberanian pasien bertahan."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap berlatih afirmasi."}
+    },
+    "sp_execution": {
+      "safety_assessment": {"description": "Mengecek rasa aman terkini dan rencana SP1 di awal sesi."},
+      "explanation": {"description": "Menjelaskan cara mengenali aspek positif kecil dan afirmasi realistis."},
+      "offer": {"description": "Menawarkan latihan afirmasi verbal dan pembaruan jadwal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Demonstrasi verbal afirmasi realistis dan/atau pembaruan rencana."},
+      "physical_execution": {"description": "Penerapan nyata di luar sesi percakapan.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Selalu awali dengan cek keamanan singkat, lalu bantu pasien merumuskan afirmasi realistis yang mengakui perjuangannya tanpa toxic positivity.",
+      "targets_criterion": "safety_assessment"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "rbd-sp2-full-1",
+      "title": "Alur lengkap SP2 RBD aspek positif & afirmasi realistis",
+      "turns": [
+        {"user": "Selamat pagi Mbak Dina, apakah Mbak merasa aman pagi ini dan masih ingat rencana keselamatan kemarin?", "patient": "Pagi, Ners. Hari ini saya merasa cukup aman di sini dan masih ingat untuk memanggil perawat kalau pikiran berat."},
+        {"user": "Boleh cerita hal kecil yang masih berarti atau aspek positif yang Mbak miliki? Kita bisa latih afirmasi realistis yang mengakui perjuangan Mbak tanpa memaksakan ceria.", "patient": "Sebenarnya kakak saya masih peduli dan saya suka menulis catatan kecil, Ners."},
+        {"user": "Mau kita coba ucapkan satu kalimat afirmasi realistis pelan-pelan Mbak?", "patient": "Baik, Ners, saya mau coba latihan afirmasi realistis pelan-pelan."},
+        {"user": "Silakan coba Mbak ucapkan kalimat afirmasinya.", "patient": "Meskipun hari ini terasa berat, saya masih bertahan sampai sekarang dan saya boleh meminta bantuan saat tidak sanggup sendiri."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_verbal_only"}
+    }
+  ]
+}

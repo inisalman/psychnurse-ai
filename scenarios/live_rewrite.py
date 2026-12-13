@@ -17,6 +17,8 @@ import urllib.request
 from scenarios.demo_runtime import get_profile
 from scenarios.sp1_rewrite import (
     CONVERSATION_ROUTINGS,
+    HDR_REWRITE_ROUTINGS,
+    REWRITE_ROUTINGS_BY_DIAGNOSIS,
     SP2_SP4_REWRITE_ROUTINGS,
     apply_model_text,
     build_retry_messages,
@@ -30,7 +32,7 @@ def call_openai_compatible(
     model_name: str,
     messages: list[dict],
     *,
-    max_tokens: int = 80,
+    max_tokens: int = 112,
     timeout: float = 30.0,
     temperature: float = 0.0,
     top_p: float | None = None,
@@ -108,8 +110,15 @@ class LiveRewriteAdapter:
         self.seed = seed
         self._generate_fn = generate_fn
 
-    def create(self, learner, sp="SP1", profile_id="PSY-AH-001", variation="standard"):
-        return self.store.create(learner, sp=sp, profile_id=profile_id, variation=variation)
+    def create(self, learner, sp="SP1", profile_id="PSY-AH-001", variation="standard", case_id=None, diagnosis_id=None):
+        return self.store.create(
+            learner,
+            sp=sp,
+            profile_id=profile_id,
+            variation=variation,
+            case_id=case_id,
+            diagnosis_id=diagnosis_id,
+        )
 
     def load(self, sid, learner):
         return self.store.load(sid, learner)
@@ -163,11 +172,15 @@ class LiveRewriteAdapter:
             return result
 
         plan = plan_from_store_result(result)
-        eligible_routings = (
-            SP2_SP4_REWRITE_ROUTINGS
-            if (self.rewrite_sp_core and active_sp in {"SP2", "SP3", "SP4"})
-            else CONVERSATION_ROUTINGS
-        )
+        diag_id = (plan.get("diagnosis_id") or "").casefold()
+        if diag_id in REWRITE_ROUTINGS_BY_DIAGNOSIS:
+            eligible_routings = REWRITE_ROUTINGS_BY_DIAGNOSIS[diag_id] if self.rewrite_sp_core else CONVERSATION_ROUTINGS
+        else:
+            eligible_routings = (
+                SP2_SP4_REWRITE_ROUTINGS
+                if (self.rewrite_sp_core and active_sp in {"SP2", "SP3", "SP4"})
+                else CONVERSATION_ROUTINGS
+            )
         if not plan.get("call_model") or plan.get("routing") not in eligible_routings:
             meta_locked = {
                 "mode": "rules_locked",
@@ -197,7 +210,7 @@ class LiveRewriteAdapter:
             displayed, meta = apply_model_text(plan, gen.get("response"))
             if meta.get("fallback") and self.max_retries > 0:
                 retries = 1
-                retry_msgs = build_retry_messages(base_messages, gen.get("response"), meta["fallback"])
+                retry_msgs = build_retry_messages(base_messages, gen.get("response"), meta["fallback"], plan=plan)
                 retry_gen = self._generate(retry_msgs)
                 gen = retry_gen
                 if retry_gen.get("error"):

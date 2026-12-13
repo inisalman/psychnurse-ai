@@ -1,0 +1,156 @@
+{
+  "schema_version": "dpd_eval_profiles.v1",
+  "usage_policy": "evaluation_only_never_training",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-005",
+  "profiles": [
+    {
+      "case_id": "EVAL-DPD-002",
+      "diagnosis_id": "dpd",
+      "diagnosis_code": "DPD-05",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Joko",
+        "age": 41,
+        "gender": "male",
+        "salutation": "Bapak Joko",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 46, "distress": 56, "openness": 36 }
+      },
+      "self_care_domains": [
+        {
+          "sp_id": "SP1",
+          "id": "dpd_kebersihan_diri_mandi",
+          "label": "kebersihan diri: mandi pakai sabun, gosok gigi, dan keramas",
+          "short_label": "mandi, gosok gigi, dan keramas",
+          "tools": "sabun mandi, sampo, sikat gigi, pasta gigi, dan handuk bersih",
+          "steps": "Menyiram badan, menyabuni seluruh tubuh, menggosok gigi pakai pasta gigi, keramas saat waktunya, membilas bersih, lalu mengeringkan badan dengan handuk."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "dpd_berdandan_berpakaian",
+          "label": "berpakaian bersih rapi, menyisir rambut, dan merapikan kumis atau jenggot",
+          "short_label": "berpakaian bersih dan merapikan rambut",
+          "tools": "baju bersih, sisir, cermin, dan alat rapikan kumis dengan pendampingan petugas",
+          "steps": "Mengganti pakaian dengan baju bersih, menyisir rambut dengan rapi di depan cermin, dan merapikan penampilan wajah secara aman."
+        },
+        {
+          "sp_id": "SP3",
+          "id": "dpd_makan_minum_rapi",
+          "label": "makan dan minum dengan bersih dan rapi di tempatnya",
+          "short_label": "makan dan minum dengan rapi",
+          "tools": "sabun cuci tangan, piring, sendok, gelas, dan serbet",
+          "steps": "Cuci tangan pakai sabun, duduk tenang di meja makan, menyuap pelan supaya tidak berceceran, minum cukup, lalu rapikan alat makan."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "dpd_eliminasi_bab_bak",
+          "label": "eliminasi (BAB/BAK) bersih di toilet dan cuci tangan pakai sabun",
+          "short_label": "eliminasi bersih di toilet",
+          "tools": "air bersih, sabun cuci tangan, dan handuk kering",
+          "steps": "BAB atau BAK di toilet dengan pintu tertutup, membersihkan diri dengan air bersih, menyiram toilet sampai bersih, lalu mencuci tangan pakai sabun."
+        }
+      ],
+      "demo_answers": {
+        "hygiene_barrier": "Saya sering merasa dingin dan tidak bersemangat untuk ke kamar mandi, Ners. Kadang saya kira badan sudah bersih walau tanpa sabun.",
+        "current_routine": "Mandi belum rutin, baju jarang diganti kalau tidak diingatkan, dan kadang makan masih agak terburu-buru.",
+        "emotion": "Saya agak sungkan kalau ditanya soal mandi, soalnya badan memang terasa berat sekali, Ners.",
+        "self_care_benefits": "Kalau bersih badan jadi enteng, segar, dan tidak bau, Ners.",
+        "sleep": "Tidur kurang nyenyak, jadi pagi hari masih malas bergerak."
+      },
+      "safety_facts": {
+        "self_harm_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners. Saya hanya lemas saja, tidak berniat menyakiti diri sendiri."
+        },
+        "harm_others_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners, saya tidak ingin menyakiti siapa pun."
+        },
+        "current_perceived_safety": {
+          "status": "known",
+          "value": "reports_feeling_safe",
+          "response": "Saya merasa aman di ruangan ini, Ners."
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-DPD-003",
+      "diagnosis_id": "dpd",
+      "diagnosis_code": "DPD-05",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Fitri",
+        "age": 33,
+        "gender": "female",
+        "salutation": "Ibu Fitri",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 48, "distress": 52, "openness": 38 }
+      },
+      "self_care_domains": [
+        {
+          "sp_id": "SP1",
+          "id": "dpd_kebersihan_diri_mandi",
+          "label": "kebersihan diri: mandi pakai sabun, gosok gigi, dan keramas",
+          "short_label": "mandi, gosok gigi, dan keramas",
+          "tools": "sabun mandi, sampo, sikat gigi, pasta gigi, dan handuk bersih",
+          "steps": "Menyiram tubuh, pakai sabun dan sampo bila jadwal keramas, sikat gigi, bilas bersih, lalu keringkan dengan handuk."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "dpd_berdandan_berpakaian",
+          "label": "berdandan dan berpakaian bersih rapi (ganti baju dan sisir rambut)",
+          "short_label": "berpakaian bersih dan menyisir rambut",
+          "tools": "pakaian bersih, sisir, dan cermin",
+          "steps": "Memilih baju bersih, memakainya rapi, lalu menyisir rambut pelan-pelan di depan cermin."
+        },
+        {
+          "sp_id": "SP3",
+          "id": "dpd_makan_minum_rapi",
+          "label": "makan dan minum dengan bersih dan rapi di tempatnya",
+          "short_label": "makan dan minum dengan rapi",
+          "tools": "sabun cuci tangan, piring, sendok, gelas, dan tisu",
+          "steps": "Cuci tangan sebelum makan, duduk rapi di meja makan, makan pelan tidak berceceran, dan merapikan piring setelah selesai."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "dpd_eliminasi_bab_bak",
+          "label": "eliminasi (BAB/BAK) bersih di toilet dan cuci tangan pakai sabun",
+          "short_label": "eliminasi bersih di toilet",
+          "tools": "air bersih, sabun cuci tangan, dan tisu kering",
+          "steps": "Menggunakan toilet dengan sopan dan tertutup, membersihkan diri, menyiram toilet sampai bersih, lalu cuci tangan pakai sabun."
+        }
+      ],
+      "demo_answers": {
+        "hygiene_barrier": "Rasanya tenaga saya seperti kosong, Ners, mau ambil handuk saja kadang sudah berat.",
+        "current_routine": "Kadang saya cuma cuci muka saja tanpa mandi atau lupa menyisir rambut, Ners.",
+        "emotion": "Saya malu kalau kelihatan kusut, cuma memang sulit memulai sendiri tanpa diingatkan, Ners.",
+        "self_care_benefits": "Kalau sudah mandi dan sisiran sebenarnya enak, badan lebih segar dan tidak gatal, Ners.",
+        "sleep": "Tidur sering terpotong sehingga pagi masih terasa berat."
+      },
+      "safety_facts": {
+        "self_harm_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners. Saya tidak punya pikiran menyakiti diri sendiri."
+        },
+        "harm_others_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners, tidak ada niat menyakiti orang lain."
+        },
+        "current_perceived_safety": {
+          "status": "known",
+          "value": "reports_feeling_safe",
+          "response": "Saya merasa aman di sini, Ners."
+        }
+      }
+    }
+  ]
+}

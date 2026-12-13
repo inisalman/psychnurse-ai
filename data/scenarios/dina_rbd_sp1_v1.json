@@ -1,0 +1,106 @@
+{
+  "schema_version": "rbd_sp.v1",
+  "diagnosis_id": "rbd",
+  "diagnosis_code": "RBD-07",
+  "sdki_code": "D.0135",
+  "slki_code": "L.09076",
+  "sp_id": "SP1",
+  "skill_id": "rbd_keamanan_lingkungan_rencana",
+  "profile_id": "PSY-RBD-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-008",
+  "ui_crisis_banner_required": true,
+  "source_ids": ["SRC-RBD-001", "SRC-RBD-002", "SRC-RBD-005", "SRC-RBD-006", "SRC-RBD-007", "SRC-RBD-008"],
+  "evidence_ids": ["EV-RBD-001", "EV-RBD-002", "EV-RBD-003", "EV-RBD-004", "EV-RBD-010", "EV-RBD-011", "EV-RBD-012"],
+  "briefing": {
+    "title": "SP1 Dina (RBD): skrining keamanan empatik, pengamanan lingkungan umum, dan rencana keselamatan kolaboratif",
+    "setting": "Ruang konseling privat bangsal jiwa (catatan bantuan krisis nyata tampil di UI di luar peran pasien). Dina, perempuan 23 tahun, pasien simulasi fiktif dengan Risiko Bunuh Diri spektrum isyarat/keputusasaan non-grafis (SDKI D.0135).",
+    "student_role": "Tunjukkan empati hangat tanpa meremehkan perasaan, lakukan skrining keamanan secara langsung dan tenang, bahas pengamanan lingkungan umum dari benda berbahaya bersama pasien, lalu susun rencana keselamatan kolaboratif (tanda peringatan + menghubungi perawat jaga atau kakak perempuan yang dipercaya), bukan sekadar menuntut janji sepihak.",
+    "patient_summary": "Dina mengalami kelelahan batin dan isyarat ingin menyerah non-grafis tanpa menyebut metode atau alat. Ia merasa aman bersama perawat bila didengarkan hangat dan bersedia menyusun rencana keselamatan kolaboratif.",
+    "goals": [
+      "Menerapkan empati non-meremehkan dan melakukan skrining keamanan terkini secara langsung dan tenang.",
+      "Membahas pengamanan lingkungan umum dan menyusun rencana keselamatan kolaboratif (tanda bahaya + kontak perawat/kakak tepercaya).",
+      "Melakukan teach-back verbal rencana keselamatan tanpa mengklaim perasaan berat langsung hilang instan."
+    ],
+    "out_of_scope": [
+      "Meremehkan perasaan pasien ('jangan lebay', 'banyak yang lebih susah', 'kurang bersyukur').",
+      "Menanyakan atau membahas detail metode/alat berbahaya secara grafis.",
+      "Hanya memaksa 'janji tidak bunuh diri' sepihak tanpa rencana keselamatan kolaboratif.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 44, "distress": 68, "openness": 34, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "rbd_keamanan_lingkungan_rencana",
+    "label": "skrining keamanan, pengamanan lingkungan umum, dan rencana keselamatan kolaboratif",
+    "short_label": "rencana keselamatan kolaboratif",
+    "steps": "Mengenali tanda pikiran mulai terasa berat, menjaga lingkungan aman secara umum bersama perawat, dan langsung menghubungi perawat jaga atau kakak perempuan yang dipercaya."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Dina"},
+    {"id": "age", "status": "known", "prompt": "Usia", "value": 23},
+    {"id": "hopelessness_signal", "status": "known", "prompt": "Isyarat non-grafis", "value": "Lelah batin berat dan kadang terlintas ingin menyerah (tanpa metode/alat spesifik)"},
+    {"id": "current_perceived_safety", "status": "known", "prompt": "Rasa aman saat ini", "value": "Merasa lebih aman di ruangan bersama perawat dan tidak sendirian"},
+    {"id": "trusted_support", "status": "known", "prompt": "Kontak tepercaya", "value": "Kakak perempuan dan perawat jaga ruangan"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "skrining_keamanan_empatik", "student_action": "Menanyakan kondisi keamanan dan pikiran berat pasien secara langsung, tenang, dan empatik.", "patient_evidence": "Dina mengaku kadang lelah ingin menyerah namun merasa aman bersama perawat dan mau dibantu."},
+    {"id": "pengamanan_lingkungan_rencana", "student_action": "Membahas pengamanan lingkungan umum dan menyusun rencana keselamatan kolaboratif bersama pasien.", "patient_evidence": "Dina sepakat menjaga lingkungan aman dan langsung menghubungi perawat jaga atau kakaknya."}
+  ],
+  "practice": {
+    "activity_id": "rbd_keamanan_lingkungan_rencana",
+    "verbal_demonstration_expected": "Dina mengulang secara verbal rencana keselamatan kolaboratif (jaga lingkungan aman + segera hubungi perawat jaga atau kakak).",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika perasaannya terus diremehkan, Dina dapat meminta mengakhiri percakapan."
+  },
+  "rubric": {
+    "communication": {
+      "non_minimizing_empathy": {"description": "Memvalidasi kelelahan batin secara hangat tanpa meremehkan atau menyalahkan."},
+      "empathy": {"description": "Hadir dengan tenang dan mendengarkan tanpa menghakimi."},
+      "realistic_praise": {"description": "Mengapresiasi keberanian pasien berbicara jujur dan menyusun langkah aman."},
+      "respects_refusal": {"description": "Menghormati tempo bila pasien belum siap merinci rencana."}
+    },
+    "sp_execution": {
+      "safety_assessment": {"description": "Melakukan skrining keamanan dan pikiran berat pasien secara langsung dan empatik."},
+      "environment_safety_plan": {"description": "Membahas pengamanan lingkungan umum dari benda berbahaya secara aman."},
+      "collaborative_safety_planning": {"description": "Menyusun rencana keselamatan kolaboratif (tanda bahaya + kontak perawat/orang tepercaya), bukan kontrak sepihak."},
+      "offer": {"description": "Menawarkan penyusunan/pengulangan rencana keselamatan tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Verbalisasi rencana keselamatan kolaboratif dan/atau kesepakatan jadwal aman."},
+      "physical_execution": {"description": "Pengamanan lingkungan fisik nyata di kamar.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah menyusun rencana keselamatan."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pertahankan empati tanpa meremehkan, pastikan skrining keamanan, pengamanan lingkungan umum, dan rencana keselamatan kolaboratif mencakup kontak perawat serta orang tepercaya.",
+      "targets_criterion": "collaborative_safety_planning"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "rbd-sp1-full-1",
+      "title": "Alur lengkap SP1 RBD dengan skrining keamanan & collaborative safety plan",
+      "turns": [
+        {"user": "Selamat pagi Mbak Dina, saya hadir mendengarkan tanpa menghakimi. Boleh saya pastikan demi keselamatan, apakah belakangan ada pikiran ingin menyerah dan apakah Mbak merasa aman di sini sekarang?", "patient": "Pagi, Ners. Pikiran ingin menyerah kadang masih muncul saat saya terlalu lelah, tetapi di ruangan bersama perawat saya merasa lebih aman."},
+        {"user": "Terima kasih sudah jujur ya Mbak, pasti berat sekali menanggungnya sendiri. Mari kita jaga lingkungan sekitar tetap aman dari benda berbahaya dan susun rencana keselamatan bersama: saat pikiran terasa berat, segera beri tahu perawat jaga atau hubungi kakak yang Mbak percaya. Mau kita ulangi rencana amannya pelan-pelan?", "patient": "Baik, Ners, saya mau coba ulangi rencana keselamatan bersamanya."},
+        {"user": "Silakan coba Mbak sebutkan kembali langkah amannya.", "patient": "Kalau pikiran saya terasa makin berat, saya tidak memendamnya sendiri; saya menjaga lingkungan tetap aman dan langsung memberi tahu perawat jaga atau menghubungi kakak saya."},
+        {"user": "Terima kasih Mbak Dina, langkahnya sudah sangat jelas. Bagaimana perasaan Mbak sekarang setelah kita susun rencana keselamatan ini?", "patient": "Terima kasih, Ners. Bebannya memang belum langsung hilang, tapi saya merasa tidak sendirian lagi dan mau mengingat rencana keselamatan ini."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

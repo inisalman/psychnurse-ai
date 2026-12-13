@@ -49,7 +49,10 @@ export function NurseStationModal() {
     [selectedCaseId],
   );
 
-  const patientAvatarUrl = useMemo(() => renderPatientPreviewDataUrl(), []);
+  const patientAvatarUrl = useMemo(
+    () => renderPatientPreviewDataUrl(selectedCase.spriteKey),
+    [selectedCase.spriteKey],
+  );
 
   if (!open) return null;
 
@@ -370,14 +373,19 @@ export function NurseStationModal() {
                       penambahan pasien baru cukup menambahkan data kasus pada
                       bangsal.
                     </p>
-                    <div className="mt-5">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedCaseId(WARD_CASES[0].id)}
-                        className="min-h-11 rounded-lg bg-[#0D7377] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A5B5E]"
-                      >
-                        Lihat Kasus Tersedia: Ardi (Halusinasi Auditori)
-                      </button>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {WARD_CASES.filter((c) => c.status === "available").map(
+                        (avail) => (
+                          <button
+                            key={avail.id}
+                            type="button"
+                            onClick={() => setSelectedCaseId(avail.id)}
+                            className="min-h-11 rounded-lg bg-[#0D7377] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A5B5E]"
+                          >
+                            Lihat Kasus: {avail.patientName} ({avail.diagnosisLabel})
+                          </button>
+                        ),
+                      )}
                     </div>
                   </div>
                 )}

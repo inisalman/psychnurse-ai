@@ -1,0 +1,44 @@
+[
+  {
+    "source_id": "SRC-HDR-001",
+    "citation": "PPNI (2017/2018). Standar Diagnosis Keperawatan Indonesia (SDKI: D.0086 Harga Diri Rendah Kronis), Standar Luaran Keperawatan Indonesia (SLKI: L.09069 Harga Diri), dan Standar Intervensi Keperawatan Indonesia (SIKI: I.09308 Promosi Harga Diri). Jakarta: DPP PPNI.",
+    "doi": null,
+    "url": "https://ppni-inna.org/detail-berita/m133v1",
+    "source_type": "national_nursing_standard_reference",
+    "retrieved_on": "2026-12-06",
+    "access_observation": "Rujukan nomenklatur diagnosis (D.0086), luaran (L.09069), dan intervensi (I.09308) sesuai katalog 3S PPNI dan PRD bagian 7; teks lengkap buku cetak berhak cipta tidak disalin.",
+    "rights_observation": "Buku cetak 3S PPNI berhak cipta; hanya kode nomenklatur standar dan konsep klinis umum yang dirujuk untuk rancangan rubrik, bukan penyalinan teks untuk training.",
+    "limitations": "Nomenklatur 3S tidak menetapkan heuristik skor emosi simulator atau naskah percakapan verbatim.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false
+  },
+  {
+    "source_id": "SRC-HDR-002",
+    "citation": "Keliat, B. A., dkk. Modul Basic Course Community Mental Health Nursing (CMHN) & Asuhan Keperawatan Jiwa: Harga Diri Rendah Kronis (SP1-SP4 Pasien).",
+    "doi": null,
+    "url": "https://library.poltekkes-smg.ac.id/opac/index.php?id=21893&p=show_detail",
+    "source_type": "nursing_curriculum_textbook",
+    "retrieved_on": "2026-12-06",
+    "access_observation": "Katalog rujukan kurikulum sesuai PRD bagian 7; verifikasi halaman edisi cetak penuh tetap menjadi catatan review dosen.",
+    "rights_observation": "Buku ajar berhak cipta; tidak ada teks buku yang di-ingest ke dataset training. Seluruh dialog disusun original synthetic.",
+    "limitations": "Variasi jumlah dan pengelompokan SP (2 SP vs 4 SP) dapat muncul antar edisi ajar institusi sehingga pemetaan produk dicatat eksplisit dalam RD-003.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false
+  },
+  {
+    "source_id": "SRC-HDR-003",
+    "citation": "Bahan Ajar & Buku Digital Keperawatan Jiwa — Praktikum Komunikasi Terapeutik Harga Diri Rendah Kronis (Universitas Muhammadiyah Jember / Katalog Praktikum).",
+    "doi": null,
+    "url": "https://repository.unmuhjember.ac.id/20880/1/Buku%20Digital%20-%20Keperawatan%20Jiwa.pdf",
+    "source_type": "institutional_teaching_module",
+    "retrieved_on": "2026-12-06",
+    "access_observation": "Tercatat dalam rujukan PRD bagian 7 sebagai bahan telusur alur praktikum SP; tidak menyalin kasus pasien nyata atau naskah verbatim.",
+    "rights_observation": "Akses publik repositori institusi bukan izin redistribusi atau training AI. Digunakan semata sebagai acuan alur pedagogis praktikum.",
+    "limitations": "Modul ajar institusi bukan bukti efektivitas klinis terkontrol; perlu review klinis Ns. Salman Al Farisi, S.Kep dan kalibrasi dosen eksternal.",
+    "review_status": "pending_human_review",
+    "training_permission": "not_cleared",
+    "full_text_training_ingested": false
+  }
+]

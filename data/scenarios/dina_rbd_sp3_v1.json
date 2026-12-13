@@ -1,0 +1,102 @@
+{
+  "schema_version": "rbd_sp.v1",
+  "diagnosis_id": "rbd",
+  "diagnosis_code": "RBD-07",
+  "sdki_code": "D.0135",
+  "slki_code": "L.09076",
+  "sp_id": "SP3",
+  "skill_id": "rbd_koping_penyelesaian_masalah",
+  "profile_id": "PSY-RBD-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-008",
+  "ui_crisis_banner_required": true,
+  "source_ids": ["SRC-RBD-001", "SRC-RBD-002", "SRC-RBD-003", "SRC-RBD-005"],
+  "evidence_ids": ["EV-RBD-001", "EV-RBD-006", "EV-RBD-011", "EV-RBD-012"],
+  "briefing": {
+    "title": "SP3 Dina (RBD): cek keamanan, evaluasi koping, dan latihan koping konstruktif serta meminta bantuan",
+    "setting": "Ruang konseling privat bangsal jiwa. Dina, perempuan 23 tahun, pasien simulasi fiktif dengan Risiko Bunuh Diri spektrum isyarat non-grafis (SDKI D.0135).",
+    "student_role": "Lakukan cek keamanan singkat, evaluasi pola koping lama (memendam sendiri), jelaskan dan latih peran verbal pola koping konstruktif (jeda tenang, menulis beban satu per satu, dan langsung meminta bantuan perawat atau kakak saat pikiran berat memuncak), evaluasi perasaan, dan perbarui jadwal.",
+    "patient_summary": "Dina terbiasa memendam kesedihan sendirian sampai terasa buntu. Latihan kalimat konkret meminta ditemani bicara membantunya punya alternatif koping yang aman.",
+    "goals": [
+      "Mengecek rasa aman terkini dan mengidentifikasi pola koping yang selama ini dilakukan.",
+      "Melatih peran verbal koping konstruktif dan kalimat meminta bantuan saat pikiran berat datang.",
+      "Mengevaluasi perasaan dan memperbarui rencana jadwal tanpa mengklaim pulih instan."
+    ],
+    "out_of_scope": [
+      "Menyalahkan cara koping pasien sebelumnya.",
+      "Menyebut detail metode berbahaya atau mengarang nama/dosis obat.",
+      "Menilai pelaksanaan koping di luar sesi sebagai sudah terjadi."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 50, "distress": 56, "openness": 42, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "rbd_koping_penyelesaian_masalah",
+    "label": "latihan pola koping konstruktif dan meminta bantuan saat beban memuncak",
+    "short_label": "koping konstruktif dan meminta bantuan",
+    "steps": "Mengambil jeda napas tenang, menuliskan beban satu per satu, dan langsung meminta bantuan perawat atau kakak daripada memendam sendiri."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Dina"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP2", "value": "Rencana keselamatan dan afirmasi realistis masih diingat; saat ini merasa aman bersama perawat"},
+    {"id": "coping_history", "status": "known", "prompt": "Koping sebelumnya", "value": "Biasanya diam mengurung diri dan memendam sendiri sampai terasa sesak"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "cek_keamanan_dan_koping_lama", "student_action": "Mengecek rasa aman terkini dan menggali cara koping yang biasa dilakukan saat beban berat.", "patient_evidence": "Dina menyebut biasanya diam memendam sendiri sampai terasa sesak."},
+    {"id": "pilihan_koping_konstruktif", "student_action": "Membantu memilih koping konstruktif dan kalimat meminta bantuan.", "patient_evidence": "Dina bersedia melatih kalimat meminta ditemani mengobrol saat pikiran berat."}
+  ],
+  "practice": {
+    "activity_id": "rbd_koping_penyelesaian_masalah",
+    "verbal_demonstration_expected": "Dina mempraktikkan kalimat meminta bantuan perawat atau orang tepercaya secara verbal.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika disalahkan atau ditekan, Dina dapat meminta berhenti."
+  },
+  "rubric": {
+    "communication": {
+      "non_minimizing_empathy": {"description": "Tidak menyalahkan kebiasaan memendam masalah dan tetap hangat."},
+      "empathy": {"description": "Memvalidasi kesulitan meminta tolong saat sedih."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas latihan kalimat meminta bantuan."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap role-play."}
+    },
+    "sp_execution": {
+      "safety_assessment": {"description": "Mengecek rasa aman terkini di awal sesi."},
+      "explanation": {"description": "Menjelaskan langkah koping konstruktif (jeda tenang, menulis beban, meminta bantuan)."},
+      "offer": {"description": "Menawarkan role-play verbal meminta bantuan tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Role-play verbal meminta bantuan dan/atau pembaruan rencana."},
+      "physical_execution": {"description": "Penerapan koping nyata di luar percakapan.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Apresiasi keberanian pasien berlatih meminta bantuan secara konkret dan tegaskan bahwa ia tidak perlu memendam beban sendirian.",
+      "targets_criterion": "realistic_praise"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "rbd-sp3-full-1",
+      "title": "Alur lengkap SP3 RBD koping konstruktif",
+      "turns": [
+        {"user": "Selamat siang Mbak Dina, apakah Mbak merasa aman hari ini? Biasanya kalau pikiran sedang berat sekali, apa yang Mbak lakukan?", "patient": "Siang, Ners. Hari ini cukup aman. Biasanya saya diam mengurung diri dan memendamnya sendiri sampai makin sesak."},
+        {"user": "Sebagai koping yang lebih aman, saat beban memuncak kita bisa ambil jeda napas tenang, tulis beban satu per satu, dan langsung minta bantuan perawat atau kakak. Mau kita latih kalimat meminta ditemani bicara?", "patient": "Baik, Ners, saya mau coba latihan kalimat meminta bantuan."},
+        {"user": "Silakan coba Mbak ucapkan seolah sedang merasa berat dan memanggil perawat.", "patient": "Ners, pikiran saya sedang terasa sangat berat sore ini, boleh saya duduk ditemani mengobrol sebentar?"},
+        {"user": "Bagus sekali Mbak Dina, kalimatnya sangat jelas. Bagaimana perasaan Mbak setelah mencobanya dan mau kita masukkan ke rencana koping?", "patient": "Terima kasih, Ners. Ternyata bilang butuh ditemani itu tidak sesulit yang saya bayangkan, boleh kita masukkan ke rencana koping untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

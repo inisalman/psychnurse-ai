@@ -15,6 +15,25 @@ export type AvatarId =
 
 export type CaseStatus = "available" | "coming_soon";
 
+export type PatientVoiceCharacter = "patient" | "patient_ardi" | "patient_sari";
+
+export interface WardCaseStoryBeats {
+  handoverHint: string;
+  reminderHint: string;
+  observationLine: string;
+  calmGreetingTemplate: string;
+  directGreetingLabel: string;
+  directPushbackLine: string;
+  directRecoveryLabel: string;
+  calmReplyLine: string;
+  directRecoveredReplyLine: string;
+  stayLocationChoiceLabel: string;
+  stayLocationOpeningLine: string;
+  closingPatientLine: string;
+  afterSessionLine: string;
+  afterSessionReplyLabel: string;
+}
+
 export interface WardCaseSpSummary {
   spId: string;
   label: string;
@@ -23,17 +42,25 @@ export interface WardCaseSpSummary {
 
 export interface WardCaseDefinition {
   id: string;
+  diagnosisId?: string;
+  backendProfileId?: string;
   diagnosisCode: string;
   diagnosisLabel: string;
   status: CaseStatus;
   patientName: string | null;
   patientAge: number | null;
   patientGender: string | null;
+  salutation?: string;
+  portraitUrl?: string;
+  spriteKey?: string;
+  voiceCharacter?: PatientVoiceCharacter;
+  ambientBubble?: string;
   activeSpLabel: string;
   locationHint: string;
   npcSpawn?: {
     tileX: number;
     tileY: number;
+    section?: AreaSection;
     areaLabel: string;
   };
   handoverSummary?: string;
@@ -42,6 +69,7 @@ export interface WardCaseDefinition {
   spRoadmap?: WardCaseSpSummary[];
   clinicalBoundaries?: string[];
   sourceNote?: string;
+  storyBeats?: WardCaseStoryBeats;
 }
 
 export interface ZoneGuidanceItem {

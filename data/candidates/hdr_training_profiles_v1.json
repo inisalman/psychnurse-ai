@@ -1,0 +1,74 @@
+{
+  "schema_version": "hdr_training_profiles.v1",
+  "usage_policy": "training_only_disjoint_from_eval_and_halusinasi",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "profiles": [
+    {
+      "case_id": "TRAIN-HDR-101",
+      "diagnosis_id": "hdr",
+      "patient": { "name": "Nadia", "age": 24, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "self_evaluation": "Saya merasa tidak sepandai orang lain dan takut apa pun yang saya coba bakal gagal lagi.",
+        "trigger": "Sejak gagal lolos seleksi kerja beberapa kali, saya jadi sering menyalahkan diri sendiri dan malu.",
+        "emotion": "Saya merasa malu, minder, dan khawatir merepotkan orang sekitar.",
+        "positive_aspects": "Sebenarnya saya masih bisa merapikan tempat tidur, menyapu ringan, mencuci gelas sendiri, dan menulis catatan harian."
+      }
+    },
+    {
+      "case_id": "TRAIN-HDR-102",
+      "diagnosis_id": "hdr",
+      "patient": { "name": "Bayu", "age": 29, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "self_evaluation": "Saya sering merasa tidak berguna karena belum bisa membantu keluarga seperti dulu.",
+        "trigger": "Sejak kontrak kerja saya berakhir beberapa bulan lalu, rasa percaya diri saya turun drastis.",
+        "emotion": "Saya merasa sedih, malu, dan ragu kalau diminta mencoba kegiatan baru.",
+        "positive_aspects": "Saya sebenarnya masih mampu merapikan tempat tidur, merapikan meja ruang bersama, mencuci piring sendiri, dan menyapa teman sekamar."
+      }
+    },
+    {
+      "case_id": "TRAIN-HDR-103",
+      "diagnosis_id": "hdr",
+      "patient": { "name": "Wulan", "age": 34, "gender": "female", "salutation": "Ibu", "address_student_as": "Ners" },
+      "presentation": {
+        "self_evaluation": "Rasanya saya sering mengecewakan orang di rumah dan tidak punya hal yang bisa dibanggakan.",
+        "trigger": "Sejak usaha kecil di rumah tidak berjalan lancar, saya jadi sering mengkritik diri sendiri.",
+        "emotion": "Saya merasa malu, lelah secara batin, dan takut dinilai buruk.",
+        "positive_aspects": "Di bangsal saya masih sanggup melipat selimut, menyapu ringan, mencuci alat makan sendiri, dan mencatat hal positif kecil."
+      }
+    },
+    {
+      "case_id": "TRAIN-HDR-104",
+      "diagnosis_id": "hdr",
+      "patient": { "name": "Rizki", "age": 26, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "self_evaluation": "Saya merasa diri saya kurang mampu dan sering tertinggal dibanding orang lain.",
+        "trigger": "Sejak beberapa rencana kerja tertunda, saya jadi gampang menyalahkan diri sendiri.",
+        "emotion": "Saya merasa cemas dinilai kurang baik dan agak minder untuk mulai bicara.",
+        "positive_aspects": "Saya masih bisa merapikan tempat tidur, merapikan meja, mencuci gelas sendiri, dan mengobrol singkat dengan perawat."
+      }
+    },
+    {
+      "case_id": "TRAIN-HDR-105",
+      "diagnosis_id": "hdr",
+      "patient": { "name": "Intan", "age": 31, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "self_evaluation": "Saya sering berpikir apa yang saya lakukan selalu kurang rapi dan tidak ada artinya.",
+        "trigger": "Sejak merasa gagal mempertahankan pekerjaan sebelumnya, saya sering merasa rendah diri.",
+        "emotion": "Saya merasa sedih, malu, dan takut salah saat mencoba hal baru.",
+        "positive_aspects": "Sebenarnya saya masih bisa merapikan tempat tidur, menyapu ringan, mencuci piring sendiri, dan menulis catatan singkat."
+      }
+    },
+    {
+      "case_id": "TRAIN-HDR-106",
+      "diagnosis_id": "hdr",
+      "patient": { "name": "Yusuf", "age": 35, "gender": "male", "salutation": "Bapak", "address_student_as": "Ners" },
+      "presentation": {
+        "self_evaluation": "Saya merasa belum bisa memenuhi harapan keluarga sehingga sering menganggap diri saya gagal.",
+        "trigger": "Sejak penghasilan terhenti beberapa bulan lalu, saya jadi lebih sering diam dan menyalahkan diri.",
+        "emotion": "Saya merasa malu, rendah diri, dan enggan merepotkan orang lain.",
+        "positive_aspects": "Untuk kegiatan ringan saya masih mampu merapikan tempat tidur, menyapu sekitar meja, mencuci piring sendiri, dan menyapa teman sekamar."
+      }
+    }
+  ]
+}

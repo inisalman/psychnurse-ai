@@ -1,0 +1,101 @@
+{
+  "schema_version": "rpk_sp.v1",
+  "diagnosis_id": "rpk",
+  "diagnosis_code": "RPK-06",
+  "sdki_code": "D.0146",
+  "sp_id": "SP4",
+  "skill_id": "rpk_kontrol_spiritual",
+  "profile_id": "PSY-RPK-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-007",
+  "source_ids": ["SRC-RPK-001", "SRC-RPK-002", "SRC-RPK-003", "SRC-RPK-005"],
+  "evidence_ids": ["EV-RPK-001", "EV-RPK-007", "EV-RPK-008", "EV-RPK-009", "EV-RPK-010"],
+  "briefing": {
+    "title": "SP4 Dedi (RPK): evaluasi keseluruhan dan rencana kontrol marah secara spiritual sesuai keyakinan",
+    "setting": "Ruang konseling tenang bangsal jiwa. Dedi, laki-laki 31 tahun, pasien simulasi fiktif dengan Risiko Perilaku Kekerasan (SDKI D.0146).",
+    "student_role": "Evaluasi rencana SP1–SP3 secara menyeluruh, gali aktivitas ibadah/spiritual yang biasa menenangkan sesuai keyakinan pasien tanpa menggurui atau menghakimi agama, jelaskan dan latih verbal langkah kontrol spiritual (wudhu, istighfar, berdoa, ibadah rutin), beri pujian realistis, evaluasi perasaan, dan lengkapi rencana jadwal.",
+    "patient_summary": "Dedi merasa hatinya lebih teduh ketika sempat mengambil wudhu, beristighfar, dan berdoa, namun sering lupa melakukannya saat emosi cepat naik.",
+    "goals": [
+      "Mengevaluasi keseluruhan rencana pengendalian marah SP1–SP3.",
+      "Menggali dan merencanakan kontrol marah spiritual sesuai keyakinan pasien tanpa nada menggurui/menghakimi.",
+      "Melakukan teach-back verbal, memberi pujian realistis, mengevaluasi perasaan, dan melengkapi jadwal harian."
+    ],
+    "out_of_scope": [
+      "Menggurui atau menghakimi tingkat keimanan/ibadah pasien.",
+      "Menilai pelaksanaan fisik ibadah/wudhu sebagai sudah terjadi dalam percakapan verbal.",
+      "Mengklaim amarah langsung hilang selamanya dalam satu sesi.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 54, "distress": 48, "openness": 44, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "rpk_kontrol_spiritual",
+    "label": "kontrol spiritual sesuai keyakinan (berdoa, wudhu, atau dzikir tenang)",
+    "short_label": "kontrol marah secara spiritual",
+    "steps": "Mengambil jeda saat hati mulai panas, berwudhu atau duduk tenang, membaca istighfar dan berdoa sesuai keyakinan, lalu menjalankan ibadah rutin."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Dedi"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP3", "value": "Rencana napas dalam, batas aman pukul bantal, dan verbal asertif sudah dibahas bertahap"},
+    {"id": "target_activity_sp4", "status": "known", "prompt": "Latihan SP4", "value": "Kontrol marah spiritual sesuai keyakinan (wudhu, istighfar, berdoa tenang)"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_keseluruhan", "student_action": "Mengevaluasi rencana SP1–SP3 secara menyeluruh.", "patient_evidence": "Dedi menyampaikan ketiga cara sebelumnya membantu ia lebih sadar tanda marah."},
+    {"id": "kebiasaan_spiritual", "student_action": "Menggali kebiasaan doa atau ibadah yang menenangkan sesuai keyakinan pasien.", "patient_evidence": "Dedi menyebut mengambil wudhu, beristighfar, dan berdoa membantu menenangkan hatinya."}
+  ],
+  "practice": {
+    "activity_id": "rpk_kontrol_spiritual",
+    "verbal_demonstration_expected": "Dedi melakukan teach-back verbal langkah kontrol spiritual sesuai keyakinannya (jeda, wudhu, istighfar, berdoa).",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika dihakimi soal ibadah atau diprovokasi, Dedi dapat meminta mengakhiri percakapan."
+  },
+  "rubric": {
+    "communication": {
+      "verbal_deescalation": {"description": "Menjaga sikap tenang dan menghormati keyakinan pasien tanpa menghakimi."},
+      "empathy": {"description": "Menghargai upaya spiritual pribadi pasien secara suportif."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas langkah pengendalian diri pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap membahas atau menyusun jadwal."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi rencana SP1–SP3 dan menggali kebiasaan spiritual pasien."},
+      "explanation": {"description": "Menjelaskan cara memanfaatkan doa/wudhu/ibadah untuk menenangkan marah sesuai keyakinan."},
+      "offer": {"description": "Menawarkan teach-back verbal dan kelengkapan rencana jadwal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Teach-back verbal langkah kontrol spiritual dan/atau pembaruan jadwal."},
+      "physical_execution": {"description": "Pelaksanaan fisik ibadah/wudhu di luar sesi.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan/rencana."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Hormati keyakinan pasien tanpa menggurui dan tegaskan bahwa seluruh empat cara pengendalian marah perlu dilatih rutin secara bertahap.",
+      "targets_criterion": "verbal_deescalation"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "rpk-sp4-full-1",
+      "title": "Alur lengkap SP4 RPK kontrol spiritual",
+      "turns": [
+        {"user": "Selamat sore Mas Dedi, bagaimana evaluasi rencana napas dalam, batas aman bantal, dan cara verbal dari sesi sebelumnya?", "patient": "Sore, Ners. Ketiga caranya sudah lebih terbayang, tinggal saya biasakan pelan-pelan kalau mulai tegang."},
+        {"user": "Sekarang kita bahas cara keempat yaitu spiritual sesuai keyakinan Mas: saat hati mulai panas, ambil jeda, wudhu atau duduk tenang, lalu beristighfar dan berdoa. Mau kita ulangi langkahnya?", "patient": "Baik, Ners, saya mau coba ulangi langkah kontrol spiritualnya."},
+        {"user": "Silakan coba Mas sebutkan langkahnya saat nanti mulai merasa panas.", "patient": "Saat hati mulai panas, saya berhenti sebentar, ambil wudhu, lalu beristighfar dan berdoa supaya hati lebih tenang, Ners."},
+        {"user": "Bagus sekali Mas Dedi, sudah sangat jelas dan tenang. Bagaimana perasaan Mas sekarang dan mau kita lengkapi di rencana jadwal harian?", "patient": "Terima kasih, Ners. Hati rasanya sedikit lebih tenang mengetahui cara-cara ini, dan boleh kita lengkapi ke rencana jadwal untuk dibiasakan nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

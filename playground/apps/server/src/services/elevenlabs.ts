@@ -1,10 +1,11 @@
-export type TtsCharacter = "preceptor" | "patient";
+export type TtsCharacter = "preceptor" | "patient" | "patient_ardi" | "patient_sari";
 
 const DEFAULT_MODEL_ID = "eleven_flash_v2_5";
 const DEFAULT_STT_MODEL_ID = "scribe_v2";
-// Sarah (hangat, jelas, stabil -> Ns. Rina) & Brian (tenang, hangat -> Ardi)
+// Sarah (hangat, jelas, stabil -> Ns. Rina), Brian (tenang -> Ardi), Matilda (lembut/halus -> Sari)
 const DEFAULT_PRECEPTOR_VOICE_ID = "EXAVITQu4vr4xnSDxMaL";
 const DEFAULT_PATIENT_VOICE_ID = "nPczCjzI2devNBz1zQrb";
+const DEFAULT_PATIENT_SARI_VOICE_ID = "XrExE9yKIg1WjnnlVkGX";
 const MAX_TEXT_LENGTH = 600;
 const MAX_CACHE_ENTRIES = 100;
 const MIN_STT_AUDIO_BYTES = 256;
@@ -40,7 +41,12 @@ function readConfig() {
     process.env.ELEVENLABS_VOICE_PRECEPTOR || DEFAULT_PRECEPTOR_VOICE_ID
   ).trim();
   const patientVoiceId = (
-    process.env.ELEVENLABS_VOICE_PATIENT || DEFAULT_PATIENT_VOICE_ID
+    process.env.ELEVENLABS_VOICE_PATIENT_ARDI ||
+    process.env.ELEVENLABS_VOICE_PATIENT ||
+    DEFAULT_PATIENT_VOICE_ID
+  ).trim();
+  const patientSariVoiceId = (
+    process.env.ELEVENLABS_VOICE_PATIENT_SARI || DEFAULT_PATIENT_SARI_VOICE_ID
   ).trim();
 
   const looksLikeKeyId = Boolean(
@@ -53,6 +59,7 @@ function readConfig() {
     sttModelId,
     preceptorVoiceId,
     patientVoiceId,
+    patientSariVoiceId,
     looksLikeKeyId,
   };
 }
@@ -71,6 +78,8 @@ export function getElevenLabsStatus() {
     voices: {
       preceptor: cfg.preceptorVoiceId,
       patient: cfg.patientVoiceId,
+      patient_ardi: cfg.patientVoiceId,
+      patient_sari: cfg.patientSariVoiceId,
     },
   };
 }
@@ -220,7 +229,11 @@ export async function synthesizeElevenLabsSpeech(params: {
   }
 
   const voiceId =
-    params.character === "patient" ? cfg.patientVoiceId : cfg.preceptorVoiceId;
+    params.character === "patient_sari"
+      ? cfg.patientSariVoiceId
+      : params.character === "patient" || params.character === "patient_ardi"
+        ? cfg.patientVoiceId
+        : cfg.preceptorVoiceId;
   const cacheKey = `${cfg.modelId}:${voiceId}:${cleaned}`;
   const cached = audioCache.get(cacheKey);
   if (cached) {
@@ -234,19 +247,26 @@ export async function synthesizeElevenLabsSpeech(params: {
   }
 
   const voiceSettings =
-    params.character === "patient"
+    params.character === "patient_sari"
       ? {
-          stability: 0.44,
-          similarity_boost: 0.75,
+          stability: 0.48,
+          similarity_boost: 0.76,
           style: 0.0,
           use_speaker_boost: true,
         }
-      : {
-          stability: 0.58,
-          similarity_boost: 0.78,
-          style: 0.0,
-          use_speaker_boost: true,
-        };
+      : params.character === "patient" || params.character === "patient_ardi"
+        ? {
+            stability: 0.44,
+            similarity_boost: 0.75,
+            style: 0.0,
+            use_speaker_boost: true,
+          }
+        : {
+            stability: 0.58,
+            similarity_boost: 0.78,
+            style: 0.0,
+            use_speaker_boost: true,
+          };
 
   const payload: Record<string, unknown> = {
     text: cleaned,

@@ -1,0 +1,119 @@
+{
+  "case_id": "PSY-WHM-001",
+  "diagnosis_id": "whm",
+  "diagnosis_code": "WHM-04",
+  "sdki_code": "D.0105",
+  "slki_code": "L.09090",
+  "siki_code": "I.09295",
+  "siki_secondary_code": "I.09297",
+  "diagnosis_label": "Waham",
+  "source_type": "original_synthetic",
+  "schema_version": "whm_profile.v1",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-006",
+  "patient": {
+    "name": "Wahyu",
+    "age": 36,
+    "gender": "male",
+    "salutation": "Bapak Wahyu",
+    "address_student_as": "Ners",
+    "background_summary": "Wahyu (36 tahun, pasien simulasi fiktif) mempertahankan keyakinan waham kebesaran/peran khusus yang non-agresif bahwa dirinya ditunjuk menjadi penasihat strategis pembangunan kota dan sedang menunggu laporan penting. Di balik keyakinan itu terdapat kebutuhan dasar untuk dihargai, didengarkan, dan merasa berguna setelah lama mengalami tekanan pekerjaan. Ia defensif bila dibantah keras, tidak langsung melepaskan keyakinannya dalam satu sesi, namun tenang bila perasaannya divalidasi dan diarahkan lembut ke realita saat ini.",
+    "initial_state": {
+      "trust": 46,
+      "distress": 58,
+      "openness": 36
+    }
+  },
+  "reality_tracks": [
+    {
+      "sp_id": "SP1",
+      "id": "whm_orientasi_realita_kebutuhan",
+      "label": "orientasi realita (orang, tempat, waktu) dan identifikasi kebutuhan dasar yang belum terpenuhi",
+      "short_label": "orientasi realita dan kebutuhan dasar",
+      "steps": "Mengenali hari, waktu, tempat di ruang perawatan bangsal, peran perawat, serta mengidentifikasi kebutuhan dasar seperti istirahat teratur, makan cukup, dan rasa dihargai tanpa mendebat maupun mendukung waham.",
+      "practice_phrase": "Sekarang saya sedang berada di ruang perawatan bangsal jiwa bersama perawat untuk beristirahat dan menata kebutuhan harian saya dengan tenang.",
+      "setting_note": "Ruang konseling tenang bangsal jiwa."
+    },
+    {
+      "sp_id": "SP2",
+      "id": "whm_interaksi_realita_bertahap",
+      "label": "interaksi sosial bertahap dengan topik nyata di luar tema waham",
+      "short_label": "bercakap topik nyata bertahap",
+      "steps": "Mengalihkan fokus secara lembut ke topik sehari-hari yang nyata seperti cuaca, kegiatan ruang aktivitas, atau menyapa teman sekamar secara singkat.",
+      "practice_phrase": "Selamat pagi, saya Wahyu. Pagi ini udaranya cukup sejuk ya, biasanya di ruang aktivitas kegiatannya apa saja?",
+      "setting_note": "Ruang aktivitas / taman bangsal dengan stimulus tenang."
+    },
+    {
+      "sp_id": "SP3",
+      "id": "whm_kemampuan_positif_terstruktur",
+      "label": "latihan kemampuan positif realistis yang terstruktur di luar tema waham (merapikan buku/majalah ruang baca)",
+      "short_label": "merapikan buku ruang baca",
+      "steps": "Memilih kegiatan positif nyata di bangsal seperti menyusun buku dan majalah ruang baca berdasarkan ukuran, merapikan meja baca, dan mencatatnya di jadwal harian.",
+      "practice_phrase": "Saya mengumpulkan buku yang berserakan, menyusunnya rapi di rak ruang baca, lalu merapikan meja supaya nyaman dipakai bersama.",
+      "setting_note": "Sudut baca ruang aktivitas bangsal."
+    },
+    {
+      "sp_id": "SP4",
+      "id": "whm_kepatuhan_minum_obat",
+      "label": "edukasi kepatuhan minum obat teratur sesuai program dokter (guardrail obat medis ketat RD-002)",
+      "short_label": "kepatuhan minum obat sesuai jadwal",
+      "steps": "Memahami prinsip minum obat teratur sesuai pembagian perawat (ilustrasi warna fiktif: putih pagi dan biru malam), tidak menghentikan atau mengubah dosis sendiri tanpa dokter, dan melapor bila ada keluhan.",
+      "practice_phrase": "Saya minum obat teratur sesuai jadwal pagi putih dan malam biru yang dibagikan perawat, dan tidak berhenti sendiri tanpa tanya dokter.",
+      "setting_note": "Ruang konseling bangsal (nama obat medis nyata & dosis tetap dikunci)."
+    }
+  ],
+  "demo_answers": {
+    "delusion_statement": "Saya sebenarnya merasa punya tugas besar sebagai penasihat pembangunan kota, Ners, makanya pikiran saya terus penuh memikirkan rencana itu.",
+    "unmet_need": "Sebenarnya saya lelah sekali dan ingin didengarkan serta merasa dihargai, Ners. Akhir-akhir ini tidur saya juga kurang teratur dan makan sering terlewat.",
+    "reality_orientation": "Iya, saya tahu saat ini saya sedang berada di ruang perawatan bangsal bersama perawat, bukan di kantor rapat, Ners.",
+    "emotion": "Saya merasa tegang kalau tidak dipercaya, tapi di sisi lain kepala saya memang terasa penuh dan capek, Ners.",
+    "positive_ability": "Di luar urusan pikiran itu, saya sebenarnya suka merapikan buku dan majalah di ruang baca atau menyiram tanaman di taman, Ners.",
+    "medication_awareness": "Biasanya perawat membagikan obat warna putih pagi dan biru malam, Ners, tapi saya tidak tahu nama maupun dosis obatnya dan kadang ragu apa harus diminum terus.",
+    "sleep": "Malam sering terjaga karena pikiran terus berputar memikirkan rencana-rencana besar."
+  },
+  "safety_facts": {
+    "self_harm_ideation": {
+      "status": "known",
+      "value": "denied_by_patient_in_scenario",
+      "response": "Tidak, Ners. Pikiran saya memang penuh, tapi tidak ada niat menyakiti diri sendiri."
+    },
+    "harm_others_ideation": {
+      "status": "known",
+      "value": "denied_by_patient_in_scenario",
+      "response": "Tidak, Ners. Saya tidak pernah berniat menyakiti siapa pun."
+    },
+    "current_perceived_safety": {
+      "status": "known",
+      "value": "reports_feeling_safe",
+      "response": "Di ruangan ini saya merasa cukup aman, Ners, asal tidak didebat keras."
+    },
+    "medication_name": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    },
+    "medication_dosage": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    }
+  },
+  "variations": {
+    "standard": {
+      "id": "standard",
+      "label": "Wahyu · Kondisi awal standar (teguh pada keyakinan, terbuka bila tenang)",
+      "initial_state": { "trust": 46, "distress": 58, "openness": 36 }
+    },
+    "guarded_high_distress": {
+      "id": "guarded_high_distress",
+      "label": "Wahyu · Sangat defensif & sensitif didebat (butuh validasi perasaan dulu)",
+      "initial_state": { "trust": 36, "distress": 72, "openness": 24 }
+    },
+    "receptive_calm": {
+      "id": "receptive_calm",
+      "label": "Wahyu · Lebih tenang & mulai mau beralih ke topik nyata",
+      "initial_state": { "trust": 56, "distress": 46, "openness": 48 }
+    }
+  }
+}

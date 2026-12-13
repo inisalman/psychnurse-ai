@@ -148,7 +148,7 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
   <div class="brand-wrap">
     <div>
       <div class="brand-title">PsychNurse AI</div>
-      <div class="brand-sub">Simulator Komunikasi Terapeutik SP1–SP4 · Ardi (Pasien Fiktif)</div>
+      <div class="brand-sub">Simulator Komunikasi Terapeutik SP1–SP4 · 7 Diagnosis Inti Keperawatan Jiwa</div>
     </div>
     <span class="pill light" id="modeBadge">Memuat…</span>
   </div>
@@ -227,8 +227,14 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
     <div class="grid-2">
       <div class="panel">
         <h2>Mulai Latihan Mandiri</h2>
-        <p class="muted">Pilih stasiun Strategi Pelaksanaan (SP1–SP4) dan variasi kondisi awal pasien Ardi.</p>
+        <p class="muted">Pilih diagnosis keperawatan jiwa, stasiun Strategi Pelaksanaan (SP1–SP4), dan variasi kondisi awal pasien fiktif.</p>
         <div class="list-stack">
+          <div class="field">
+            <label for="stDiagnosis">Diagnosis / Kasus Pasien</label>
+            <select id="stDiagnosis">
+              <option value="halusinasi">HAL-01 · Halusinasi Auditori (Pak Ardi)</option>
+            </select>
+          </div>
           <div class="field">
             <label for="stSp">Stasiun SP</label>
             <select id="stSp">
@@ -336,6 +342,12 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
               <label for="asgTitle">Judul Penugasan</label>
               <input id="asgTitle" required maxlength="120" placeholder="Contoh: Tugas SP1 Pengkajian & Menghardik">
             </div>
+            <div class="field">
+              <label for="asgDiagnosis">Diagnosis / Kasus Pasien</label>
+              <select id="asgDiagnosis">
+                <option value="halusinasi">HAL-01 · Halusinasi Auditori (Pak Ardi)</option>
+              </select>
+            </div>
             <div class="row">
               <div class="field">
                 <label for="asgSp">Stasiun SP</label>
@@ -384,6 +396,10 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
 
     <div id="readOnlyBanner" class="banner warn" hidden>
       <strong>Mode Tinjauan Dosen (Baca Saja):</strong> Anda sedang meninjau percobaan tugas kelas milik <span id="roStudentName"></span>. Perubahan sesi dan pengiriman ucapan dinonaktifkan.
+    </div>
+
+    <div id="rbdSafetyBanner" class="banner error" hidden>
+      <strong>Dukungan Krisis Nyata (UI Aplikasi):</strong> Dalam simulasi ini karakter pasien tetap berada dalam peran. Untuk keadaan darurat psikologis nyata di Indonesia, hubungi <strong>SEJIWA 119 ext. 8</strong>, darurat <strong>112</strong>, IGD terdekat, atau perawat jaga.
     </div>
 
     <section class="panel" id="briefingPanel" hidden>
@@ -466,6 +482,13 @@ const SP_EXEC_LABELS = {
   assessment: 'Pengkajian',
   explanation: 'Penjelasan',
   teach_back: 'Teach-back (pemahaman)',
+  pros_cons: 'Keuntungan & kerugian interaksi',
+  positive_aspects: 'Identifikasi aspek positif',
+  safe_boundaries: 'Penegasan batas aman fisik',
+  gentle_reality_orientation: 'Orientasi realita lembut',
+  safety_assessment: 'Skrining keamanan',
+  environment_safety_plan: 'Pengamanan lingkungan umum',
+  collaborative_safety_planning: 'Rencana keselamatan kolaboratif',
   offer: 'Tawaran latihan/rencana',
   willingness: 'Kesediaan pasien',
   practice: 'Percobaan verbal',
@@ -477,8 +500,57 @@ const SP_EXEC_LABELS = {
 const COMM_LABELS = {
   non_judgemental: 'Tidak menghakimi',
   empathy: 'Empati',
+  realistic_praise: 'Pujian realistis',
   respects_refusal: 'Menghormati penolakan',
+  non_pressuring_empathy: 'Empati tanpa memaksa',
+  non_shaming_support: 'Dukungan tanpa mempermalukan',
+  verbal_deescalation: 'De-eskalasi verbal',
+  non_confrontational: 'Non-konfrontatif (tidak membantah frontal)',
+  non_collusion: 'Non-kolusi (tidak membenarkan isi waham)',
+  emotion_need_validation: 'Validasi perasaan & kebutuhan',
+  non_minimizing_empathy: 'Empati tanpa meremehkan',
 };
+
+function findDiagMeta(diagId, profileId) {
+  const list = (state.meta && state.meta.diagnoses) || [];
+  return list.find(d => d.id === diagId || d.profile_id === profileId) || list[0] || null;
+}
+
+function populateSelectFromDiag(diagSelectId, spSelectId, varSelectId, keepSp, keepVar) {
+  const diag = findDiagMeta($(diagSelectId).value);
+  if (!diag) return;
+  const curSp = keepSp || $(spSelectId).value || 'SP1';
+  const curVar = keepVar || $(varSelectId).value || 'standard';
+  $(spSelectId).replaceChildren(...(diag.sps || []).map(s => {
+    const o = document.createElement('option');
+    o.value = s.id;
+    o.textContent = `${s.id} · ${s.title}`;
+    return o;
+  }));
+  $(varSelectId).replaceChildren(...(diag.variations || []).map(v => {
+    const o = document.createElement('option');
+    o.value = v.id;
+    o.textContent = v.label;
+    return o;
+  }));
+  if ((diag.sps || []).some(s => s.id === curSp)) $(spSelectId).value = curSp;
+  if ((diag.variations || []).some(v => v.id === curVar)) $(varSelectId).value = curVar;
+}
+
+function initDiagnosisPickers() {
+  const list = (state.meta && state.meta.diagnoses) || [];
+  if (!list.length) return;
+  for (const [diagId, spId, varId] of [['stDiagnosis', 'stSp', 'stVariation'], ['asgDiagnosis', 'asgSp', 'asgVar']]) {
+    $(diagId).replaceChildren(...list.map(d => {
+      const o = document.createElement('option');
+      o.value = d.id;
+      o.textContent = d.label;
+      return o;
+    }));
+    populateSelectFromDiag(diagId, spId, varId);
+    $(diagId).onchange = () => populateSelectFromDiag(diagId, spId, varId);
+  }
+}
 
 const STATUS_LABELS = {
   met: ['Terpenuhi', 'ok'],
@@ -678,7 +750,8 @@ function renderStudentClasses(classes) {
         left.append(asgTitle, document.createElement('br'));
         const sub = document.createElement('span');
         sub.className = 'muted';
-        sub.textContent = `${asg.sp} · ${asg.variation_label}`;
+        const dTag = asg.diagnosis_label ? `${asg.diagnosis_label} · ` : '';
+        sub.textContent = `${dTag}${asg.sp} · ${asg.variation_label}`;
         left.append(sub);
 
         const stTone = asg.student_status === 'completed' ? 'ok' : asg.student_status === 'in_progress' ? 'warn' : 'neutral';
@@ -739,6 +812,7 @@ function renderStudentAttempts(attempts) {
 
     const badges = document.createElement('div');
     badges.className = 'row';
+    if (att.diagnosis_label) badges.append(makePill(att.diagnosis_label, 'neutral'));
     badges.append(makePill(att.sp));
     if (att.context_type === 'class_assignment') {
       badges.append(makePill(`Tugas: ${att.assignment_title || 'Kelas'}`, 'warn'));
@@ -774,7 +848,15 @@ function renderStudentAttempts(attempts) {
   }
 }
 
-$('btnStartSelf').onclick = () => startAttempt({ sp: $('stSp').value, variation: $('stVariation').value });
+$('btnStartSelf').onclick = () => {
+  const diag = findDiagMeta($('stDiagnosis').value);
+  startAttempt({
+    diagnosis_id: $('stDiagnosis').value,
+    profile_id: diag ? diag.profile_id : 'PSY-AH-001',
+    sp: $('stSp').value,
+    variation: $('stVariation').value,
+  });
+};
 $('filterCtx').onchange = () => refreshStudentDashboard();
 $('filterSp').onchange = () => refreshStudentDashboard();
 
@@ -902,7 +984,8 @@ function renderLecturerAssignments(assignments) {
     left.append(title, document.createElement('br'));
     const sub = document.createElement('span');
     sub.className = 'muted';
-    sub.textContent = `${asg.sp} · ${asg.variation_label} · Total percobaan tugas: ${asg.total_attempts} (${asg.closed_attempts} selesai)`;
+    const dTag = asg.diagnosis_label ? `${asg.diagnosis_label} · ` : '';
+    sub.textContent = `${dTag}${asg.sp} · ${asg.variation_label} · Total percobaan tugas: ${asg.total_attempts} (${asg.closed_attempts} selesai)`;
     left.append(sub);
     head.append(left, makePill(`Penyelesaian: ${asg.completed_students_count}/${asg.enrolled_count} (${pct}%)`, pct >= 70 ? 'ok' : 'warn'));
     card.append(head);
@@ -990,10 +1073,13 @@ $('formCreateAssignment').onsubmit = async (e) => {
   e.preventDefault();
   if (!state.activeClassId) return;
   try {
+    const diag = findDiagMeta($('asgDiagnosis').value);
     const res = await api(`/api/lecturer/classes/${encodeURIComponent(state.activeClassId)}/assignments`, {
       method: 'POST',
       body: {
         title: $('asgTitle').value,
+        diagnosis_id: $('asgDiagnosis').value,
+        profile_id: diag ? diag.profile_id : 'PSY-AH-001',
         sp: $('asgSp').value,
         variation: $('asgVar').value,
         instructions: $('asgInstr').value,
@@ -1027,7 +1113,9 @@ async function startAttempt(payload) {
     state.lastReply = '';
     setView('session');
     renderSession();
-    showToast(`Sesi ${res.session.sp} dimulai. Silakan sapa pasien Ardi.`);
+    const diagMeta = findDiagMeta(res.session.diagnosis_id, res.session.profile_id);
+    const sal = diagMeta ? diagMeta.salutation : 'pasien';
+    showToast(`Sesi ${res.session.sp} (${diagMeta ? diagMeta.code : 'HAL-01'}) dimulai. Silakan sapa ${sal}.`);
   } catch (err) {
     showToast(err.message, true);
   }
@@ -1055,8 +1143,12 @@ function renderSession() {
   const closed = sess.state.lifecycle === 'closed';
 
   // Header badges
+  const diagMeta = findDiagMeta(sess.diagnosis_id, sess.profile_id);
+  const patientName = diagMeta ? diagMeta.patient_name : 'Ardi';
+  const patientSalutation = diagMeta ? diagMeta.salutation : 'Pak Ardi';
   const hb = $('sessionHeaderBadges');
   hb.replaceChildren();
+  if (diagMeta) hb.append(makePill(`${diagMeta.code} · ${patientName}`, 'neutral'));
   hb.append(makePill(sess.sp));
   hb.append(makePill(sess.variation_label || sess.variation, 'neutral'));
   if (att.context_type === 'class_assignment') {
@@ -1070,12 +1162,14 @@ function renderSession() {
   if (readOnly) {
     $('roStudentName').textContent = `${att.owner_display_name || '-'} (${att.owner_username || '-'})`;
   }
+  $('rbdSafetyBanner').hidden = !((sess.diagnosis_id === 'rbd') || (diagMeta && diagMeta.crisis_banner));
+  $('msgInput').placeholder = `Selamat pagi, ${patientSalutation}. Saya ingin mendengarkan cerita ${patientSalutation}...`;
 
   // Briefing
   const b = sess.briefing;
   $('briefingPanel').hidden = !b;
   if (b) {
-    $('briefingTitle').textContent = `Briefing ${sess.sp}${sess.entry_mode === 'direct_demo' ? ' · Langsung' : ''}`;
+    $('briefingTitle').textContent = `Briefing ${sess.sp}${diagMeta ? ' · ' + diagMeta.code : ''}${sess.entry_mode === 'direct_demo' ? ' · Langsung' : ''}`;
     $('briefingText').textContent = `${b.setting || ''} ${b.student_role || ''}`.trim();
     const ul = $('briefingGoals');
     ul.replaceChildren();
@@ -1088,6 +1182,14 @@ function renderSession() {
   }
 
   // Action bar & composer visibility
+  if (diagMeta && Array.isArray(diagMeta.sps)) {
+    $('switchSpSelect').replaceChildren(...diagMeta.sps.map(s => {
+      const o = document.createElement('option');
+      o.value = s.id;
+      o.textContent = `${s.id} · ${s.title}`;
+      return o;
+    }));
+  }
   $('switchSpSelect').value = sess.sp;
   $('switchSpSelect').hidden = readOnly;
   $('btnSwitchSp').hidden = readOnly;
@@ -1111,7 +1213,7 @@ function renderSession() {
   if (!history.length) {
     const p = document.createElement('p');
     p.className = 'empty';
-    p.textContent = 'Belum ada giliran percakapan. Mulai dengan menyapa Pak Ardi secara tenang dan empatik.';
+    p.textContent = `Belum ada giliran percakapan. Mulai dengan menyapa ${patientSalutation} secara tenang dan empatik.`;
     log.append(p);
   } else {
     for (const turn of history) {
@@ -1125,7 +1227,7 @@ function renderSession() {
       const p = document.createElement('p');
       p.className = 'msg-patient';
       const pb = document.createElement('strong');
-      pb.textContent = 'Pasien (Ardi): ';
+      pb.textContent = `Pasien (${patientName}): `;
       p.append(pb, document.createTextNode(turn.patient));
       box.append(u, p);
       log.append(box);
@@ -1331,6 +1433,7 @@ async function init() {
     state.meta = await api('/api/meta');
     $('modeBadge').textContent = state.meta.mode || 'Local';
     if (state.meta.demo_seeded) $('demoQuickBox').hidden = false;
+    initDiagnosisPickers();
   } catch {
     $('modeBadge').textContent = 'Offline';
   }

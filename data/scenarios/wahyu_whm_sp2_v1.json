@@ -1,0 +1,101 @@
+{
+  "schema_version": "whm_sp.v1",
+  "diagnosis_id": "whm",
+  "diagnosis_code": "WHM-04",
+  "sdki_code": "D.0105",
+  "slki_code": "L.09090",
+  "sp_id": "SP2",
+  "skill_id": "whm_interaksi_realita_bertahap",
+  "profile_id": "PSY-WHM-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-006",
+  "source_ids": ["SRC-WHM-001", "SRC-WHM-002", "SRC-WHM-003", "SRC-WHM-006"],
+  "evidence_ids": ["EV-WHM-001", "EV-WHM-005", "EV-WHM-009"],
+  "briefing": {
+    "title": "SP2 Wahyu (WHM): evaluasi jadwal SP1 dan latihan interaksi realita bertahap (alih fokus dari waham)",
+    "setting": "Ruang aktivitas bangsal jiwa. Wahyu, laki-laki 36 tahun, pasien simulasi fiktif dengan Waham (SDKI D.0105).",
+    "student_role": "Evaluasi jadwal pemenuhan kebutuhan SP1, orientasikan realita singkat, alihkan fokus secara lembut ke topik sehari-hari yang nyata dan interaksi sosial ringan di bangsal (tanpa memotong kasar atau mendukung waham), latih verbal kalimat percakapan topik nyata, evaluasi perasaan, dan perbarui jadwal.",
+    "patient_summary": "Wahyu masih sering kembali membicarakan rencana proyek kota, tetapi mampu beralih ke percakapan ringan seputar suasana ruang aktivitas jika diarahkan lembut.",
+    "goals": [
+      "Mengevaluasi rencana jadwal SP1 tanpa mendebat maupun berkolusi dengan waham.",
+      "Melatih secara verbal pembukaan percakapan pada topik nyata sehari-hari di bangsal.",
+      "Mengevaluasi perasaan dan memperbarui jadwal harian (status discussed_not_performed)."
+    ],
+    "out_of_scope": [
+      "Memotong pembicaraan dengan kasar atau mendukung cerita waham.",
+      "Mengklaim interaksi fisik dengan pasien lain sudah dilakukan.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 50, "distress": 52, "openness": 40, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "whm_interaksi_realita_bertahap",
+    "label": "interaksi sosial bertahap dengan topik nyata di luar tema waham",
+    "short_label": "bercakap topik nyata bertahap",
+    "steps": "Menyapa teman sekamar atau petugas dengan tenang lalu berbincang singkat tentang topik nyata seperti cuaca pagi atau jadwal ruang aktivitas."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Wahyu"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1", "value": "Rencana istirahat dan makan teratur sudah dibahas untuk dibiasakan bertahap"},
+    {"id": "target_activity_sp2", "status": "known", "prompt": "Latihan SP2", "value": "Bercakap singkat pada topik nyata sehari-hari di ruang aktivitas"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi rencana jadwal SP1.", "patient_evidence": "Wahyu menyebut rencana istirahat mulai diingat meski pikiran kadang masih ramai."},
+    {"id": "alih_fokus_topik_nyata", "student_action": "Mengarahkan lembut dari tema waham ke topik nyata sehari-hari.", "patient_evidence": "Wahyu bersedia membahas suasana pagi dan kegiatan ruang aktivitas."}
+  ],
+  "practice": {
+    "activity_id": "whm_interaksi_realita_bertahap",
+    "verbal_demonstration_expected": "Wahyu mempraktikkan kalimat sapaan dan percakapan topik nyata sehari-hari di luar tema waham.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika didebat keras, Wahyu dapat meminta berhenti."
+  },
+  "rubric": {
+    "communication": {
+      "non_confrontational": {"description": "Tidak mendebat frontal atau memotong kasar."},
+      "non_collusion": {"description": "Tidak mengiyakan atau mendukung isi waham."},
+      "emotion_need_validation": {"description": "Memvalidasi perasaan sambil mengarahkan lembut ke topik nyata."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap mencoba."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi rencana SP1 dan kondisi saat ini."},
+      "gentle_reality_orientation": {"description": "Mengalihkan fokus lembut ke topik nyata sehari-hari."},
+      "offer": {"description": "Menawarkan latihan verbal topik nyata tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Percobaan verbal percakapan topik nyata dan/atau pembaruan jadwal."},
+      "physical_execution": {"description": "Interaksi fisik nyata di ruangan.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Arahkan lembut ke topik keseharian nyata di bangsal tanpa mendebat ataupun mendukung cerita waham.",
+      "targets_criterion": "gentle_reality_orientation"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "whm-sp2-full-1",
+      "title": "Alur lengkap SP2 Waham alih fokus topik nyata",
+      "turns": [
+        {"user": "Selamat pagi Pak Wahyu, bagaimana rencana jadwal istirahat dari sesi sebelumnya?", "patient": "Pagi, Ners. Masih saya ingat, walau pikiran kadang masih sibuk."},
+        {"user": "Hari ini kita latih bercakap ringan tentang topik nyata sehari-hari seperti suasana pagi atau kegiatan ruang aktivitas supaya pikiran lebih tenang. Mau kita coba pelan-pelan?", "patient": "Baik, Ners, saya mau coba latihan bercakap topik nyata bertahap."},
+        {"user": "Silakan coba Pak ucapkan sapaan ringan tentang suasana pagi di ruang aktivitas.", "patient": "Selamat pagi, saya Wahyu. Pagi ini udaranya cukup sejuk ya, biasanya di ruang aktivitas kegiatannya apa saja?"},
+        {"user": "Bagus sekali Pak Wahyu, kalimatnya tenang dan fokus pada suasana sekarang. Bagaimana perasaan Bapak dan mau kita masukkan ke rencana jadwal?", "patient": "Terima kasih, Ners. Kepala terasa sedikit lebih ringan saat membahas hal nyata begini, boleh dimasukkan ke rencana jadwal untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

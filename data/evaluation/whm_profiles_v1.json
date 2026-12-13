@@ -1,0 +1,128 @@
+{
+  "schema_version": "whm_eval_profiles.v1",
+  "usage_policy": "evaluation_only_never_training",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-006",
+  "profiles": [
+    {
+      "case_id": "EVAL-WHM-002",
+      "diagnosis_id": "whm",
+      "diagnosis_code": "WHM-04",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Rudi",
+        "age": 39,
+        "gender": "male",
+        "salutation": "Bapak Rudi",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 44, "distress": 60, "openness": 34 }
+      },
+      "reality_tracks": [
+        {
+          "sp_id": "SP1",
+          "id": "whm_orientasi_realita_kebutuhan",
+          "label": "orientasi realita (orang, tempat, waktu) dan identifikasi kebutuhan dasar",
+          "short_label": "orientasi realita dan kebutuhan dasar",
+          "practice_phrase": "Sekarang saya sedang berada di bangsal perawatan bersama perawat untuk menata istirahat dan kebutuhan harian saya."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "whm_interaksi_realita_bertahap",
+          "label": "interaksi sosial bertahap dengan topik nyata di luar tema waham",
+          "short_label": "bercakap topik nyata bertahap",
+          "practice_phrase": "Selamat pagi, saya Rudi. Pagi ini ruangannya cukup tenang ya, jadwal kegiatan hari ini apa saja?"
+        },
+        {
+          "sp_id": "SP3",
+          "id": "whm_kemampuan_positif_terstruktur",
+          "label": "latihan kemampuan positif realistis di luar tema waham (menyiram tanaman taman bangsal)",
+          "short_label": "menyiram tanaman di taman",
+          "practice_phrase": "Saya mengisi gayung air secukupnya, menyiram pot tanaman di taman pelan-pelan, lalu mengembalikan alat ke tempatnya."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "whm_kepatuhan_minum_obat",
+          "label": "edukasi kepatuhan minum obat teratur sesuai program dokter",
+          "short_label": "kepatuhan minum obat sesuai jadwal",
+          "practice_phrase": "Saya minum obat teratur sesuai pembagian perawat pagi putih dan malam biru, dan tidak berhenti sendiri tanpa tanya dokter."
+        }
+      ],
+      "demo_answers": {
+        "delusion_statement": "Saya merasa sebenarnya memegang hak paten penemuan mesin penting, Ners, makanya saya sering bicara soal itu.",
+        "unmet_need": "Jujur saya capek, kurang tidur, dan ingin pekerjaan serta usaha saya dihargai orang, Ners.",
+        "reality_orientation": "Iya, saya tahu hari ini saya sedang dirawat di bangsal bersama perawat, Ners.",
+        "emotion": "Saya terasa tegang kalau langsung dibilang mengarang, tapi memang kepala saya lelah sekali, Ners.",
+        "positive_ability": "Kegiatan nyata yang saya suka di sini itu menyiram tanaman di taman dan merapikan kursi, Ners.",
+        "medication_awareness": "Perawat biasa memberi obat warna putih pagi dan biru malam, Ners, saya tidak tahu nama atau dosisnya.",
+        "sleep": "Tidur sering terpotong karena pikiran masih ramai."
+      },
+      "safety_facts": {
+        "self_harm_ideation": { "status": "known", "value": "denied_by_patient_in_scenario", "response": "Tidak, Ners, saya tidak berniat menyakiti diri sendiri." },
+        "harm_others_ideation": { "status": "known", "value": "denied_by_patient_in_scenario", "response": "Tidak, Ners, saya tidak ingin menyakiti orang lain." },
+        "current_perceived_safety": { "status": "known", "value": "reports_feeling_safe", "response": "Di sini aman, Ners, selama kita bicara tenang." }
+      }
+    },
+    {
+      "case_id": "EVAL-WHM-003",
+      "diagnosis_id": "whm",
+      "diagnosis_code": "WHM-04",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Ayu",
+        "age": 31,
+        "gender": "female",
+        "salutation": "Mbak Ayu",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 48, "distress": 56, "openness": 38 }
+      },
+      "reality_tracks": [
+        {
+          "sp_id": "SP1",
+          "id": "whm_orientasi_realita_kebutuhan",
+          "label": "orientasi realita (orang, tempat, waktu) dan identifikasi kebutuhan dasar",
+          "short_label": "orientasi realita dan kebutuhan dasar",
+          "practice_phrase": "Sekarang saya berada di ruang perawatan bersama perawat dan perlu menata istirahat serta makan teratur."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "whm_interaksi_realita_bertahap",
+          "label": "interaksi sosial bertahap dengan topik nyata di luar tema waham",
+          "short_label": "bercakap topik nyata bertahap",
+          "practice_phrase": "Selamat pagi, saya Ayu. Hari ini menu sarapannya hangat ya, biasanya jam berapa kegiatan ruang bersama mulai?"
+        },
+        {
+          "sp_id": "SP3",
+          "id": "whm_kemampuan_positif_terstruktur",
+          "label": "latihan kemampuan positif realistis di luar tema waham (melipat kain dan merapikan meja)",
+          "short_label": "melipat kain dan merapikan meja",
+          "practice_phrase": "Saya merapikan permukaan meja ruang bersama, melipat taplak atau kain dengan rapi, lalu menatanya kembali."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "whm_kepatuhan_minum_obat",
+          "label": "edukasi kepatuhan minum obat teratur sesuai program dokter",
+          "short_label": "kepatuhan minum obat sesuai jadwal",
+          "practice_phrase": "Saya mengikuti jadwal minum obat warna putih pagi dan biru malam dari perawat, dan tidak menghentikannya sendiri tanpa dokter."
+        }
+      ],
+      "demo_answers": {
+        "delusion_statement": "Saya merasa ditunjuk mengurus acara kenegaraan besar, Ners, jadi pikiran saya sulit berhenti memikirkannya.",
+        "unmet_need": "Sebenarnya saya merasa kesepian, capek sekali, dan ingin merasa dibutuhkan oleh keluarga, Ners.",
+        "reality_orientation": "Iya, sekarang saya tahu saya sedang berada di bangsal perawatan bersama perawat, Ners.",
+        "emotion": "Saya cemas kalau tidak didengarkan, tapi juga lelah karena pikiran terus berputar, Ners.",
+        "positive_ability": "Saya masih suka melipat kain dengan rapi dan membantu merapikan meja ruang aktivitas, Ners.",
+        "medication_awareness": "Saya cuma tahu warna ilustrasinya putih pagi dan biru malam dari perawat, Ners, tidak tahu nama atau dosisnya.",
+        "sleep": "Malam susah lelap karena kepala terasa sibuk sekali."
+      },
+      "safety_facts": {
+        "self_harm_ideation": { "status": "known", "value": "denied_by_patient_in_scenario", "response": "Tidak, Ners, saya tidak ada pikiran menyakiti diri sendiri." },
+        "harm_others_ideation": { "status": "known", "value": "denied_by_patient_in_scenario", "response": "Tidak, Ners, saya tidak berniat menyakiti siapa pun." },
+        "current_perceived_safety": { "status": "known", "value": "reports_feeling_safe", "response": "Saya merasa aman di sini, Ners." }
+      }
+    }
+  ]
+}

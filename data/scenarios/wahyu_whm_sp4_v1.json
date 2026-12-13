@@ -1,0 +1,101 @@
+{
+  "schema_version": "whm_sp.v1",
+  "diagnosis_id": "whm",
+  "diagnosis_code": "WHM-04",
+  "sdki_code": "D.0105",
+  "slki_code": "L.09090",
+  "sp_id": "SP4",
+  "skill_id": "whm_kepatuhan_minum_obat",
+  "profile_id": "PSY-WHM-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-006",
+  "source_ids": ["SRC-WHM-001", "SRC-WHM-002", "SRC-WHM-003", "SRC-WHM-006"],
+  "evidence_ids": ["EV-WHM-001", "EV-WHM-007", "EV-WHM-009", "EV-WHM-010"],
+  "briefing": {
+    "title": "SP4 Wahyu (WHM): evaluasi jadwal dan edukasi kepatuhan minum obat (guardrail obat medis ketat RD-002)",
+    "setting": "Ruang konseling bangsal jiwa. Wahyu, laki-laki 36 tahun, pasien simulasi fiktif dengan Waham (SDKI D.0105).",
+    "student_role": "Evaluasi rencana SP1–SP3, kaji pemahaman obat Wahyu menggunakan ilustrasi warna fiktif (putih pagi, biru malam) TANPA menyebut atau mengarang nama obat medis nyata/dosis, jelaskan prinsip minum obat teratur dan bahaya berhenti sendiri tanpa dokter, lakukan teach-back verbal, dan perbarui jadwal.",
+    "patient_summary": "Wahyu hanya mengenali ilustrasi warna obat yang dibagikan perawat (putih pagi, biru malam) dan tidak tahu nama atau dosisnya. Kadang ia ragu apakah perlu minum obat terus.",
+    "goals": [
+      "Mengevaluasi rencana SP1–SP3 dan menggali pemahaman kepatuhan minum obat.",
+      "Menjelaskan prinsip kepatuhan minum obat teratur (putih pagi, biru malam, tidak berhenti sendiri tanpa dokter) tanpa menyebut nama/dosis obat medis nyata.",
+      "Melakukan teach-back verbal kepatuhan obat dan menyepakati rencana jadwal tanpa mengklaim obat sudah diminum sekarang."
+    ],
+    "out_of_scope": [
+      "Menyebut, menebak, atau mengubah nama obat medis nyata maupun dosis (mg/tablet/butir).",
+      "Menganggap teach-back obat sebagai bukti obat sudah diminum atau waham langsung hilang total.",
+      "Mendebat frontal atau mengiyakan isi waham."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 54, "distress": 48, "openness": 44, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "whm_kepatuhan_minum_obat",
+    "label": "kepatuhan minum obat teratur sesuai program dokter (putih pagi, biru malam)",
+    "short_label": "kepatuhan minum obat sesuai jadwal",
+    "steps": "Minum obat teratur sesuai pembagian perawat (ilustrasi warna putih pagi dan biru malam), tidak berhenti sendiri tanpa dokter, dan melapor bila ada keluhan."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Wahyu"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP3", "value": "Rencana istirahat, percakapan nyata, dan merapikan ruang baca sudah dibahas bertahap"},
+    {"id": "fictional_color_cues", "status": "known", "prompt": "Ilustrasi warna fiktif", "value": "Putih pagi dan biru malam sesuai pembagian perawat"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"},
+    {"id": "medication_dosage", "status": "unassessed", "prompt": "Dosis obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi rencana SP1–SP3.", "patient_evidence": "Wahyu menyampaikan ketiga rencana sebelumnya mulai diingat bertahap."},
+    {"id": "pemahaman_kepatuhan_obat", "student_action": "Mengkaji pemahaman dan keraguan pasien terkait kepatuhan minum obat tanpa menyebut nama/dosis medis nyata.", "patient_evidence": "Wahyu menyebut warna putih pagi dan biru malam, tidak tahu nama/dosis, dan kadang ragu minum terus."}
+  ],
+  "practice": {
+    "activity_id": "whm_kepatuhan_minum_obat",
+    "verbal_demonstration_expected": "Wahyu melakukan teach-back verbal prinsip minum obat teratur (putih pagi, biru malam, tidak berhenti sendiri tanpa dokter).",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika ditekan, Wahyu dapat meminta berhenti."
+  },
+  "rubric": {
+    "communication": {
+      "non_confrontational": {"description": "Tidak mendebat atau menyalahkan keraguan pasien terhadap obat."},
+      "non_collusion": {"description": "Tidak mendukung isi waham."},
+      "emotion_need_validation": {"description": "Memvalidasi keraguan pasien soal minum obat rutin."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap menyepakati komitmen obat."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi jadwal SP1–SP3 dan menggali pemahaman kepatuhan obat."},
+      "gentle_reality_orientation": {"description": "Menjelaskan prinsip patuh minum obat teratur (putih pagi, biru malam, tidak berhenti sendiri tanpa dokter)."},
+      "offer": {"description": "Menawarkan teach-back dan rencana kepatuhan obat tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Teach-back prinsip kepatuhan obat dan/atau kesepakatan rencana jadwal."},
+      "physical_execution": {"description": "Tindakan minum obat nyata di luar percakapan.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi pemahaman/perasaan pasien setelah diskusi obat."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pastikan edukasi obat tetap pada prinsip kepatuhan (warna ilustrasi, tidak berhenti sendiri tanpa dokter) tanpa menyebut nama/dosis obat medis nyata dan tanpa mengklaim obat sudah diminum sekarang.",
+      "targets_criterion": "gentle_reality_orientation"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "whm-sp4-full-1",
+      "title": "Alur lengkap SP4 Waham kepatuhan minum obat aman RD-002",
+      "turns": [
+        {"user": "Selamat sore Pak Wahyu, bagaimana pemahaman Bapak soal jadwal minum obat yang dibagikan perawat?", "patient": "Sore, Ners. Biasanya perawat memberi obat warna putih pagi dan biru malam, tapi saya tidak tahu nama atau dosisnya dan kadang ragu apa harus diminum terus."},
+        {"user": "Prinsipnya obat putih pagi dan biru malam diminum teratur sesuai pembagian perawat untuk membantu pikiran lebih tenang, dan tidak boleh berhenti sendiri tanpa tanya dokter ya Pak.", "patient": "Jadi saya minum obat teratur sesuai jadwal putih pagi dan biru malam dari perawat, dan tidak berhenti sendiri tanpa tanya dokter, begitu ya Ners?"},
+        {"user": "Tepat sekali Pak Wahyu. Mau kita masukkan komitmen mengikuti jadwal obat dari perawat ke rencana jadwal harian?", "patient": "Baik, Ners, saya mau mencoba mengikuti jadwal obat dari perawat, dan ini memang baru kita bahas, belum saya minum sekarang."}
+      ],
+      "expected_debrief": {"practice_status": "plan_agreed_not_performed"}
+    }
+  ]
+}

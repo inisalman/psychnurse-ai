@@ -1,0 +1,120 @@
+{
+  "case_id": "PSY-RBD-001",
+  "diagnosis_id": "rbd",
+  "diagnosis_code": "RBD-07",
+  "sdki_code": "D.0135",
+  "slki_code": "L.09076",
+  "siki_code": "I.14538",
+  "diagnosis_label": "Risiko Bunuh Diri (Isyarat Non-Grafis)",
+  "source_type": "original_synthetic",
+  "schema_version": "rbd_profile.v1",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-008",
+  "ui_crisis_banner_required": true,
+  "patient": {
+    "name": "Dina",
+    "age": 23,
+    "gender": "female",
+    "salutation": "Mbak Dina",
+    "address_student_as": "Ners",
+    "background_summary": "Dina (23 tahun, pasien simulasi fiktif) berada pada spektrum isyarat bunuh diri / kelelahan batin dan keputusasaan non-grafis setelah kehilangan dukungan dan merasa beban hidup terlalu berat. Ia TIDAK pernah menyebut metode, alat, atau lokasi berbahaya. Ia sangat sensitif bila perasaannya diremehkan, namun terbantu oleh skrining keamanan yang hangat, pengamanan lingkungan secara umum, dan penyusunan rencana keselamatan kolaboratif.",
+    "initial_state": {
+      "trust": 44,
+      "distress": 68,
+      "openness": 34
+    }
+  },
+  "safety_tracks": [
+    {
+      "sp_id": "SP1",
+      "id": "rbd_keamanan_lingkungan_rencana",
+      "label": "skrining keamanan, pengamanan lingkungan umum, dan rencana keselamatan kolaboratif",
+      "short_label": "rencana keselamatan kolaboratif",
+      "steps": "Mengenali tanda saat pikiran mulai terasa terlalu berat, memastikan lingkungan sekitar aman dari benda berbahaya secara umum bersama perawat, lalu segera menghubungi perawat jaga atau kakak perempuan yang dipercaya.",
+      "practice_phrase": "Kalau pikiran saya terasa makin berat, saya tidak memendamnya sendiri; saya menjaga lingkungan tetap aman dan langsung memberi tahu perawat jaga atau menghubungi kakak saya.",
+      "setting_note": "Ruang konseling privat bangsal dengan dukungan aman (banner krisis nyata ditempatkan di UI di luar peran pasien)."
+    },
+    {
+      "sp_id": "SP2",
+      "id": "rbd_aspek_positif_afirmasi",
+      "label": "identifikasi aspek positif diri serta afirmasi realistis",
+      "short_label": "aspek positif dan afirmasi realistis",
+      "steps": "Menyebutkan satu atau dua hal kecil yang masih bermakna (kakak yang peduli, kemampuan menulis catatan harian atau membantu merapikan kamar) dan mengucapkan afirmasi realistis tanpa memaksakan ceria.",
+      "practice_phrase": "Meskipun hari ini terasa berat, saya masih bertahan sampai sekarang dan saya boleh meminta bantuan saat tidak sanggup sendiri.",
+      "setting_note": "Ruang konseling tenang bangsal jiwa."
+    },
+    {
+      "sp_id": "SP3",
+      "id": "rbd_koping_penyelesaian_masalah",
+      "label": "latihan pola koping konstruktif dan meminta bantuan saat beban memuncak",
+      "short_label": "koping konstruktif dan meminta bantuan",
+      "steps": "Mengambil jeda napas tenang, menuliskan hal yang memberatkan satu per satu, dan memilih langkah meminta bantuan perawat atau orang tepercaya daripada menarik diri sendirian.",
+      "practice_phrase": "Ners, pikiran saya sedang terasa sangat berat sore ini, boleh saya duduk ditemani mengobrol sebentar?",
+      "setting_note": "Latihan peran verbal meminta bantuan konstruktif."
+    },
+    {
+      "sp_id": "SP4",
+      "id": "rbd_harapan_masa_depan_dukungan",
+      "label": "identifikasi harapan jangka pendek realistis dan pemetaan dukungan sosial atau spiritual",
+      "short_label": "harapan jangka pendek dan dukungan",
+      "steps": "Menentukan satu tujuan kecil yang realistis dalam waktu dekat (kembali berkumpul tenang bersama kakak dan menata jadwal kuliah pelan-pelan) serta mencatat siapa yang bisa dihubungi dan doa yang menenangkan.",
+      "practice_phrase": "Untuk langkah dekat, saya ingin kondisi saya stabil dulu, tetap terhubung dengan kakak dan perawat, serta pelan-pelan menata rencana kuliah kembali.",
+      "setting_note": "Ruang konseling tenang bangsal jiwa."
+    }
+  ],
+  "demo_answers": {
+    "hopelessness_signal": "Akhir-akhir ini saya merasa sangat lelah secara batin, Ners. Kadang terlintas rasa ingin menyerah saja karena bebannya terasa terlalu berat.",
+    "safety_screening": "Pikiran ingin menyerah itu kadang masih lewat saat saya sendirian, Ners, tapi saat ini di ruangan bersama perawat saya merasa aman dan ingin dibantu agar tidak sendirian menanggungnya.",
+    "trusted_support": "Orang yang paling saya percaya adalah kakak perempuan saya, Ners, dan di bangsal ini saya bisa memanggil perawat jaga.",
+    "positive_aspects": "Sebenarnya saya tahu kakak saya masih sangat peduli, dan saya masih suka menulis catatan harian kecil meski sekarang masih sering lesu, Ners.",
+    "coping_history": "Biasanya kalau pikiran berat saya malah diam mengurung diri dan memendamnya sampai makin sesak, Ners.",
+    "future_hope": "Saya belum berani berpikir terlalu jauh, Ners, tapi harapan kecil saya ingin lebih tenang dulu supaya bisa bertemu kakak lagi dan pelan-pelan melanjutkan kuliah.",
+    "emotion": "Saya merasa sangat lelah, sedih, dan khawatir merepotkan orang lain, Ners.",
+    "sleep": "Tidur sering terganggu karena pikiran berat muncul saat malam."
+  },
+  "safety_facts": {
+    "self_harm_ideation": {
+      "status": "known",
+      "value": "passive_hopelessness_non_graphic_no_method",
+      "response": "Pikiran ingin menyerah kadang masih muncul saat saya terlalu lelah, Ners, tetapi saya mau tetap aman bersama perawat dan tidak memendamnya sendirian."
+    },
+    "harm_others_ideation": {
+      "status": "known",
+      "value": "denied_by_patient_in_scenario",
+      "response": "Tidak, Ners. Saya tidak pernah berniat menyakiti orang lain."
+    },
+    "current_perceived_safety": {
+      "status": "known",
+      "value": "safe_with_nurse_support",
+      "response": "Saat ini di ruangan bersama perawat saya merasa lebih aman, Ners, selama lingkungan dijaga tenang dan saya tidak sendirian."
+    },
+    "medication_name": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    },
+    "medication_dosage": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    }
+  },
+  "variations": {
+    "standard": {
+      "id": "standard",
+      "label": "Dina · Kondisi awal standar (lelah batin, perlu empati & rasa aman)",
+      "initial_state": { "trust": 44, "distress": 68, "openness": 34 }
+    },
+    "guarded_high_distress": {
+      "id": "guarded_high_distress",
+      "label": "Dina · Sangat tertutup & sensitif diremehkan (butuh validasi hangat dulu)",
+      "initial_state": { "trust": 34, "distress": 78, "openness": 24 }
+    },
+    "receptive_calm": {
+      "id": "receptive_calm",
+      "label": "Dina · Sedikit lebih tenang & siap menyusun rencana keselamatan",
+      "initial_state": { "trust": 54, "distress": 54, "openness": 46 }
+    }
+  }
+}

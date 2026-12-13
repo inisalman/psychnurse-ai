@@ -1,0 +1,68 @@
+{
+  "schema_version": "whm_training_profiles.v1",
+  "usage_policy": "training_only_disjoint_from_eval_and_other_diagnoses",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "profiles": [
+    {
+      "case_id": "TRAIN-WHM-101",
+      "diagnosis_id": "whm",
+      "patient": { "name": "Eko", "age": 37, "gender": "male", "salutation": "Bapak", "address_student_as": "Ners" },
+      "presentation": {
+        "delusion_statement": "Saya merasa dipilih menjadi koordinator proyek besar antarwilayah sehingga pikiran saya terus sibuk.",
+        "unmet_need": "Sebenarnya saya sangat lelah, kurang tidur, dan ingin usaha saya selama ini dihargai.",
+        "positive_ability": "menyusun buku dan majalah di rak ruang baca"
+      }
+    },
+    {
+      "case_id": "TRAIN-WHM-102",
+      "diagnosis_id": "whm",
+      "patient": { "name": "Yanti", "age": 33, "gender": "female", "salutation": "Ibu", "address_student_as": "Ners" },
+      "presentation": {
+        "delusion_statement": "Saya merasa diberi mandat memimpin lembaga pendidikan besar sehingga sering berbicara soal program itu.",
+        "unmet_need": "Saya merasa kurang didengarkan di rumah dan badan saya sebenarnya butuh istirahat teratur.",
+        "positive_ability": "merapikan meja ruang aktivitas dan menyiram tanaman"
+      }
+    },
+    {
+      "case_id": "TRAIN-WHM-103",
+      "diagnosis_id": "whm",
+      "patient": { "name": "Teguh", "age": 42, "gender": "male", "salutation": "Bapak", "address_student_as": "Ners" },
+      "presentation": {
+        "delusion_statement": "Saya merasa memiliki rancangan tata kota yang ditunggu pejabat sehingga kepala terasa penuh terus.",
+        "unmet_need": "Jujur saya merasa stres karena tekanan pekerjaan dan ingin merasa berguna lagi.",
+        "positive_ability": "mengelap meja dan menata kursi ruang bersama"
+      }
+    },
+    {
+      "case_id": "TRAIN-WHM-104",
+      "diagnosis_id": "whm",
+      "patient": { "name": "Mira", "age": 29, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "delusion_statement": "Saya merasa sedang menerima pesan tugas penting untuk menyusun acara besar di kota.",
+        "unmet_need": "Saya merasa kesepian, capek sekali, dan tidur saya berantakan beberapa minggu terakhir.",
+        "positive_ability": "melipat serbet dan menyusun alat gambar ruang TAK"
+      }
+    },
+    {
+      "case_id": "TRAIN-WHM-105",
+      "diagnosis_id": "whm",
+      "patient": { "name": "Sigit", "age": 38, "gender": "male", "salutation": "Bapak", "address_student_as": "Ners" },
+      "presentation": {
+        "delusion_statement": "Saya merasa ditunjuk mengawasi sistem transportasi nasional sehingga sulit berhenti memikirkannya.",
+        "unmet_need": "Saya sebenarnya butuh makan teratur, tidur cukup, dan teman bicara yang tenang.",
+        "positive_ability": "menyiram tanaman pot di taman bangsal"
+      }
+    },
+    {
+      "case_id": "TRAIN-WHM-106",
+      "diagnosis_id": "whm",
+      "patient": { "name": "Nia", "age": 30, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "delusion_statement": "Saya merasa memiliki peran khusus untuk mengatur jadwal pertemuan penting banyak tokoh.",
+        "unmet_need": "Saya merasa tertekan, jarang istirahat, dan ingin diterima tanpa langsung disalahkan.",
+        "positive_ability": "merapikan buku bacaan dan mencatat jadwal harian"
+      }
+    }
+  ]
+}

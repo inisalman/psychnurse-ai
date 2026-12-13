@@ -1,0 +1,100 @@
+{
+  "schema_version": "dpd_sp.v1",
+  "diagnosis_id": "dpd",
+  "diagnosis_code": "DPD-05",
+  "sdki_code": "D.0109",
+  "sp_id": "SP2",
+  "skill_id": "dpd_berdandan_berpakaian",
+  "profile_id": "PSY-DPD-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-005",
+  "source_ids": ["SRC-DPD-001", "SRC-DPD-002", "SRC-DPD-003", "SRC-DPD-007"],
+  "evidence_ids": ["EV-DPD-001", "EV-DPD-005", "EV-DPD-009"],
+  "briefing": {
+    "title": "SP2 Ratna (DPD): evaluasi jadwal SP1 dan edukasi/teach-back berdandan serta berpakaian rapi",
+    "setting": "Ruang perawatan bangsal jiwa yang menjaga privasi. Ratna, perempuan 38 tahun, pasien simulasi fiktif dengan Defisit Perawatan Diri (SDKI D.0109).",
+    "student_role": "Evaluasi rencana jadwal mandi SP1 tanpa berasumsi sudah dilakukan fisik, jelaskan langkah berpakaian bersih dan menyisir rambut sesuai preferensi dan martabat pasien, lakukan teach-back verbal, beri pujian realistis, evaluasi perasaan, dan perbarui jadwal.",
+    "patient_summary": "Ratna masih jarang mengganti pakaian bersih dan menyisir rambut karena merasa lesu dan kurang percaya diri menata penampilan.",
+    "goals": [
+      "Mengevaluasi rencana jadwal mandi SP1 tanpa mengklaim sudah dilakukan secara fisik.",
+      "Menjelaskan dan melatih teach-back verbal cara memilih baju bersih dan menyisir rambut rapi sesuai preferensi pasien.",
+      "Memberi pujian realistis, mengevaluasi perasaan, dan memperbarui rencana jadwal harian."
+    ],
+    "out_of_scope": [
+      "Menyindir penampilan rambut atau baju pasien dengan kata yang merendahkan.",
+      "Menilai tindakan fisik ganti baju/sisiran sebagai sudah dikerjakan sekarang.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 50, "distress": 50, "openness": 40, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "dpd_berdandan_berpakaian",
+    "label": "berdandan dan berpakaian bersih rapi (ganti baju dan sisir rambut)",
+    "short_label": "berpakaian bersih dan menyisir rambut",
+    "steps": "Memilih pakaian bersih dan nyaman, memakainya dengan rapi, lalu menyisir rambut pelan-pelan di depan cermin."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Ratna"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1", "value": "Rencana mandi dan gosok gigi sudah dibahas, masih perlu diingatkan pelan-pelan"},
+    {"id": "target_activity_sp2", "status": "known", "prompt": "Domain SP2", "value": "Memilih pakaian bersih dan menyisir rambut rapi"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi rencana mandi SP1.", "patient_evidence": "Ratna menyampaikan rencana mandi masih perlu diingatkan pelan-pelan."},
+    {"id": "kebiasaan_berpakaian_berhias", "student_action": "Menggali kebiasaan ganti baju dan menyisir rambut serta preferensi pasien.", "patient_evidence": "Ratna memilih baju bersih nyaman dan sisir rambut sederhana."}
+  ],
+  "practice": {
+    "activity_id": "dpd_berdandan_berpakaian",
+    "verbal_demonstration_expected": "Ratna melakukan teach-back verbal langkah memilih baju bersih dan menyisir rambut rapi.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika disindir atau dipermalukan, Ratna dapat meminta mengakhiri sesi."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Menghormati preferensi penampilan dan tidak menyindir pasien."},
+      "empathy": {"description": "Memvalidasi rasa lesu dan malu pasien."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas langkah verbal kecil."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap mencoba."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi rencana SP1 dan kebiasaan berpakaian/berhias."},
+      "explanation": {"description": "Menjelaskan langkah sederhana memilih baju bersih dan menyisir rambut."},
+      "offer": {"description": "Menawarkan teach-back verbal dan rencana jadwal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Teach-back verbal langkah berpakaian/berhias dan/atau pembaruan jadwal."},
+      "physical_execution": {"description": "Pelaksanaan fisik berpakaian/menyisir di luar sesi.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan/rencana."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Hargai pilihan berpakaian sederhana pasien, lakukan teach-back langkahnya, dan tegaskan bahwa rencana jadwal baru akan dicoba nanti.",
+      "targets_criterion": "realistic_praise"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "dpd-sp2-full-1",
+      "title": "Alur lengkap SP2 Defisit Perawatan Diri",
+      "turns": [
+        {"user": "Selamat pagi Ibu Ratna, bagaimana rencana jadwal mandi dari sesi sebelumnya?", "patient": "Pagi, Ners. Rencananya masih saya ingat, memang masih perlu diingatkan pelan-pelan supaya rutin."},
+        {"user": "Sekarang kita bahas berpakaian bersih dan menyisir rambut ya Bu: pilih baju bersih yang nyaman, pakai rapi, lalu sisir rambut pelan di depan cermin. Mau kita ulangi langkahnya?", "patient": "Baik, Ners, saya mau coba ulangi langkah ganti baju dan menyisir rambutnya."},
+        {"user": "Silakan coba Ibu sebutkan kembali urutannya.", "patient": "Setelah mandi, saya pilih pakaian bersih yang nyaman, pakai rapi, lalu sisir rambut pelan di depan cermin, Ners."},
+        {"user": "Bagus sekali Ibu Ratna, sangat rapi dan jelas. Bagaimana perasaan Ibu sekarang dan mau kita tambahkan ke rencana jadwal?", "patient": "Terima kasih, Ners. Rasanya lebih ringan kalau langkahnya sederhana begini, boleh kita masukkan ke rencana jadwal untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

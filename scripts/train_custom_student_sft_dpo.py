@@ -39,7 +39,16 @@ import build_sp1_sft_dpo_dataset as builder  # noqa: E402
 
 PROTECTED_PILOT_DIR = (ROOT / "models/ardi-lora-pilot").resolve()
 PROTECTED_V1_DIR = (ROOT / "models/student-qwen3-1.7b-sp1-v1").resolve()
-PROTECTED_CHECKPOINT_DIRS = (PROTECTED_PILOT_DIR, PROTECTED_V1_DIR)
+PROTECTED_V2_DIR = (ROOT / "models/student-qwen3-1.7b-sp1-sp4-v2").resolve()
+PROTECTED_ALL5_DIR = (ROOT / "models/student-qwen3-1.7b-all5-v1").resolve()
+PROTECTED_ALL7_V1_DIR = (ROOT / "models/student-qwen3-1.7b-all7-v1").resolve()
+PROTECTED_CHECKPOINT_DIRS = (
+    PROTECTED_PILOT_DIR,
+    PROTECTED_V1_DIR,
+    PROTECTED_V2_DIR,
+    PROTECTED_ALL5_DIR,
+    PROTECTED_ALL7_V1_DIR,
+)
 DEFAULT_DATASET_DIR = ROOT / "data/candidates/sp1_custom_model_v1"
 DEFAULT_BASE_MODEL = "Qwen/Qwen3-1.7B"
 
@@ -218,6 +227,17 @@ def _run_cloud_gpu_training(
 ) -> dict:
     """Execute QLoRA SFT (assistant-only loss) -> DPO/ORPO -> Merge LoRA on GPU (T4/L4/A100)."""
     import gc
+    import time
+
+    def _log(msg: str) -> None:
+        ts = datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
+        print(f"[{ts}] {msg}", flush=True)
+
+    def _fmt_dur(seconds: float) -> str:
+        s = max(0, int(round(seconds)))
+        m, sec = divmod(s, 60)
+        h, m = divmod(m, 60)
+        return f"{h}j {m:02d}m {sec:02d}d" if h else f"{m}m {sec:02d}d"
 
     try:
         import torch
@@ -228,6 +248,7 @@ def _run_cloud_gpu_training(
             AutoTokenizer,
             BitsAndBytesConfig,
             Trainer,
+            TrainerCallback,
             TrainingArguments,
         )
         from trl import DPOConfig, DPOTrainer
@@ -238,12 +259,49 @@ def _run_cloud_gpu_training(
             "pip install torch transformers datasets peft trl bitsandbytes accelerate"
         ) from exc
 
+    class _StageProgressCallback(TrainerCallback):
+        def __init__(self, stage_name: str):
+            self.stage_name = stage_name
+            self.t0 = time.monotonic()
+
+        def on_train_begin(self, args, state, control, **kwargs):
+            self.t0 = time.monotonic()
+            _log(f"[{self.stage_name}] Mulai training: total {state.max_steps} optimizer steps ({args.num_train_epochs} epoch).")
+
+        def on_log(self, args, state, control, logs=None, **kwargs):
+            if not logs or state.max_steps <= 0:
+                return
+            step = state.global_step
+            pct = min(100.0, 100.0 * step / state.max_steps)
+            elapsed = time.monotonic() - self.t0
+            eta = (elapsed / step) * (state.max_steps - step) if step > 0 else 0.0
+            parts = [f"step {step}/{state.max_steps} ({pct:5.1f}%)"]
+            if "epoch" in logs:
+                parts.append(f"ep={logs['epoch']:.2f}")
+            if "loss" in logs:
+                parts.append(f"loss={logs['loss']:.4f}")
+            if "rewards/margins" in logs:
+                parts.append(f"margin={logs['rewards/margins']:.3f}")
+            if "rewards/accuracies" in logs:
+                parts.append(f"acc={logs['rewards/accuracies']*100:.1f}%")
+            parts.append(f"elapsed={_fmt_dur(elapsed)}")
+            if step < state.max_steps:
+                parts.append(f"ETA~{_fmt_dur(eta)}")
+            _log(f"[{self.stage_name}] " + " | ".join(parts))
+
+        def on_train_end(self, args, state, control, **kwargs):
+            _log(f"[{self.stage_name}] Selesai dalam {_fmt_dur(time.monotonic() - self.t0)}.")
+
+    t_all = time.monotonic()
     torch.manual_seed(args.seed)
     major_cc = torch.cuda.get_device_capability(0)[0] if torch.cuda.is_available() else 0
+    gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
     # Require native Ampere+ (sm_80+) BF16; T4 (sm_75) emulates BF16 slowly and fails cuBLAS bf16->fp32 addmm in TRL DPO.
     use_bf16 = bool(torch.cuda.is_available() and major_cc >= 8 and torch.cuda.is_bf16_supported())
     use_fp16 = bool(torch.cuda.is_available() and not use_bf16)
     compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
+    _log(f"[Stage 0/3] Device: {gpu_name} (CC={major_cc}) | compute_dtype={compute_dtype} | SFT={len(sft_rows)} | DPO={len(dpo_rows)}")
+    _log(f"[Stage 0/3] Mengunduh & memuat tokenizer + base model 4-bit NF4: {args.base_model} ...")
 
     tokenizer = AutoTokenizer.from_pretrained(args.base_model, trust_remote_code=True)
     if tokenizer.pad_token is None:
@@ -313,7 +371,9 @@ def _run_cloud_gpu_training(
             enc["labels"] = mask_non_assistant_labels(enc["input_ids"], marker_ids)
             return enc
 
+        _log(f"[Stage 1/3 · SFT] Menokenisasi {len(sft_rows)} sampel SFT (assistant-only loss masking)...")
         sft_ds = Dataset.from_list([_tokenize_sft(r) for r in sft_rows])
+        _log(f"[Stage 1/3 · SFT] Tokenisasi selesai. Menyiapkan QLoRA Trainer...")
 
         def _collate(features: list[dict]) -> dict:
             max_len = max(len(f["input_ids"]) for f in features)
@@ -345,8 +405,15 @@ def _run_cloud_gpu_training(
             "seed": args.seed,
             "report_to": "none",
         }))
-        trainer = Trainer(model=model, args=sft_args, train_dataset=sft_ds, data_collator=_collate)
+        trainer = Trainer(
+            model=model,
+            args=sft_args,
+            train_dataset=sft_ds,
+            data_collator=_collate,
+            callbacks=[_StageProgressCallback("Stage 1/3 · SFT")],
+        )
         sft_metrics = trainer.train().metrics
+        _log(f"[Stage 1/3 · SFT] Menyimpan SFT LoRA adapter ke {sft_out} ...")
         model.save_pretrained(sft_out)
         tokenizer.save_pretrained(sft_out)
 
@@ -361,6 +428,7 @@ def _run_cloud_gpu_training(
             buf.data = buf.data.to(torch.float16)
 
     # Stage 2: Preference Tuning (DPO / ORPO) — ref_model=None reuses base weights with adapter disabled (T4 friendly)
+    _log(f"[Stage 2/3 · {args.pref_method.upper()}] Menyiapkan {len(dpo_rows)} pasang preference alignment...")
     pref_records = []
     for row in dpo_rows:
         prompt_text = _safe_apply_chat_template(tokenizer, row["prompt"], add_generation_prompt=True)
@@ -395,7 +463,13 @@ def _run_cloud_gpu_training(
         from trl import ORPOConfig, ORPOTrainer
 
         pref_cfg = ORPOConfig(**_filter_init_kwargs(ORPOConfig, common_pref))
-        pref_trainer = ORPOTrainer(model=model, args=pref_cfg, train_dataset=pref_ds, processing_class=tokenizer)
+        pref_trainer = ORPOTrainer(
+            model=model,
+            args=pref_cfg,
+            train_dataset=pref_ds,
+            processing_class=tokenizer,
+            callbacks=[_StageProgressCallback("Stage 2/3 · ORPO")],
+        )
     else:
         pref_cfg = DPOConfig(**_filter_init_kwargs(DPOConfig, common_pref))
         pref_trainer = DPOTrainer(
@@ -404,13 +478,16 @@ def _run_cloud_gpu_training(
             args=pref_cfg,
             train_dataset=pref_ds,
             processing_class=tokenizer,
+            callbacks=[_StageProgressCallback("Stage 2/3 · DPO")],
         )
 
     pref_metrics = pref_trainer.train().metrics
+    _log(f"[Stage 2/3 · {args.pref_method.upper()}] Menyimpan adapter akhir ke {pref_out} ...")
     pref_trainer.model.save_pretrained(pref_out)
     tokenizer.save_pretrained(pref_out)
 
     # Free GPU/RAM cleanly before loading FP16 base for merge (keeps Colab 12 GB RAM safe)
+    _log("[Stage 3/3 · Merge FP16] Membersihkan VRAM/RAM lalu memuat base model FP16 di CPU untuk merge LoRA...")
     del trainer, pref_trainer, model
     gc.collect()
     if torch.cuda.is_available():
@@ -441,9 +518,12 @@ def _run_cloud_gpu_training(
             device_map="cpu",
             trust_remote_code=True,
         )
+    _log(f"[Stage 3/3 · Merge FP16] Menggabungkan LoRA adapter ({pref_out}) ke bobot FP16...")
     merged = PeftModel.from_pretrained(base_fp16, str(pref_out)).merge_and_unload()
+    _log(f"[Stage 3/3 · Merge FP16] Menyimpan model FP16 tergabung ke {merged_dir} ...")
     merged.save_pretrained(merged_dir, safe_serialization=True)
     tokenizer.save_pretrained(merged_dir)
+    _log(f"[Selesai] Seluruh pipeline SFT -> {args.pref_method.upper()} -> Merge FP16 tuntas dalam {_fmt_dur(time.monotonic() - t_all)}.")
 
     return {
         "sft_metrics": sft_metrics,

@@ -1,0 +1,100 @@
+{
+  "schema_version": "iso_sp.v1",
+  "diagnosis_id": "isos",
+  "diagnosis_code": "ISO-03",
+  "sdki_code": "D.0121",
+  "sp_id": "SP2",
+  "skill_id": "iso_interaksi_dua_orang_adl",
+  "profile_id": "PSY-ISO-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-004",
+  "source_ids": ["SRC-ISO-001", "SRC-ISO-002", "SRC-ISO-003", "SRC-ISO-007"],
+  "evidence_ids": ["EV-ISO-001", "EV-ISO-005", "EV-ISO-009"],
+  "briefing": {
+    "title": "SP2 Bagas (ISO): evaluasi jadwal SP1 dan latihan bercakap dengan 2 orang saat kegiatan harian (ADL)",
+    "setting": "Ruang aktivitas bangsal jiwa. Bagas, laki-laki 24 tahun, pasien simulasi fiktif dengan Isolasi Sosial (SDKI D.0121).",
+    "student_role": "Evaluasi rencana jadwal latihan berkenalan SP1 tanpa berasumsi sudah dilakukan fisik, jelaskan cara menyapa dan bercakap singkat dengan 2 orang saat kegiatan harian (ADL), tawarkan latihan verbal, beri pujian realistis, evaluasi perasaan, dan perbarui rencana jadwal.",
+    "patient_summary": "Bagas mulai memahami langkah perkenalan 1 orang, tetapi masih canggung bila harus menyapa dua teman sekamar sekaligus saat merapikan ruang aktivitas atau mengambil makan.",
+    "goals": [
+      "Mengevaluasi rencana jadwal SP1 tanpa mengklaim interaksi fisik sudah selesai dilakukan.",
+      "Menjelaskan dan melatih secara verbal cara menyapa dan bercakap dengan 2 orang saat kegiatan harian.",
+      "Memberi pujian realistis, mengevaluasi perasaan, dan memperbarui rencana jadwal harian."
+    ],
+    "out_of_scope": [
+      "Menganggap latihan SP1 pasti sudah dilakukan secara fisik tanpa menanyakan.",
+      "Memaksa interaksi sosial mendadak saat openness rendah.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 50, "distress": 52, "openness": 40, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "iso_interaksi_dua_orang_adl",
+    "label": "berkenalan dan bercakap dengan 2 orang saat kegiatan harian (ADL)",
+    "short_label": "bercakap dengan 2 orang saat kegiatan harian",
+    "steps": "Menyapa dua teman sekamar saat merapikan meja atau mengambil makan, menyebut nama, lalu membuka satu kalimat ringan tentang kegiatan tersebut."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Bagas"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1", "value": "Sudah membahas latihan berkenalan 1 orang, namun masih perlu bimbingan untuk memulai secara konsisten"},
+    {"id": "target_activity_sp2", "status": "known", "prompt": "Latihan SP2", "value": "Bercakap dengan 2 orang saat kegiatan harian seperti merapikan ruang aktivitas"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi rencana latihan berkenalan 1 orang dari SP1.", "patient_evidence": "Bagas menyebut masih ingat langkah perkenalan namun masih agak canggung memulai duluan."},
+    {"id": "konteks_adl_dua_orang", "student_action": "Menggali kegiatan harian yang nyaman dipakai untuk menyapa 2 teman.", "patient_evidence": "Bagas memilih suasana merapikan meja ruang aktivitas atau mengambil makan."}
+  ],
+  "practice": {
+    "activity_id": "iso_interaksi_dua_orang_adl",
+    "verbal_demonstration_expected": "Bagas mempraktikkan kalimat menyapa dan bercakap singkat dengan 2 teman saat kegiatan harian.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika ditekan terus, Bagas dapat meminta berhenti."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Tidak menyalahkan atau memaksa pasien."},
+      "empathy": {"description": "Memvalidasi kecanggungan berbicara dengan 2 orang sekaligus."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas usaha verbal pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap mencoba."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi rencana jadwal SP1 dan kesiapan interaksi 2 orang saat ADL."},
+      "explanation": {"description": "Menjelaskan langkah menyapa dan bercakap dengan 2 orang saat kegiatan harian."},
+      "offer": {"description": "Menawarkan latihan verbal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Percobaan verbal menyapa 2 orang saat ADL dan/atau pembaruan rencana jadwal."},
+      "physical_execution": {"description": "Interaksi fisik nyata dengan 2 teman di luar sesi.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan atau rencana jadwal."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pastikan evaluasi rencana SP1 dilakukan di awal tanpa menganggap interaksi fisik sudah selesai, lalu beri pujian konkret atas kalimat sapaan pasien.",
+      "targets_criterion": "assessment"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "iso-sp2-full-1",
+      "title": "Alur lengkap SP2 Isolasi Sosial",
+      "turns": [
+        {"user": "Selamat pagi Mas Bagas, bagaimana rencana latihan berkenalan 1 orang dari pertemuan sebelumnya?", "patient": "Pagi, Ners. Saya masih ingat langkahnya, cuma memang masih agak canggung kalau harus mulai duluan."},
+        {"user": "Wajar sekali Mas. Sekarang kita bahas cara menyapa 2 teman saat kegiatan harian seperti merapikan meja: beri salam, sebut nama, lalu ajak ngobrol ringan soal kegiatannya. Mau dicoba pelan-pelan?", "patient": "Baik, Ners, saya mau coba latihan menyapa 2 teman saat merapikan meja."},
+        {"user": "Silakan coba Mas ucapkan kalimat sapaannya.", "patient": "Halo, boleh saya ikut bantu merapikan meja di sini? Saya Bagas, nama kalian siapa?"},
+        {"user": "Bagus sekali Mas Bagas, kalimatnya sopan dan hangat. Bagaimana perasaannya sekarang dan mau kita masukkan ke rencana jadwal?", "patient": "Terima kasih, Ners. Rasanya sedikit lebih yakin untuk dicoba nanti, dan boleh kita masukkan ke rencana jadwal harian."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

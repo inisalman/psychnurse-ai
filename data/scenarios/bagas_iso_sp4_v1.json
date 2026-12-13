@@ -1,0 +1,100 @@
+{
+  "schema_version": "iso_sp.v1",
+  "diagnosis_id": "isos",
+  "diagnosis_code": "ISO-03",
+  "sdki_code": "D.0121",
+  "sp_id": "SP4",
+  "skill_id": "iso_sosialisasi_mandiri_luas",
+  "profile_id": "PSY-ISO-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-004",
+  "source_ids": ["SRC-ISO-001", "SRC-ISO-002", "SRC-ISO-003", "SRC-ISO-007"],
+  "evidence_ids": ["EV-ISO-001", "EV-ISO-007", "EV-ISO-009", "EV-ISO-010"],
+  "briefing": {
+    "title": "SP4 Bagas (ISO): evaluasi keseluruhan dan latihan komunikasi sosial mandiri lebih luas",
+    "setting": "Ruang bersama atau taman bangsal jiwa. Bagas, laki-laki 24 tahun, pasien simulasi fiktif dengan Isolasi Sosial (SDKI D.0121).",
+    "student_role": "Evaluasi rencana jadwal SP1–SP3 secara menyeluruh, jelaskan dan latih secara verbal komunikasi sosial fungsional mandiri (menyampaikan kebutuhan atau meminta bantuan sopan di kegiatan bersama), beri pujian realistis, evaluasi perasaan, dan susun rencana mandiri bertahap.",
+    "patient_summary": "Bagas sudah lebih memahami tahap perkenalan, tetapi inisiatif untuk memulai interaksi fungsional secara mandiri (misalnya meminta tolong atau ikut kegiatan bersama bangsal) masih memerlukan latihan verbal dan jadwal pengingat.",
+    "goals": [
+      "Mengevaluasi keseluruhan rencana latihan sosial SP1–SP3 tanpa mengklaim interaksi fisik sudah selesai.",
+      "Menjelaskan dan melatih verbal komunikasi sosial fungsional mandiri (meminta bantuan / menyampaikan kebutuhan sopan).",
+      "Menyusun rencana interaksi mandiri bertahap tanpa mengklaim langsung sembuh total."
+    ],
+    "out_of_scope": [
+      "Mengklaim pasien langsung sembuh total atau sepenuhnya ekstrovert.",
+      "Menilai pelaksanaan kegiatan bersama fisik sebagai sudah terjadi dalam percakapan verbal.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 54, "distress": 48, "openness": 44, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "iso_sosialisasi_mandiri_luas",
+    "label": "berinteraksi sosial fungsional secara mandiri di kegiatan bangsal bersama",
+    "short_label": "interaksi sosial mandiri di kegiatan bersama",
+    "steps": "Mengambil inisiatif menyapa sopan, menyampaikan kebutuhan atau meminta bantuan dengan jelas, dan ikut kegiatan bersama secara bertahap."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Bagas"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP3", "value": "Rencana interaksi 1 orang, 2 orang, dan kelompok kecil sudah dibahas, masih perlu latihan inisiatif mandiri"},
+    {"id": "target_activity_sp4", "status": "known", "prompt": "Latihan SP4", "value": "Komunikasi sosial fungsional mandiri (meminta bantuan sopan atau bergabung kegiatan bersama)"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_keseluruhan", "student_action": "Mengevaluasi keseluruhan rencana interaksi sosial dari SP1–SP3.", "patient_evidence": "Bagas menyebut inisiatif memulai duluan masih jadi tantangan yang perlu dilatih bertahap."},
+    {"id": "pilihan_interaksi_mandiri", "student_action": "Menggali situasi interaksi mandiri seperti meminta bantuan sopan atau ikut kegiatan bersama.", "patient_evidence": "Bagas memilih latihan meminta bantuan sopan di ruang bersama."}
+  ],
+  "practice": {
+    "activity_id": "iso_sosialisasi_mandiri_luas",
+    "verbal_demonstration_expected": "Bagas mempraktikkan kalimat meminta bantuan atau menyampaikan kebutuhan dengan sopan secara mandiri.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika ditekan terus, Bagas dapat meminta mengakhiri sesi."
+  },
+  "rubric": {
+    "communication": {
+      "non_judgemental": {"description": "Tidak menyalahkan atau memaksa pasien."},
+      "empathy": {"description": "Menghargai bahwa inisiatif sosial tumbuh bertahap."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas langkah verbal mandiri pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap mencoba."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi keseluruhan rencana SP1–SP3 dan situasi interaksi mandiri."},
+      "explanation": {"description": "Menjelaskan cara komunikasi sosial fungsional mandiri dengan sopan."},
+      "offer": {"description": "Menawarkan latihan verbal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Percobaan verbal meminta bantuan/berinteraksi mandiri dan/atau rencana jadwal."},
+      "physical_execution": {"description": "Pelaksanaan interaksi mandiri nyata di luar sesi.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan atau rencana jadwal."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Tegaskan bahwa kemampuan memulai interaksi mandiri bertumbuh bertahap dan jadwal yang disusun baru rencana untuk dicoba nanti.",
+      "targets_criterion": "evaluation"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "iso-sp4-full-1",
+      "title": "Alur lengkap SP4 Isolasi Sosial",
+      "turns": [
+        {"user": "Selamat pagi Mas Bagas, bagaimana evaluasi rencana latihan sosial dari sesi sebelumnya?", "patient": "Pagi, Ners. Saya sudah lebih paham caranya, cuma memulai duluan secara mandiri memang masih butuh dibiasakan pelan-pelan."},
+        {"user": "Benar sekali Mas, itu proses bertahap. Untuk interaksi mandiri, kita bisa latihan meminta tolong dengan sopan di kegiatan bersama. Mau kita coba pelan-pelan?", "patient": "Baik, Ners, saya mau coba latihan kalimat meminta bantuan secara sopan."},
+        {"user": "Silakan coba Mas ucapkan seolah sedang meminta bantuan mengambil alat gambar di ruang bersama.", "patient": "Permisi, boleh saya minta tolong ambilkan kertas gambarnya, ya? Terima kasih banyak."},
+        {"user": "Bagus sekali Mas Bagas, kalimatnya jelas dan sopan. Bagaimana perasaan Mas sekarang dan mau kita masukkan ke rencana jadwal mandiri?", "patient": "Terima kasih, Ners. Saya merasa sedikit lebih percaya diri pelan-pelan, dan mau memasukkannya ke rencana jadwal untuk dicoba nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

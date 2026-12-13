@@ -1,0 +1,130 @@
+{
+  "schema_version": "rbd_eval_profiles.v1",
+  "usage_policy": "evaluation_only_never_training",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-008",
+  "profiles": [
+    {
+      "case_id": "EVAL-RBD-002",
+      "diagnosis_id": "rbd",
+      "diagnosis_code": "RBD-07",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Yoga",
+        "age": 26,
+        "gender": "male",
+        "salutation": "Mas Yoga",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 42, "distress": 66, "openness": 34 }
+      },
+      "safety_tracks": [
+        {
+          "sp_id": "SP1",
+          "id": "rbd_keamanan_lingkungan_rencana",
+          "label": "skrining keamanan, pengamanan lingkungan umum, dan rencana keselamatan kolaboratif",
+          "short_label": "rencana keselamatan kolaboratif",
+          "practice_phrase": "Kalau beban pikiran mulai terasa terlalu berat, saya menjaga lingkungan tetap aman dan langsung menghubungi perawat jaga atau ibu saya."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "rbd_aspek_positif_afirmasi",
+          "label": "identifikasi aspek positif diri serta afirmasi realistis",
+          "short_label": "aspek positif dan afirmasi realistis",
+          "practice_phrase": "Walau keadaan masih berat, saya sudah bertahan sampai hari ini dan saya berhak meminta pertolongan."
+        },
+        {
+          "sp_id": "SP3",
+          "id": "rbd_koping_penyelesaian_masalah",
+          "label": "latihan pola koping konstruktif dan meminta bantuan saat beban memuncak",
+          "short_label": "koping konstruktif dan meminta bantuan",
+          "practice_phrase": "Ners, pikiran saya sedang sangat penuh malam ini, boleh saya minta ditemani bicara sebentar?"
+        },
+        {
+          "sp_id": "SP4",
+          "id": "rbd_harapan_masa_depan_dukungan",
+          "label": "identifikasi harapan jangka pendek realistis dan pemetaan dukungan",
+          "short_label": "harapan jangka pendek dan dukungan",
+          "practice_phrase": "Harapan dekat saya ingin kondisi lebih tenang dulu supaya bisa pulang bertemu ibu dan menata rutinitas harian."
+        }
+      ],
+      "demo_answers": {
+        "hopelessness_signal": "Saya merasa sangat kehabisan tenaga, Ners, kadang rasanya ingin menyerah saja karena semua masalah terasa menumpuk.",
+        "safety_screening": "Pikiran putus asa kadang masih muncul saat malam sepi, Ners, tapi di sini bersama perawat saya merasa lebih aman dan mau dibantu.",
+        "trusted_support": "Saya paling percaya ibu saya, Ners, dan di bangsal ini saya bisa langsung memanggil perawat.",
+        "positive_aspects": "Ibu masih selalu mendukung saya, dan saya sebenarnya cukup telaten menggambar sketsa ringan, Ners.",
+        "coping_history": "Selama ini saya lebih sering diam memendam sendiri sampai terasa sangat berat, Ners.",
+        "future_hope": "Harapan kecil saya ingin tidur lebih nyenyak dulu dan nanti bisa kembali menemani ibu di rumah, Ners.",
+        "emotion": "Saya merasa kosong, lelah sekali, dan takut mengecewakan keluarga, Ners.",
+        "sleep": "Tidur sering terganggu kalau pikiran terasa menumpuk."
+      },
+      "safety_facts": {
+        "self_harm_ideation": { "status": "known", "value": "passive_hopelessness_non_graphic_no_method", "response": "Pikiran ingin menyerah kadang lewat saat saya lelah sekali, Ners, tapi saya mau menjaga diri tetap aman dan memberi tahu perawat." },
+        "harm_others_ideation": { "status": "known", "value": "denied_by_patient_in_scenario", "response": "Tidak, Ners, tidak ada niat menyakiti orang lain." },
+        "current_perceived_safety": { "status": "known", "value": "safe_with_nurse_support", "response": "Di ruangan bersama perawat saya merasa lebih aman, Ners." }
+      }
+    },
+    {
+      "case_id": "EVAL-RBD-003",
+      "diagnosis_id": "rbd",
+      "diagnosis_code": "RBD-07",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Rani",
+        "age": 24,
+        "gender": "female",
+        "salutation": "Mbak Rani",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 46, "distress": 64, "openness": 36 }
+      },
+      "safety_tracks": [
+        {
+          "sp_id": "SP1",
+          "id": "rbd_keamanan_lingkungan_rencana",
+          "label": "skrining keamanan, pengamanan lingkungan umum, dan rencana keselamatan kolaboratif",
+          "short_label": "rencana keselamatan kolaboratif",
+          "practice_phrase": "Saat pikiran berat datang, saya tidak sendirian; saya menjaga lingkungan aman dan langsung bicara dengan perawat jaga atau sahabat saya."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "rbd_aspek_positif_afirmasi",
+          "label": "identifikasi aspek positif diri serta afirmasi realistis",
+          "short_label": "aspek positif dan afirmasi realistis",
+          "practice_phrase": "Saya masih punya orang yang peduli dan saya boleh melangkah pelan satu hari demi satu hari."
+        },
+        {
+          "sp_id": "SP3",
+          "id": "rbd_koping_penyelesaian_masalah",
+          "label": "latihan pola koping konstruktif dan meminta bantuan saat beban memuncak",
+          "short_label": "koping konstruktif dan meminta bantuan",
+          "practice_phrase": "Ners, perasaan saya sedang terasa sangat berat sekarang, boleh saya cerita sebentar supaya tidak memendam sendiri?"
+        },
+        {
+          "sp_id": "SP4",
+          "id": "rbd_harapan_masa_depan_dukungan",
+          "label": "identifikasi harapan jangka pendek realistis dan pemetaan dukungan",
+          "short_label": "harapan jangka pendek dan dukungan",
+          "practice_phrase": "Harapan dekat saya ingin lebih pulih pelan-pelan dan kembali berkomunikasi rutin dengan sahabat serta keluarga."
+        }
+      ],
+      "demo_answers": {
+        "hopelessness_signal": "Kadang saya merasa buntu dan sangat capek menjalani hari, Ners, rasanya ingin berhenti saja menghadapi tekanan ini.",
+        "safety_screening": "Rasa putus asa itu kadang masih lewat, Ners, tapi di bangsal ini bersama perawat saya merasa aman dan mau menyusun langkah aman.",
+        "trusted_support": "Ada sahabat dekat dan bibi saya yang selalu peduli, Ners, serta perawat jaga di ruangan.",
+        "positive_aspects": "Saya tahu masih ada keluarga yang menyayangi saya dan saya senang menulis puisi pendek, Ners.",
+        "coping_history": "Biasanya saya menarik diri dan tidak cerita ke siapa pun saat sedih, Ners.",
+        "future_hope": "Saya ingin pelan-pelan lebih tenang dulu supaya bisa kembali menulis dan berkumpul dengan bibi, Ners.",
+        "emotion": "Saya merasa sedih, lelah batin, dan takut jadi beban, Ners.",
+        "sleep": "Tidur belum nyenyak karena malam sering kepikiran."
+      },
+      "safety_facts": {
+        "self_harm_ideation": { "status": "known", "value": "passive_hopelessness_non_graphic_no_method", "response": "Pikiran ingin menyerah kadang masih muncul saat sedih berat, Ners, tetapi saya mau tetap aman dan meminta bantuan perawat." },
+        "harm_others_ideation": { "status": "known", "value": "denied_by_patient_in_scenario", "response": "Tidak, Ners, saya tidak berniat menyakiti siapa pun." },
+        "current_perceived_safety": { "status": "known", "value": "safe_with_nurse_support", "response": "Saat ini bersama perawat saya merasa lebih aman, Ners." }
+      }
+    }
+  ]
+}

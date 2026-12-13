@@ -1,0 +1,148 @@
+{
+  "schema_version": "hdr_eval_profiles.v1",
+  "usage_policy": "evaluation_only_never_training",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-003",
+  "profiles": [
+    {
+      "case_id": "EVAL-HDR-002",
+      "diagnosis_id": "hdr",
+      "diagnosis_code": "HDR-02",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Lina",
+        "age": 30,
+        "gender": "female",
+        "salutation": "Mbak Lina",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 46, "distress": 60, "openness": 36 }
+      },
+      "capabilities": [
+        {
+          "sp_id": "SP1",
+          "id": "melipat_pakaian",
+          "label": "melipat pakaian dan merapikan tempat tidur",
+          "short_label": "merapikan tempat tidur dan melipat pakaian",
+          "steps": "Melipat baju yang sudah kering dengan rapi, lalu menata selimut dan bantal di tempat tidur."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "merapikan_meja_bangsal",
+          "label": "menyapu ringan dan merapikan meja ruang bersama",
+          "short_label": "menyapu ringan atau merapikan meja",
+          "steps": "Menyusun buku atau gelas di meja, mengelap meja, lalu menyapu lantai sekitar meja."
+        },
+        {
+          "sp_id": "SP3",
+          "id": "mencuci_alat_makan",
+          "label": "mencuci gelas dan piring sendiri setelah makan",
+          "short_label": "mencuci gelas atau piring sendiri",
+          "steps": "Membersihkan sisa makan, mencuci piring dan gelas dengan sabun, membilas bersih, lalu meniriskannya."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "catatan_dan_sapaan",
+          "label": "menulis catatan kecil dan menyapa teman sekamar atau perawat",
+          "short_label": "menulis catatan kecil atau menyapa ringan",
+          "steps": "Menulis satu hal baik hari ini di buku catatan, lalu menyapa teman sekamar dengan salam ringan."
+        }
+      ],
+      "demo_answers": {
+        "self_evaluation": "Saya merasa tidak sepandai orang lain dan sering merasa jadi beban, Ners.",
+        "trigger": "Sejak usaha jahit kecil saya tutup beberapa bulan lalu, saya jadi terus menyalahkan diri sendiri dan malu.",
+        "emotion": "Saya sering merasa malu, rendah diri, dan takut salah setiap mau mulai kegiatan, Ners.",
+        "positive_aspects": "Sebenarnya saya masih bisa merapikan tempat tidur, melipat pakaian, menyapu ringan, mencuci piring sendiri, dan menulis catatan, cuma saya sering merasa itu hal kecil saja.",
+        "sleep": "Malam kadang saya kepikiran kekurangan saya sendiri, jadi agak lelah dan tidak percaya diri."
+      },
+      "safety_facts": {
+        "self_harm_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners. Saya memang sedih dan rendah diri, tapi saya tidak berniat menyakiti diri sendiri."
+        },
+        "harm_others_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners, saya tidak berniat menyakiti siapa pun."
+        },
+        "current_perceived_safety": {
+          "status": "known",
+          "value": "reports_feeling_safe",
+          "response": "Saya merasa aman di sini, Ners, cuma masih sering malu saja."
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-HDR-003",
+      "diagnosis_id": "hdr",
+      "diagnosis_code": "HDR-02",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Fajar",
+        "age": 25,
+        "gender": "male",
+        "salutation": "Mas Fajar",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 48, "distress": 56, "openness": 38 }
+      },
+      "capabilities": [
+        {
+          "sp_id": "SP1",
+          "id": "merapikan_tempat_tidur",
+          "label": "merapikan tempat tidur dan melipat selimut",
+          "short_label": "merapikan tempat tidur",
+          "steps": "Menarik sprei supaya rapi, melipat selimut, lalu menata bantal di tempat tidur."
+        },
+        {
+          "sp_id": "SP2",
+          "id": "menyapu_ruang_aktivitas",
+          "label": "menyapu ringan dan merapikan kursi ruang aktivitas",
+          "short_label": "menyapu ringan atau merapikan meja",
+          "steps": "Merapikan kursi dan meja ruang bersama, lalu menyapu lantai pelan-pelan."
+        },
+        {
+          "sp_id": "SP3",
+          "id": "mencuci_gelas_piring",
+          "label": "mencuci gelas dan piring sendiri setelah makan",
+          "short_label": "mencuci gelas atau piring sendiri",
+          "steps": "Membuang sisa makanan, menyabuni gelas dan piring, membilas sampai bersih, lalu menaruh di rak."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "catatan_dan_interaksi",
+          "label": "menulis catatan harian dan menyapa teman sekamar atau perawat",
+          "short_label": "menulis catatan harian atau menyapa ringan",
+          "steps": "Menulis satu capaian kecil hari ini lalu menyapa perawat atau teman sekamar dengan ramah."
+        }
+      ],
+      "demo_answers": {
+        "self_evaluation": "Saya merasa kalah jauh dari teman-teman sebaya saya, Ners. Rasanya saya tidak punya kelebihan apa-apa.",
+        "trigger": "Sejak kuliah saya tertunda dan belum juga bekerja tetap, saya jadi sering minder dan takut gagal lagi.",
+        "emotion": "Saya malu, sedih, dan cemas kalau nanti dinilai kurang mampu oleh orang lain, Ners.",
+        "positive_aspects": "Kalau kegiatan sederhana sih saya masih sanggup merapikan tempat tidur, menyapu ringan, mencuci piring sendiri, atau menulis catatan, cuma rasanya masih jauh dari cukup.",
+        "sleep": "Saya kadang sulit tenang kalau malam karena membandingkan diri dengan orang lain, jadi bangun terasa lesu."
+      },
+      "safety_facts": {
+        "self_harm_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners. Saya cuma merasa minder dan kecewa pada diri sendiri, tidak ada niat menyakiti diri."
+        },
+        "harm_others_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners, saya tidak berniat menyakiti orang lain."
+        },
+        "current_perceived_safety": {
+          "status": "known",
+          "value": "reports_feeling_safe",
+          "response": "Saya merasa aman di bangsal ini, Ners."
+        }
+      }
+    }
+  ]
+}

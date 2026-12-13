@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AVATAR_PRESETS } from "@playground/shared";
+import { AVATAR_PRESETS, getWardCaseById } from "@playground/shared";
 import { useGameStore } from "../store/useGameStore";
 import {
+  getSpOptionsForCase,
   livePsychNurseAdapter,
-  SP_OPTIONS,
   type SpId,
 } from "../services/sessionAdapter";
 import {
@@ -15,6 +15,7 @@ import {
   type SttController,
   type SttProvider,
   type TtsProvider,
+  type VoiceCharacter,
 } from "../services/voiceService";
 import { finishVoiceSessionWithClosingBeat } from "../story/shiftDialogues";
 import {
@@ -99,6 +100,12 @@ export function VoiceSessionOverlay() {
   const canSwitchStt = canUseServerStt && browserSttSupported;
   const studentPreset =
     AVATAR_PRESETS.find((p) => p.id === profile?.avatarId) ?? AVATAR_PRESETS[0];
+  const activeWardCase = getWardCaseById(voiceSession?.caseId ?? null);
+  const patientPortraitUrl =
+    activeWardCase?.portraitUrl || "/assets/portraits/ardi.png";
+  const patientVoiceChar: VoiceCharacter =
+    activeWardCase?.voiceCharacter || "patient_ardi";
+  const spOptions = getSpOptionsForCase(voiceSession?.caseId ?? null);
 
   const openingTurnId = voiceSession?.turns[0]?.id ?? null;
 
@@ -118,10 +125,13 @@ export function VoiceSessionOverlay() {
     setIsConnectingSim(true);
 
     const run = (async () => {
+      const wardCase = getWardCaseById(voiceSession.caseId);
       const created = await livePsychNurseAdapter.createSession({
         studentName: profile?.name,
         studentId: profile?.studentId,
         sp: voiceSession.activeSp,
+        caseId: voiceSession.caseId,
+        profileId: wardCase?.backendProfileId,
       });
       if (cancelled) return;
       setIsConnectingSim(false);
@@ -164,7 +174,7 @@ export function VoiceSessionOverlay() {
     if (audioEnabled) {
       setPhase("patient_speaking");
       setTtsNotice(null);
-      speakIndonesian(latestPatientTurn.text, "patient", {
+      speakIndonesian(latestPatientTurn.text, patientVoiceChar, {
         provider: ttsProvider,
         onLoading: () => {
           setIsLoadingAudio(true);
@@ -191,7 +201,7 @@ export function VoiceSessionOverlay() {
       setIsSpeakingAudio(false);
       setPhase("student_turn");
     }
-  }, [voiceSession, latestPatientTurn, audioEnabled, ttsProvider, setTtsNotice]);
+  }, [voiceSession, latestPatientTurn, audioEnabled, ttsProvider, patientVoiceChar, setTtsNotice]);
 
   useEffect(() => {
     if (!openingTurnId) {
@@ -226,7 +236,7 @@ export function VoiceSessionOverlay() {
 
   const isClosed = voiceSession.patientLifecycle === "closed";
   const activeSpMeta =
-    SP_OPTIONS.find((item) => item.id === voiceSession.activeSp) ?? SP_OPTIONS[0];
+    spOptions.find((item) => item.id === voiceSession.activeSp) ?? spOptions[0];
 
   const isMicBusy =
     phase === "student_starting_mic" ||
@@ -518,7 +528,7 @@ export function VoiceSessionOverlay() {
     const activeProvider = overrideProvider ?? ttsProvider;
     setPhase("patient_speaking");
     setTtsNotice(null);
-    speakIndonesian(latestPatientTurn.text, "patient", {
+    speakIndonesian(latestPatientTurn.text, patientVoiceChar, {
       provider: activeProvider,
       onLoading: () => {
         setIsLoadingAudio(true);
@@ -585,7 +595,7 @@ export function VoiceSessionOverlay() {
   const statusBadge = (() => {
     if (isConnectingSim) {
       return {
-        label: "Menghubungkan Student v2...",
+        label: "Menghubungkan AI Pasien...",
         className: "border-[#CBD9E2] bg-white text-[#415A6B]",
         dotClass: "bg-[#F59E0B]",
       };
@@ -598,7 +608,7 @@ export function VoiceSessionOverlay() {
             ? ` · ${voiceSession.lastTurnLatencyS.toFixed(1)}s`
             : "";
       return {
-        label: `Live Student v2${suffix}`,
+        label: `Live AI Pasien${suffix}`,
         className: "border-[#0D7377]/35 bg-[#E6F4F4] text-[#0A5B5E]",
         dotClass: "bg-[#16A34A]",
       };
@@ -635,7 +645,7 @@ export function VoiceSessionOverlay() {
         ) : (
           <div className="pointer-events-none absolute bottom-full right-2 z-20 sm:hidden">
             <img
-              src="/assets/portraits/ardi.png"
+              src={patientPortraitUrl}
               alt={`Potret ${voiceSession.patientName}`}
               className="h-32 w-auto -scale-x-100 select-none object-contain drop-shadow-[0_4px_10px_rgba(15,36,48,0.22)]"
             />
@@ -665,7 +675,7 @@ export function VoiceSessionOverlay() {
           }`}
         >
           <img
-            src="/assets/portraits/ardi.png"
+            src={patientPortraitUrl}
             alt={`Potret ${voiceSession.patientName}`}
             className="w-auto -scale-x-100 select-none object-contain drop-shadow-[0_6px_16px_rgba(15,36,48,0.24)] sm:h-56 md:h-68 lg:h-76"
           />
@@ -738,7 +748,7 @@ export function VoiceSessionOverlay() {
                   aria-label="Pilih stasiun SP1 sampai SP4"
                   className="inline-flex min-h-8 overflow-hidden rounded-md border border-[#CBD9E2] bg-white"
                 >
-                  {SP_OPTIONS.map((opt, idx) => {
+                  {spOptions.map((opt, idx) => {
                     const active = voiceSession.activeSp === opt.id;
                     return (
                       <button
@@ -906,7 +916,7 @@ export function VoiceSessionOverlay() {
                 role="status"
                 className="rounded-lg border border-[#1E6F9F]/30 bg-[#E8F4FA] px-3 py-1.5 text-xs font-medium text-[#155275]"
               >
-                Ardi meminta pertemuan dicukupkan. Ucapkan salam penutup atau klik{" "}
+                {voiceSession.patientName} meminta pertemuan dicukupkan. Ucapkan salam penutup atau klik{" "}
                 <strong>Tutup Sesi</strong> untuk melihat debrief terverifikasi.
               </div>
             )}

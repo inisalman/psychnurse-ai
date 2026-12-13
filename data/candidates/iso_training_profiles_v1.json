@@ -1,0 +1,80 @@
+{
+  "schema_version": "iso_training_profiles.v1",
+  "usage_policy": "training_only_disjoint_from_eval_and_other_diagnoses",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "profiles": [
+    {
+      "case_id": "TRAIN-ISO-101",
+      "diagnosis_id": "isos",
+      "patient": { "name": "Maya", "age": 25, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "withdrawal_cause": "Saya lebih nyaman duduk sendiri di kamar karena sering merasa canggung dan takut salah bicara di depan orang.",
+        "closest_person": "Di rumah saya paling dekat dengan ibu, kalau di ruangan sini saya belum kenal siapa-siapa.",
+        "pros_cons_interaction": "Kalau punya teman bisa ada teman cerita dan tidak kesepian, kalau terus sendiri rasanya sepi dan bosan.",
+        "emotion": "Saya merasa sepi tapi juga kikuk setiap mau menyapa duluan.",
+        "hobby": "menulis catatan pendek"
+      }
+    },
+    {
+      "case_id": "TRAIN-ISO-102",
+      "diagnosis_id": "isos",
+      "patient": { "name": "Galih", "age": 28, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "withdrawal_cause": "Sejak jarang keluar rumah saya terbiasa diam sendiri dan merasa bingung harus mulai obrolan dari mana.",
+        "closest_person": "Paling dekat dengan adik di rumah, di bangsal ini saya masih jarang mengobrol.",
+        "pros_cons_interaction": "Keuntungan berteman itu bisa saling bantu dan tidak bosan, kerugiannya menyendiri ya jadi tidak punya teman cerita.",
+        "emotion": "Saya merasa canggung, agak malu, dan lebih tenang kalau diam di sudut kamar.",
+        "hobby": "menggambar sketsa"
+      }
+    },
+    {
+      "case_id": "TRAIN-ISO-103",
+      "diagnosis_id": "isos",
+      "patient": { "name": "Putri", "age": 22, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "withdrawal_cause": "Saya sering menarik diri karena khawatir orang lain tidak mau menjawab saat saya sapa.",
+        "closest_person": "Saya paling dekat dengan nenek di rumah, di sini belum akrab dengan teman sekamar.",
+        "pros_cons_interaction": "Berteman bisa bikin suasana lebih ramai dan punya teman mengobrol, kalau sendiri terus jadi terasa hampa.",
+        "emotion": "Saya merasa grogi dan takut ditolak kalau harus memulai percakapan.",
+        "hobby": "mendengarkan musik pelan"
+      }
+    },
+    {
+      "case_id": "TRAIN-ISO-104",
+      "diagnosis_id": "isos",
+      "patient": { "name": "Rama", "age": 31, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "withdrawal_cause": "Saya suka menghindar dari keramaian karena merasa kurang cocok bergaul dan malu ditanya soal pekerjaan.",
+        "closest_person": "Di rumah paling dekat dengan kakak, di bangsal ini saya lebih sering diam saja.",
+        "pros_cons_interaction": "Punya teman enak bisa berbagi cerita dan ikut kegiatan, kalau sendiri terus lama-lama merasa sepi sekali.",
+        "emotion": "Saya merasa malu, kaku, dan enggan memulai pembicaraan duluan.",
+        "hobby": "catur ringan"
+      }
+    },
+    {
+      "case_id": "TRAIN-ISO-105",
+      "diagnosis_id": "isos",
+      "patient": { "name": "Nisa", "age": 27, "gender": "female", "salutation": "Mbak", "address_student_as": "Ners" },
+      "presentation": {
+        "withdrawal_cause": "Saya lebih sering memendam perasaan sendiri di kamar karena merasa tidak terbiasa bercerita dengan orang baru.",
+        "closest_person": "Paling dekat dengan tante di rumah, di ruangan ini saya belum hafal nama teman-teman.",
+        "pros_cons_interaction": "Kalau berinteraksi jadi bisa saling mengenal dan tidak bosan, kalau menyendiri terus rasanya makin kaku.",
+        "emotion": "Saya merasa sepi tapi masih ragu kalau harus ikut duduk di kelompok.",
+        "hobby": "merapikan tanaman"
+      }
+    },
+    {
+      "case_id": "TRAIN-ISO-106",
+      "diagnosis_id": "isos",
+      "patient": { "name": "Dika", "age": 26, "gender": "male", "salutation": "Mas", "address_student_as": "Ners" },
+      "presentation": {
+        "withdrawal_cause": "Saya jarang bergabung dengan teman ruangan karena merasa lebih aman diam daripada bingung mau bicara apa.",
+        "closest_person": "Di rumah paling dekat dengan ayah, di sini saya baru berani bicara kalau disapa duluan.",
+        "pros_cons_interaction": "Untungnya berteman bisa punya teman bicara dan lebih bersemangat, ruginya sendiri terus ya terasa sepi.",
+        "emotion": "Saya merasa sungkan dan kurang percaya diri saat memulai perkenalan.",
+        "hobby": "senam pagi"
+      }
+    }
+  ]
+}

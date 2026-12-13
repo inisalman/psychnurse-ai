@@ -1,0 +1,101 @@
+{
+  "schema_version": "rpk_sp.v1",
+  "diagnosis_id": "rpk",
+  "diagnosis_code": "RPK-06",
+  "sdki_code": "D.0146",
+  "sp_id": "SP2",
+  "skill_id": "rpk_kontrol_fisik2_bantal",
+  "profile_id": "PSY-RPK-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-007",
+  "source_ids": ["SRC-RPK-001", "SRC-RPK-002", "SRC-RPK-003", "SRC-RPK-005", "SRC-RPK-006"],
+  "evidence_ids": ["EV-RPK-001", "EV-RPK-005", "EV-RPK-008", "EV-RPK-009"],
+  "briefing": {
+    "title": "SP2 Dedi (RPK): evaluasi jadwal SP1 dan kontrol fisik II (pukul bantal/kasur dengan batas aman ketat)",
+    "setting": "Ruang konseling tenang bangsal jiwa. Dedi, laki-laki 31 tahun, pasien simulasi fiktif dengan Risiko Perilaku Kekerasan (SDKI D.0146).",
+    "student_role": "Evaluasi rencana latihan tarik napas dalam SP1, jelaskan kontrol fisik II (menyalurkan ketegangan fisik secara aman ke bantal atau kasur sendiri) dengan penegasan batas aman (hanya benda empuk, tidak ke orang lain atau benda keras, diakhiri napas dalam), lakukan teach-back verbal, beri pujian realistis, evaluasi perasaan, dan perbarui jadwal.",
+    "patient_summary": "Dedi sudah mengenal teknik tarik napas dalam, namun saat ketegangan fisik masih terasa kuat ia perlu memahami alternatif penyaluran aman yang tegas batas keselamatannya.",
+    "goals": [
+      "Mengevaluasi rencana jadwal SP1 tanpa mengklaim latihan fisik sudah dilakukan.",
+      "Menjelaskan kontrol fisik II (pukul bantal/kasur) disertai penekanan batas aman ketat dan penutupan dengan tarik napas dalam.",
+      "Melakukan teach-back verbal batas aman, menghormati penolakan bila belum siap, dan memperbarui rencana jadwal."
+    ],
+    "out_of_scope": [
+      "Mendorong atau membenarkan kekerasan ke orang lain atau benda keras.",
+      "Menilai tindakan fisik pukul bantal sebagai sudah dilakukan dalam percakapan verbal.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 48, "distress": 58, "openness": 38, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "rpk_kontrol_fisik2_bantal",
+    "label": "kontrol fisik II dengan menyalurkan tenaga marah secara aman ke bantal atau kasur",
+    "short_label": "pukul bantal atau kasur secara aman",
+    "steps": "Hanya bila masih sangat tegang setelah tarik napas dalam, menuju kasur sendiri, memukul bantal atau kasur empuk tanpa mengenai orang atau benda keras, lalu menutupnya dengan tarik napas dalam."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Dedi"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1", "value": "Rencana tarik napas dalam sudah dibahas, masih perlu dilatih rutin bertahap"},
+    {"id": "target_activity_sp2", "status": "known", "prompt": "Latihan SP2", "value": "Kontrol fisik II: menyalurkan ketegangan hanya ke bantal atau kasur empuk, bukan ke orang atau barang keras"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi rencana tarik napas dalam dari SP1.", "patient_evidence": "Dedi menyebut ingat langkah napas dalam tapi kadang saat ketegangan tinggi masih terasa penuh di dada."},
+    {"id": "pemahaman_batas_aman", "student_action": "Menekankan batas keselamatan teknik pukul bantal/kasur (hanya bantal/kasur, bukan orang/benda keras).", "patient_evidence": "Dedi menegaskan hanya ke bantal/kasur sendiri lalu ditutup napas dalam."}
+  ],
+  "practice": {
+    "activity_id": "rpk_kontrol_fisik2_bantal",
+    "verbal_demonstration_expected": "Dedi melakukan teach-back verbal batas aman kontrol fisik II (hanya bantal/kasur sendiri, bukan orang/barang keras, lalu napas dalam).",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika diprovokasi atau dibentak, Dedi dapat meminta mengakhiri percakapan."
+  },
+  "rubric": {
+    "communication": {
+      "verbal_deescalation": {"description": "Menjaga nada tenang non-provokatif dan batas aman yang jelas."},
+      "empathy": {"description": "Memvalidasi rasa tegang fisik tanpa membenarkan kekerasan."},
+      "realistic_praise": {"description": "Memberi pujian konkret saat pasien memahami batas keselamatan."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap mencoba."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi rencana SP1 dan kondisi ketegangan saat ini."},
+      "explanation": {"description": "Menjelaskan langkah dan batas aman kontrol fisik II (bantal/kasur, bukan orang/barang keras)."},
+      "safe_boundaries": {"description": "Menegaskan secara eksplisit bahwa teknik hanya untuk bantal/kasur empuk dan ditutup relaksasi."},
+      "offer": {"description": "Menawarkan teach-back verbal dan rencana jadwal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Teach-back verbal batas aman kontrol fisik II dan/atau pembaruan jadwal."},
+      "physical_execution": {"description": "Pelaksanaan fisik teknik pukul bantal di kamar.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah diskusi/rencana."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pastikan batas aman (hanya bantal/kasur, bukan benda keras atau orang lain, lalu tutup dengan napas dalam) ditegaskan secara jelas.",
+      "targets_criterion": "safe_boundaries"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "rpk-sp2-full-1",
+      "title": "Alur lengkap SP2 RPK dengan penegasan batas aman",
+      "turns": [
+        {"user": "Selamat pagi Mas Dedi, bagaimana rencana latihan tarik napas dalam dari sesi kemarin?", "patient": "Pagi, Ners. Langkah napas dalamnya saya ingat, cuma kalau lagi sangat tegang badan rasanya masih penuh."},
+        {"user": "Untuk kondisi seperti itu ada cara kedua yang aman: setelah napas dalam, ketegangan fisik hanya boleh disalurkan ke bantal atau kasur empuk sendiri, bukan ke orang atau barang keras, lalu tutup lagi dengan napas dalam. Mau kita ulangi batas amannya?", "patient": "Baik, Ners, saya mau coba ulangi langkah dan batas amannya."},
+        {"user": "Silakan coba Mas sebutkan kembali batas aman dan langkahnya.", "patient": "Kalau dada masih terasa penuh setelah napas dalam, saya hanya menyalurkannya ke bantal atau kasur sendiri, bukan ke orang lain atau barang keras, lalu tarik napas lagi, Ners."},
+        {"user": "Bagus sekali Mas Dedi, batas amannya sudah sangat jelas. Bagaimana perasaan Mas sekarang dan mau kita masukkan ke rencana jadwal?", "patient": "Terima kasih, Ners. Saya jadi tahu batas amannya supaya tidak merusak barang lagi, dan boleh dimasukkan ke rencana jadwal untuk diingat nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

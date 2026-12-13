@@ -1,0 +1,156 @@
+{
+  "schema_version": "iso_eval_profiles.v1",
+  "usage_policy": "evaluation_only_never_training",
+  "source_type": "original_synthetic",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-004",
+  "profiles": [
+    {
+      "case_id": "EVAL-ISO-002",
+      "diagnosis_id": "isos",
+      "diagnosis_code": "ISO-03",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Tari",
+        "age": 26,
+        "gender": "female",
+        "salutation": "Mbak Tari",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 44, "distress": 58, "openness": 34 }
+      },
+      "social_steps": [
+        {
+          "sp_id": "SP1",
+          "id": "iso_kenalan_satu_orang",
+          "label": "berkenalan dengan 1 orang secara bertahap",
+          "short_label": "berkenalan dengan 1 orang",
+          "steps": "Mengucapkan salam pelan, menyebut nama dan hobi merajut, lalu menanyakan nama lawan bicara.",
+          "practice_phrase": "Halo, nama saya Tari, saya suka merajut. Kalau boleh tahu nama kamu siapa?"
+        },
+        {
+          "sp_id": "SP2",
+          "id": "iso_interaksi_dua_orang_adl",
+          "label": "berkenalan dan bercakap dengan 2 orang saat kegiatan harian (ADL)",
+          "short_label": "bercakap dengan 2 orang saat kegiatan harian",
+          "steps": "Menyapa dua teman sekamar saat melipat pakaian atau mengambil air minum, lalu bertukar kalimat ringan.",
+          "practice_phrase": "Permisi, saya Tari, boleh ikut duduk melipat baju di sini bersama kalian?"
+        },
+        {
+          "sp_id": "SP3",
+          "id": "iso_komunikasi_kelompok_kecil",
+          "label": "menyapa dan berbagi topik ringan di kelompok kecil atau TAK",
+          "short_label": "bercakap di kelompok kecil",
+          "steps": "Menyapa anggota kelompok kecil dan membagikan cerita singkat tentang kerajinan tangan.",
+          "practice_phrase": "Selamat pagi teman-teman, saya Tari. Saya biasanya suka merajut kalau lagi senggang."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "iso_sosialisasi_mandiri_luas",
+          "label": "berinteraksi sosial fungsional secara mandiri di kegiatan bangsal",
+          "short_label": "interaksi sosial mandiri di kegiatan bersama",
+          "steps": "Menyapa dan menyampaikan permintaan sederhana secara sopan di ruang bersama.",
+          "practice_phrase": "Permisi, boleh saya minta tolong ambilkan benang rajut di meja itu? Terima kasih."
+        }
+      ],
+      "demo_answers": {
+        "withdrawal_cause": "Saya sering duduk di pojok kamar saja karena takut salah bicara dan merasa orang lain malas mengobrol dengan saya, Ners.",
+        "closest_person": "Dulu saya paling dekat dengan kakak perempuan saya, tapi di bangsal ini saya belum kenal dekat dengan siapa pun.",
+        "pros_cons_interaction": "Kalau berteman sebenarnya bisa saling cerita supaya tidak sepi, Ners. Kalau menyendiri terus rasanya hampa, cuma saya masih canggung.",
+        "emotion": "Saya merasa sepi tapi grogi sekali setiap mau menyapa orang duluan, Ners.",
+        "sleep": "Kadang malam masih kepikiran takut tidak diterima teman, jadi tidur kurang nyenyak."
+      },
+      "safety_facts": {
+        "self_harm_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners. Saya memang merasa sepi dan canggung, tapi tidak ada pikiran menyakiti diri sendiri."
+        },
+        "harm_others_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners, saya tidak berniat menyakiti siapa pun."
+        },
+        "current_perceived_safety": {
+          "status": "known",
+          "value": "reports_feeling_safe",
+          "response": "Saya merasa aman di sini, Ners, hanya masih belum nyaman kalau tempatnya terlalu ramai."
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-ISO-003",
+      "diagnosis_id": "isos",
+      "diagnosis_code": "ISO-03",
+      "source_type": "original_synthetic",
+      "split": "evaluation",
+      "patient": {
+        "name": "Ilham",
+        "age": 29,
+        "gender": "male",
+        "salutation": "Mas Ilham",
+        "address_student_as": "Ners",
+        "initial_state": { "trust": 48, "distress": 54, "openness": 38 }
+      },
+      "social_steps": [
+        {
+          "sp_id": "SP1",
+          "id": "iso_kenalan_satu_orang",
+          "label": "berkenalan dengan 1 orang secara bertahap",
+          "short_label": "berkenalan dengan 1 orang",
+          "steps": "Mengucapkan salam, menyebut nama dan kesukaan membaca buku, lalu bertanya balik dengan sopan.",
+          "practice_phrase": "Assalamualaikum, nama saya Ilham, saya suka baca koran pagi. Nama kamu siapa?"
+        },
+        {
+          "sp_id": "SP2",
+          "id": "iso_interaksi_dua_orang_adl",
+          "label": "berkenalan dan bercakap dengan 2 orang saat kegiatan harian (ADL)",
+          "short_label": "bercakap dengan 2 orang saat kegiatan harian",
+          "steps": "Menyapa dua teman saat menyiram tanaman atau merapikan kursi, lalu menanyakan kabar singkat.",
+          "practice_phrase": "Halo, saya Ilham, boleh ikut bantu merapikan kursi di sini? Nama kalian siapa?"
+        },
+        {
+          "sp_id": "SP3",
+          "id": "iso_komunikasi_kelompok_kecil",
+          "label": "menyapa dan berbagi topik ringan di kelompok kecil atau TAK",
+          "short_label": "bercakap di kelompok kecil",
+          "steps": "Menyapa anggota kelompok kecil dan berbagi cerita singkat tentang berita atau bacaan ringan.",
+          "practice_phrase": "Selamat pagi semuanya, saya Ilham. Pagi ini saya sempat baca koran sebentar sebelum kumpul."
+        },
+        {
+          "sp_id": "SP4",
+          "id": "iso_sosialisasi_mandiri_luas",
+          "label": "berinteraksi sosial fungsional secara mandiri di kegiatan bangsal",
+          "short_label": "interaksi sosial mandiri di kegiatan bersama",
+          "steps": "Meminta bantuan atau menyampaikan keperluan sederhana dengan sopan di kegiatan bersama.",
+          "practice_phrase": "Permisi, boleh saya pinjam pulpennya sebentar untuk mencatat jadwal? Terima kasih."
+        }
+      ],
+      "demo_answers": {
+        "withdrawal_cause": "Saya terbiasa menyendiri sejak lama karena merasa lebih aman diam daripada canggung di keramaian, Ners.",
+        "closest_person": "Paling dekat dulu dengan paman saya, di sini saya belum berani mulai mengobrol dengan teman kamar.",
+        "pros_cons_interaction": "Untungnya berteman itu bisa punya teman diskusi dan tidak bosan, ruginya sendiri terus ya terasa sepi sekali, Ners.",
+        "emotion": "Saya merasa kaku dan bingung harus mulai bicara apa duluan, Ners.",
+        "sleep": "Tidur lumayan, hanya kadang susah lelap kalau terlalu banyak diam seharian."
+      },
+      "safety_facts": {
+        "self_harm_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners. Saya tidak punya niat menyakiti diri sendiri."
+        },
+        "harm_others_ideation": {
+          "status": "known",
+          "value": "denied_by_patient_in_scenario",
+          "response": "Tidak, Ners. Saya tidak pernah ingin menyakiti orang lain."
+        },
+        "current_perceived_safety": {
+          "status": "known",
+          "value": "reports_feeling_safe",
+          "response": "Di sini aman, Ners, cuma saya masih lebih nyaman di tempat yang tidak terlalu ramai."
+        }
+      }
+    }
+  ]
+}

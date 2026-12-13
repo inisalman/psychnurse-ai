@@ -5,16 +5,32 @@
 
 export type SpId = "SP1" | "SP2" | "SP3" | "SP4";
 
-export const SP_OPTIONS: ReadonlyArray<{
+export interface SpOptionMeta {
   id: SpId;
   shortLabel: string;
   title: string;
-}> = [
+}
+
+export const SP_OPTIONS: ReadonlyArray<SpOptionMeta> = [
   { id: "SP1", shortLabel: "SP1", title: "Pengkajian & Menghardik" },
   { id: "SP2", shortLabel: "SP2", title: "Patuh Minum Obat" },
   { id: "SP3", shortLabel: "SP3", title: "Bercakap-cakap" },
   { id: "SP4", shortLabel: "SP4", title: "Aktivitas Terjadwal" },
 ];
+
+export const HDR_SP_OPTIONS: ReadonlyArray<SpOptionMeta> = [
+  { id: "SP1", shortLabel: "SP1", title: "Aspek Positif & Latih 1" },
+  { id: "SP2", shortLabel: "SP2", title: "Latih Kemampuan 2" },
+  { id: "SP3", shortLabel: "SP3", title: "Latih Kemampuan 3" },
+  { id: "SP4", shortLabel: "SP4", title: "Latih Kemampuan 4" },
+];
+
+export function getSpOptionsForCase(caseId?: string | null): ReadonlyArray<SpOptionMeta> {
+  if (caseId && /hdr|sari/i.test(caseId)) {
+    return HDR_SP_OPTIONS;
+  }
+  return SP_OPTIONS;
+}
 
 export type SimRuntimeMode = "live_llm" | "rules_guardrail" | "preview_local";
 
@@ -201,12 +217,42 @@ function buildArdiPreviewReply(studentText: string, locationLabel: string): stri
   return "Iya, Sus... saya dengar. Maaf kalau saya agak pelan jawabnya, saya masih agak lelah karena semalam kurang tidur. Boleh ditanya pelan-pelan saja.";
 }
 
+function buildSariPreviewReply(studentText: string, locationLabel: string): string {
+  const t = studentText.toLowerCase();
+
+  if (/(aspek positif|hal positif|kemampuan|kelebihan|masih bisa|sanggup)/.test(t)) {
+    return "Sebenarnya saya masih sanggup merapikan tempat tidur, menyapu ringan, mencuci piring sendiri, atau menulis catatan kecil, Ners, cuma kadang saya ragu apa itu berarti.";
+  }
+  if (/(tempat tidur|selimut|sprei|bantal|langkah)/.test(t)) {
+    return "Jadi langkahnya merapikan sprei, melipat selimut dengan rapi, lalu menata bantal di tempat tidur ya, Ners? Saya mau coba pelan-pelan.";
+  }
+  if (/(jadwal|rencana)/.test(t)) {
+    return "Baik, Ners, saya setuju memasukkan merapikan tempat tidur ke rencana jadwal pagi untuk dicoba nanti, dan ini memang baru rencana ya.";
+  }
+  if (/(bagus|hebat|rapi|jelas|apresiasi|bangga)/.test(t)) {
+    return "Terima kasih banyak, Ners. Masih agak ragu sedikit, tapi saya merasa sedikit lebih tenang dan dihargai.";
+  }
+  if (/(perasaan|malu|sedih|minder|tidak berguna|penyebab|kerja)/.test(t)) {
+    return "Sejak diberhentikan dari pekerjaan enam bulan lalu, saya sering merasa tidak berguna, malu, dan takut gagal kalau mencoba hal baru, Ners.";
+  }
+  if (/(nyaman|tempat|gazebo|konseling|meja|taman)/.test(t)) {
+    return `Di ${locationLabel} ini cukup nyaman buat saya, Ners. Saya bisa cerita pelan-pelan di sini.`;
+  }
+  if (/(terima kasih|pamit|cukup|tutup|istirahat|sampai jumpa|selesai)/.test(t)) {
+    return "Terima kasih ya, Ners, sudah mau mendengarkan saya tanpa menghakimi hari ini. Saya merasa sedikit lebih lega.";
+  }
+  return "Iya, Ners... maaf kalau saya agak pelan jawabnya. Saya masih sering ragu dengan diri sendiri, tapi saya mau coba dengar pelan-pelan.";
+}
+
 export const previewArdiAdapter: PatientSessionAdapter = {
   modeLabel: "Pratinjau Offline (Fallback Lokal)",
-  async sendStudentTurn({ studentText, locationLabel }) {
+  async sendStudentTurn({ caseId, studentText, locationLabel }) {
     await new Promise((resolve) => window.setTimeout(resolve, 450));
+    const replyText = /hdr|sari/i.test(caseId)
+      ? buildSariPreviewReply(studentText, locationLabel)
+      : buildArdiPreviewReply(studentText, locationLabel);
     return {
-      replyText: buildArdiPreviewReply(studentText, locationLabel),
+      replyText,
       mode: "preview_local",
       reviewRequired: false,
       notice: null,
@@ -260,6 +306,8 @@ export const livePsychNurseAdapter = {
     studentName?: string | null;
     studentId?: string | null;
     sp?: SpId;
+    caseId?: string | null;
+    profileId?: string | null;
   }): Promise<CreateSimSessionResult> {
     const learner = normalizeLearnerId(params.studentName, params.studentId);
     const sp: SpId = params.sp || "SP1";
@@ -270,7 +318,12 @@ export const livePsychNurseAdapter = {
         fetchSimApi("/api/sim/create", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ learner, sp }),
+          body: JSON.stringify({
+            learner,
+            sp,
+            ...(params.caseId ? { case_id: params.caseId } : {}),
+            ...(params.profileId ? { profile_id: params.profileId } : {}),
+          }),
         }),
       ]);
 

@@ -41,6 +41,16 @@ export const ARDI_APPEARANCE: SpriteAppearance = {
   isNurse: false,
 };
 
+export const SARI_APPEARANCE: SpriteAppearance = {
+  shirtHex: "#9D7F89",
+  shirtShadowHex: "#7B5F69",
+  collarHex: "#F5F3F0",
+  pantsHex: "#334155",
+  hairHex: "#1F2026",
+  skinHex: "#E8BC8F",
+  isNurse: false,
+};
+
 export const PRECEPTOR_APPEARANCE: SpriteAppearance = {
   shirtHex: "#F8FAFC",
   shirtShadowHex: "#CBD5E1",
@@ -202,7 +212,7 @@ export function renderAvatarPreviewDataUrl(avatarId: AvatarId): string {
   return canvas.toDataURL("image/png");
 }
 
-export function renderPatientPreviewDataUrl(): string {
+export function renderPatientPreviewDataUrl(spriteKey?: string): string {
   if (typeof document === "undefined") return "";
   const canvas = document.createElement("canvas");
   canvas.width = 32;
@@ -210,7 +220,9 @@ export function renderPatientPreviewDataUrl(): string {
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
   ctx.imageSmoothingEnabled = false;
-  drawCharacterFrame(ctx, 0, 0, "down", 0, ARDI_APPEARANCE);
+  const appearance =
+    spriteKey === "npc_sari" ? SARI_APPEARANCE : ARDI_APPEARANCE;
+  drawCharacterFrame(ctx, 0, 0, "down", 0, appearance);
   return canvas.toDataURL("image/png");
 }
 
@@ -244,6 +256,11 @@ export function registerPixelArtTextures(scene: Phaser.Scene): void {
   if (!scene.textures.exists("npc_ardi")) {
     generateCharacterSpritesheet(scene, "npc_ardi", ARDI_APPEARANCE);
     registerCharacterAnimations(scene, "npc_ardi");
+  }
+
+  if (!scene.textures.exists("npc_sari")) {
+    generateCharacterSpritesheet(scene, "npc_sari", SARI_APPEARANCE);
+    registerCharacterAnimations(scene, "npc_sari");
   }
 
   if (!scene.textures.exists("npc_preceptor")) {

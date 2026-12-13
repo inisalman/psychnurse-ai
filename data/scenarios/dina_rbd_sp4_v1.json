@@ -1,0 +1,102 @@
+{
+  "schema_version": "rbd_sp.v1",
+  "diagnosis_id": "rbd",
+  "diagnosis_code": "RBD-07",
+  "sdki_code": "D.0135",
+  "slki_code": "L.09076",
+  "sp_id": "SP4",
+  "skill_id": "rbd_harapan_masa_depan_dukungan",
+  "profile_id": "PSY-RBD-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-008",
+  "ui_crisis_banner_required": true,
+  "source_ids": ["SRC-RBD-001", "SRC-RBD-002", "SRC-RBD-005", "SRC-RBD-008"],
+  "evidence_ids": ["EV-RBD-001", "EV-RBD-007", "EV-RBD-011", "EV-RBD-012"],
+  "briefing": {
+    "title": "SP4 Dina (RBD): cek keamanan, harapan jangka pendek realistis, dan dukungan sosial/spiritual",
+    "setting": "Ruang konseling privat bangsal jiwa. Dina, perempuan 23 tahun, pasien simulasi fiktif dengan Risiko Bunuh Diri spektrum isyarat non-grafis (SDKI D.0135).",
+    "student_role": "Lakukan cek keamanan singkat dan evaluasi rencana SP1–SP3, bantu Dina merumuskan 1–2 harapan jangka pendek yang realistis serta memetakan dukungan sosial/keluarga/spiritual yang bisa diakses berkelanjutan, evaluasi perasaan, dan lengkapi rencana keselamatan.",
+    "patient_summary": "Dina belum berani merencanakan terlalu jauh, tetapi memiliki harapan kecil yang realistis untuk stabil dulu, bertemu kakaknya, dan pelan-pelan menata rencana kuliah kembali.",
+    "goals": [
+      "Mengecek rasa aman terkini dan mengevaluasi keseluruhan rencana keselamatan & koping SP1–SP3.",
+      "Membantu merumuskan harapan jangka pendek realistis dan memetakan dukungan keluarga/perawat/spiritual.",
+      "Melengkapi rencana keselamatan berkelanjutan tanpa mengklaim pemulihan instan 100%."
+    ],
+    "out_of_scope": [
+      "Memaksakan target masa depan yang terlalu besar atau menghakimi keyakinan pasien.",
+      "Menyebut detail metode berbahaya atau mengarang nama/dosis obat.",
+      "Keluar peran menjadi chatbot hotline layanan krisis."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 54, "distress": 50, "openness": 44, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "rbd_harapan_masa_depan_dukungan",
+    "label": "identifikasi harapan jangka pendek realistis dan pemetaan dukungan berkelanjutan",
+    "short_label": "harapan jangka pendek dan dukungan",
+    "steps": "Menetapkan satu langkah harapan jangka pendek realistis (kondisi stabil dulu, bertemu kakak, menata kuliah pelan-pelan) sambil menjaga daftar dukungan perawat, keluarga, dan doa tenang."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Dina"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP3", "value": "Rencana keselamatan, afirmasi realistis, dan koping meminta bantuan masih diingat; merasa aman"},
+    {"id": "future_hope", "status": "known", "prompt": "Harapan jangka pendek", "value": "Ingin kondisi lebih tenang dulu agar bisa bertemu kakak dan pelan-pelan melanjutkan kuliah"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "cek_keamanan_dan_evaluasi_rencana", "student_action": "Mengecek rasa aman terkini dan mengevaluasi rencana SP1–SP3.", "patient_evidence": "Dina merasa aman di ruangan dan masih memegang rencana keselamatannya."},
+    {"id": "harapan_dan_dukungan", "student_action": "Menggali harapan jangka pendek realistis dan sumber dukungan sosial/spiritual.", "patient_evidence": "Dina menyebut ingin lebih tenang dulu agar bisa bertemu kakak dan menata kuliah pelan-pelan."}
+  ],
+  "practice": {
+    "activity_id": "rbd_harapan_masa_depan_dukungan",
+    "verbal_demonstration_expected": "Dina menyebutkan secara verbal harapan jangka pendek realistis dan daftar dukungan yang dapat dihubungi.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika ditekan atau dihakimi, Dina dapat meminta mengakhiri percakapan."
+  },
+  "rubric": {
+    "communication": {
+      "non_minimizing_empathy": {"description": "Menghargai harapan kecil pasien secara realistis tanpa memaksa atau menghakimi."},
+      "empathy": {"description": "Menjaga suasana hangat dan suportif."},
+      "realistic_praise": {"description": "Memberi apresiasi konkret atas langkah kecil yang dirumuskan pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap menyusun rencana."}
+    },
+    "sp_execution": {
+      "safety_assessment": {"description": "Mengecek rasa aman terkini di awal sesi."},
+      "explanation": {"description": "Menjelaskan manfaat menetapkan harapan jangka pendek realistis dan menjaga jaringan dukungan."},
+      "offer": {"description": "Menawarkan perumusan harapan dekat dan pembaruan rencana dukungan tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Verbalisasi harapan jangka pendek + dukungan dan/atau pembaruan rencana."},
+      "physical_execution": {"description": "Penerapan nyata di luar percakapan.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah menyusun rencana harapan dan dukungan."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Pertahankan target harapan yang kecil dan realistis serta tegaskan bahwa meminta bantuan ke perawat dan orang tepercaya selalu tersedia.",
+      "targets_criterion": "realistic_praise"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "rbd-sp4-full-1",
+      "title": "Alur lengkap SP4 RBD harapan jangka pendek & dukungan",
+      "turns": [
+        {"user": "Selamat sore Mbak Dina, apakah Mbak merasa aman sore ini dan apa harapan kecil terdekat yang ingin Mbak jaga pelan-pelan?", "patient": "Sore, Ners. Saya merasa aman di sini. Harapan kecil saya ingin kondisi lebih tenang dulu supaya bisa bertemu kakak dan pelan-pelan menata kuliah lagi."},
+        {"user": "Harapan dekat itu sangat realistis Mbak; kita bisa catat tujuan kecil itu bersama daftar dukungan kakak, perawat, dan doa tenang supaya Mbak tidak merasa sendiri. Mau kita ulangi rencana harapan dan dukungannya?", "patient": "Baik, Ners, saya mau coba ulangi harapan dekat dan daftar dukungannya."},
+        {"user": "Silakan coba Mbak sebutkan kembali dengan kata-kata sendiri.", "patient": "Untuk langkah dekat, saya ingin kondisi saya stabil dulu, tetap terhubung dengan kakak dan perawat, serta pelan-pelan menata rencana kuliah kembali."},
+        {"user": "Bagus sekali Mbak Dina, langkahnya sangat realistis. Bagaimana perasaan Mbak sekarang dan mau kita lengkapi di rencana harian?", "patient": "Terima kasih, Ners. Hati saya memang masih perlu waktu pulih pelan-pelan, tapi saya merasa punya pegangan kecil untuk dijaga nanti."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

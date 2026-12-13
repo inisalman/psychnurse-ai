@@ -1,0 +1,343 @@
+{
+  "case_id": "KTI-DPD-01",
+  "source_id": "SRC-KTI-DPD-01",
+  "record_type": "kti_case",
+  "client": {
+    "initial": "Tn. I",
+    "sex": "L",
+    "age": 40,
+    "marital_status": "Belum menikah",
+    "education": "SD (tidak mampu mengikuti pembelajaran dan sering tidak naik kelas)",
+    "occupation": "Kuli bangunan (sebelum sakit); memunguti botol bekas dan membantu ibu di rumah (setelah sakit)",
+    "religion": "Islam",
+    "ward": "Antareja",
+    "admission_context": "Masuk RS. Dr. H. Marzoeki Mahdi Bogor pada 27 Maret 2017 dibawa keluarga melalui poli psikiatri dan dirawat di ruang Kresna laki-laki; dipindah ke ruang Gatot Kaca (2 April 2017), lalu ruang Antareja (11 April 2017; tertulis 11 Mei 2017 pada Lampiran 1), sempat dipindah ke ruang Subadra (13 April 2017) selama 4 hari karena suspek TBC, dan kembali ke ruang Antareja pada 17 April 2017. Suku Sunda, bahasa Indonesia."
+  },
+  "primary_diagnosis": {
+    "label_kti": "Defisit perawatan diri: kebersihan diri, berhias/berdandan, makan, dan toileting",
+    "project_code": "DPD-05",
+    "sdki": "D.0109"
+  },
+  "nursing_diagnoses_prioritized": [
+    "Defisit perawatan diri: kebersihan diri, berhias/berdandan, makan, dan toileting",
+    "Isolasi sosial",
+    "Gangguan persepsi sensori: halusinasi pendengaran dan penglihatan",
+    "Harga diri rendah",
+    "Risiko perilaku kekerasan"
+  ],
+  "medical_diagnosis": "Skizofrenia paranoid",
+  "assessment": {
+    "reason_for_admission": "Sejak 22 Maret 2017 (sekitar 5 hari sebelum masuk RS), klien BAB dan BAK sembarangan, telanjang, tidak mau makan dan mandi, marah-marah, merusak alat rumah tangga, tidak dapat tidur, bicara kacau, dan hampir memukul ibunya di rumah. Saat pengkajian di poli psikiatri klien tampak bingung, pembicaraan inkoheren, disorientasi waktu dan tempat, afek labil, senyum-senyum sendiri, dan bicara sendiri.",
+    "predisposing_factors": {
+      "past_mental_illness": "Riwayat gangguan jiwa sejak tahun 2010; tahun 2010-2015 hanya rawat jalan; pernah dirawat inap di RS. Dr. H. Marzoeki Mahdi Bogor pada Januari-Februari 2016.",
+      "previous_treatment": "Putus obat kurang lebih 1 tahun setelah perawatan tahun 2016; keluarga sempat mengingatkan namun klien menolak minum obat karena malas dan merasa sudah sembuh, serta keluarga tidak biasa memaksa klien.",
+      "trauma": [
+        "Sempat dipasung oleh keluarga selama 1 hari sebelum masuk RS karena mengamuk, marah-marah, dan merusak alat rumah tangga (tidak pernah mengalami aniaya seksual maupun tindakan kriminal)."
+      ],
+      "family_history": "Ayah kandung pernah mengalami gangguan jiwa pada tahun 1975, dibawa ke pengobatan alternatif, dan sekarang sudah sembuh.",
+      "unpleasant_experience": "Sering diolok-olok temannya karena cadel dan selalu ditolak cinta oleh perempuan yang disukainya (disebutkan sudah 4 kali ditolak)."
+    },
+    "precipitating_factors": "Putus obat kurang lebih 1 tahun sebelum masuk RS, diikuti kekambuhan akut 5 hari sebelum masuk RS (BAB/BAK sembarangan, telanjang, tidak mau makan/mandi, marah-marah merusak perabot, tidak bisa tidur, bicara kacau, hampir memukul ibu).",
+    "physical": {
+      "vital_signs": {
+        "blood_pressure": "100/70 mmHg",
+        "pulse": "89 x/menit",
+        "temperature": "37°C",
+        "respiration": "21 x/menit"
+      },
+      "height_weight": "TB 162 cm, BB 38,6 kg",
+      "complaints": "Sering batuk, terkadang pusing saat beraktivitas, kulit kering dan korengan pada tangan dan kaki karena gatal dan digaruk, tidak membersihkan area genetalia saat kebersihan diri; anggota tubuh lengkap tanpa cacat."
+    },
+    "psychosocial": {
+      "genogram_summary": "Anak ke-1 dari 5 bersaudara (4 laki-laki, 1 perempuan); tinggal serumah bersama kedua orang tua dan saudara-saudaranya. Ayah kandung memiliki riwayat gangguan jiwa. Kakek dari pihak ayah serta kakek dan nenek dari pihak ibu sudah meninggal. Pola asuh disamaratakan, komunikasi dalam keluarga tertutup (klien sering menyimpan masalah sendiri), dan pengambil keputusan dalam keluarga adalah ibu.",
+      "self_concept": {
+        "body_image": "Menyukai seluruh anggota tubuhnya.",
+        "identity": "Mengetahui identitas dirinya, mampu menyebutkan nama lengkap dan nama panggilannya.",
+        "role": "Anak pertama dari 5 bersaudara; tidak puas dengan kemampuan berperan dan merasa gagal karena belum bisa membahagiakan orang tua serta belum mendapatkan pekerjaan yang layak.",
+        "ideal": "Ingin cepat pulang, mampu membahagiakan orang tua, dan mendapatkan pekerjaan yang layak.",
+        "self_esteem": "Merasa minder karena cadel, tidak memiliki apa-apa, tidak bisa apa-apa, ekonomi keluarga kurang, dan selalu ditolak perempuan yang disukainya."
+      },
+      "social_relations": {
+        "significant_other": "Adik nomor 3, karena dianggap paling dekat dan paling mengerti tentang klien.",
+        "group_participation": "Sejak sakit tidak pernah mengikuti kegiatan kemasyarakatan di lingkungan tempat tinggalnya.",
+        "barriers": "Malu dan tidak terbiasa memulai interaksi dengan orang lain; lebih suka menyendiri."
+      },
+      "spiritual": {
+        "values_beliefs": "Beragama Islam dan sering berdoa kepada Allah SWT.",
+        "worship": "Melaksanakan sholat tetapi tidak penuh 5 waktu karena sering merasa malas."
+      }
+    },
+    "mental_status": {
+      "appearance": "Tidak rapi, pakaian kotor, badan bau, rambut kotor, kuku panjang dan kotor, kulit kering dan sedikit korengan pada tangan dan kaki, kumis dan jenggot belum dicukur dan tidak rapi, gigi kotor dan bau. Mengganti pakaian tidak rutin (kadang setiap hari, kadang 2 hari sekali).",
+      "speech": "Lambat, nada suara pelan; saat berinteraksi tampak tidak fokus, sering tiba-tiba terdiam, dan sering mengalihkan pembicaraan; klien cadel.",
+      "motor_activity": "Tampak lesu, namun masih mampu melakukan aktivitas dasar seperti makan dan minum.",
+      "mood": "Merasa sedih karena sedang dirawat dan ingin cepat pulang; sering merasa minder.",
+      "affect": "Tumpul (ekspresi perasaan sangat kurang, hanya berespons saat diberi stimulus).",
+      "interaction": "Cukup kooperatif, kontak mata kurang, lebih sering menundukkan kepala saat berbicara, lebih banyak diam, kurang fokus sehingga perawat perlu menepuk bahu dan mengulangi pertanyaan; saat berinteraksi sering tiba-tiba menutup telinga dan menutup mata seperti ketakutan.",
+      "perception": "Halusinasi pendengaran: sering mendengar suara bisikan yang memanggil, mengajak berbicara, dan menyuruh pulang; muncul saat sendiri dengan frekuensi 3x/hari (waktu tidak menentu); respons klien tidak mendengarkan dan menutup kuping. Halusinasi penglihatan: sering melihat sosok neneknya yang sudah meninggal dengan frekuensi 4x/hari (waktu tidak menentu); respons klien langsung menutup mata dan mengalihkan pandangan karena takut.",
+      "thought_process": "Pembicaraan normal, namun kadang tiba-tiba kurang fokus sehingga perawat perlu menepuk bahu dan mengulangi pertanyaan.",
+      "thought_content": "Tidak ada gangguan isi pikir dan tidak menunjukkan waham.",
+      "consciousness": "Compos mentis; orientasi tempat, waktu, dan orang baik (mampu menyebutkan nama, umur, alamat rumah, dan lokasi saat ini).",
+      "memory": "Memori jangka panjang baik; gangguan daya ingat jangka pendek (sulit mengingat nama teman yang baru dikenal).",
+      "concentration_calculation": "Mampu berkonsentrasi dan berhitung sederhana (mampu menjawab 5 + 6 = 11).",
+      "judgment": "Mampu menentukan pilihan sederhana (misalnya memilih berbincang di ruang tamu atau di luar).",
+      "insight": "Menyadari bahwa dirinya sedang sakit."
+    },
+    "discharge_needs": {
+      "eating": "Makan 3x/hari secara mandiri, tetapi tidak mencuci tangan sebelum makan, makan masih berceceran, dan jarang mencuci piring serta gelas setelah makan.",
+      "bathing": "Memerlukan motivasi untuk mandi; jarang mandi karena malas dan dingin, mandi tidak memakai sabun (merasa badan sudah bersih tanpa sabun), keramas tidak memakai sampo, dan tidak pernah menggosok gigi.",
+      "dressing": "Mampu memilih pakaian yang sesuai, tetapi mengganti pakaian tidak rutin (kadang setiap hari, kadang 2 hari sekali), kuku belum dipotong, kumis dan jenggot belum dicukur.",
+      "elimination": "BAB/BAK pada tempatnya secara mandiri, tetapi setelah BAK tidak membersihkan area genetalia.",
+      "sleep": "Jadwal tidur tidak menentu, tidur malam pukul 22.00-03.00, akhir-akhir ini jarang/tidak pernah tidur siang; membiasakan berdoa sebelum tidur.",
+      "medication": "Konsumsi obat dengan bantuan minimal; sangat patuh minum obat selama di rumah sakit.",
+      "health_maintenance": "Tidak ada perawatan kesehatan lain selain menyadari harus patuh minum obat agar sakit tidak kambuh kembali.",
+      "activities": "Jarang keluar rumah; di rumah biasanya membantu ibu dan memunguti botol bekas; sebelum sakit bekerja sebagai kuli bangunan."
+    },
+    "coping_mechanism": {
+      "adaptive": [],
+      "maladaptive": [
+        "Jarang berkomunikasi dengan orang lain dan bila ada masalah lebih suka menyendiri"
+      ]
+    },
+    "psychosocial_environmental_problems": [
+      "Kurang aktif dalam lingkungan karena malu memulai interaksi dan lebih sering menyendiri",
+      "Masalah pekerjaan: sebelum sakit bekerja sebagai kuli bangunan, setelah sakit hanya memunguti botol bekas dan membantu ibu",
+      "Masalah pendidikan: hanya sekolah sampai SD karena tidak mampu mengikuti pelajaran dan sering tidak naik kelas",
+      "Masalah ekonomi: berasal dari keluarga berekonomi menengah ke bawah dan belum memiliki penghasilan tetap"
+    ],
+    "knowledge_deficits": [
+      "Tidak mengetahui tentang penyakit jiwa, faktor penyebab, penyakit fisik, dan pengobatannya"
+    ],
+    "medical_therapy_as_documented": [
+      "Risperidone 2 x 2 mg per oral",
+      "Trihexyphenidyl (THP) 2 x 2 mg per oral"
+    ]
+  },
+  "data_analysis": [
+    {
+      "problem": "Defisit perawatan diri: kebersihan diri, berhias/berdandan, makan, toileting",
+      "subjective": [
+        "Klien mengatakan jarang mandi, mandi tidak menggunakan sabun, dan merasa badannya sudah bersih tanpa sabun",
+        "Klien mengatakan keramas tidak dengan sampo dan tidak pernah menggosok gigi",
+        "Klien mengatakan mengganti pakaian tidak rutin (kadang setiap hari, kadang 2 hari sekali)",
+        "Klien mengatakan tidak mencuci tangan sebelum makan dan jarang mencuci piring serta gelas setelah makan",
+        "Klien mengatakan setelah BAK tidak membersihkan area genetalia"
+      ],
+      "objective": [
+        "Penampilan tidak rapi, baju kotor, badan bau",
+        "Kuku panjang dan kotor",
+        "Kulit kering dan korengan pada tangan dan kaki",
+        "Kumis dan jenggot belum dicukur dan tidak rapi",
+        "Gigi kotor dan bau",
+        "Makan berceceran"
+      ]
+    },
+    {
+      "problem": "Isolasi sosial",
+      "subjective": [
+        "Klien mengatakan lebih suka sendiri",
+        "Klien mengatakan jarang berinteraksi dengan orang lain",
+        "Klien mengatakan malu dan tidak terbiasa memulai interaksi dengan orang lain"
+      ],
+      "objective": [
+        "Klien tampak lebih sering menyendiri",
+        "Klien lebih banyak diam dan tampak lesu",
+        "Kontak mata kurang",
+        "Saat berbincang klien lebih sering menundukkan kepala"
+      ]
+    },
+    {
+      "problem": "Gangguan persepsi sensori: halusinasi pendengaran dan penglihatan",
+      "subjective": [
+        "Klien mengatakan sering mendengar suara bisikan yang memanggilnya, mengajaknya berbicara, dan menyuruhnya pulang; muncul saat sendiri 3x/hari dengan waktu tidak menentu; respons klien tidak mendengarkan dan menutup kupingnya",
+        "Klien mengatakan sering melihat sosok neneknya yang sudah meninggal dengan frekuensi 4x/hari waktu tidak menentu; respons klien menutup mata dan mengalihkan pandangan karena takut"
+      ],
+      "objective": [
+        "Klien terlihat kurang fokus saat diajak berbicara dan sering tiba-tiba terdiam",
+        "Saat sedang berbicara klien sering tiba-tiba menutup kuping dan menutup mata seperti ketakutan"
+      ]
+    },
+    {
+      "problem": "Harga diri rendah",
+      "subjective": [
+        "Klien mengatakan merasa minder karena cadel, tidak memiliki apa-apa, tidak bisa apa-apa, dan ekonomi keluarga kurang",
+        "Klien mengatakan selalu ditolak oleh perempuan yang disukainya"
+      ],
+      "objective": [
+        "Klien tampak menyendiri dan jarang berinteraksi dengan orang lain",
+        "Kontak mata kurang",
+        "Saat berinteraksi lebih banyak diam dan lebih sering menundukkan kepala"
+      ]
+    },
+    {
+      "problem": "Risiko perilaku kekerasan",
+      "subjective": [
+        "Klien mengatakan sebelum masuk rumah sakit marah-marah dan merusak alat rumah tangga",
+        "Saat di rumah klien hampir memukul ibunya"
+      ],
+      "objective": [
+        "Riwayat perilaku kekerasan saat di rumah sekitar 3 minggu sebelum pengkajian"
+      ]
+    },
+    {
+      "problem": "Penatalaksanaan regimen terapeutik tidak efektif",
+      "subjective": [
+        "Klien mengatakan setelah dirawat tahun 2016 sempat putus obat selama sekitar 1 tahun",
+        "Klien mengatakan tidak mengetahui apa itu penyakit jiwa, faktor penyebab, penyakit fisik, dan pengobatannya"
+      ],
+      "objective": [
+        "Klien masuk kembali ke RS. Dr. H. Marzoeki Mahdi pada 27 Maret 2017 setelah putus obat selama 1 tahun"
+      ]
+    },
+    {
+      "problem": "Koping keluarga tidak efektif",
+      "subjective": [
+        "Klien mengatakan sebelum masuk RS dipasung keluarganya selama 1 hari karena mengamuk dan marah-marah",
+        "Klien mengatakan komunikasi dalam keluarga tertutup dan sering menyimpan masalah sendiri",
+        "Ayah klien juga mengalami gangguan jiwa dan dibawa ke pengobatan alternatif",
+        "Selama 1 tahun putus obat, keluarga sempat mengingatkan tetapi klien menolak karena malas dan merasa sembuh, dan keluarga tidak biasa memaksa klien tetap minum obat"
+      ],
+      "objective": [
+        "Klien mengalami gangguan jiwa sejak 2010 namun selama 5 tahun hanya dirawat jalan"
+      ]
+    },
+    {
+      "problem": "Risiko kerusakan integritas kulit",
+      "subjective": [
+        "Klien mengatakan kulitnya kering dan korengan karena gatal dan digaruk"
+      ],
+      "objective": [
+        "Kulit tampak kering dan sedikit korengan pada bagian tangan dan kaki"
+      ]
+    }
+  ],
+  "problem_tree": {
+    "effect": [
+      "Risiko perilaku kekerasan",
+      "Gangguan persepsi sensori: halusinasi",
+      "Defisit perawatan diri",
+      "Risiko kerusakan integritas kulit"
+    ],
+    "core_problem": "Isolasi sosial",
+    "causa": [
+      "Harga diri rendah",
+      "Koping keluarga tidak efektif",
+      "Penatalaksanaan regimen terapeutik tidak efektif"
+    ]
+  },
+  "care_plan": [
+    {
+      "diagnosis": "Defisit perawatan diri: kebersihan diri, berhias/berdandan, makan, dan toileting",
+      "goals": [
+        "TUM: Klien dapat mandiri dalam perawatan diri sendiri",
+        "TUK 1: Klien dapat membina hubungan saling percaya dengan perawat",
+        "TUK 2: Klien mengetahui pentingnya perawatan diri",
+        "TUK 3: Klien mengetahui cara-cara melakukan perawatan diri",
+        "TUK 4: Klien dapat melaksanakan perawatan diri dengan bantuan perawat",
+        "TUK 5: Klien dapat melaksanakan perawatan diri secara mandiri",
+        "TUK 6: Klien mendapat dukungan keluarga untuk meningkatkan perawatan diri"
+      ],
+      "evaluation_criteria": [
+        "Menunjukkan tanda percaya (wajah cerah/tersenyum, mau berkenalan, ada kontak mata, menerima kehadiran perawat, bersedia mengungkapkan perasaan)",
+        "Mampu menyebutkan penyebab tidak merawat diri, manfaat menjaga perawatan diri, tanda bersih dan rapi, serta gangguan jika perawatan diri diabaikan",
+        "Mampu menyebutkan frekuensi dan menjelaskan cara mandi, gosok gigi, keramas, ganti pakaian, berhias, dan gunting kuku",
+        "Mampu mempraktikkan perawatan diri (mandi, gosok gigi, keramas, ganti pakaian, berhias, gunting kuku, makan, toileting) dengan bantuan perawat lalu secara mandiri",
+        "Keluarga mampu menjelaskan cara membantu perawatan diri, menyiapkan sarana, dan mempraktikkan perawatan diri pada klien"
+      ],
+      "interventions": [
+        "Bina hubungan saling percaya dengan prinsip komunikasi terapeutik (salam, perkenalan, tanya nama panggilan kesukaan, sikap jujur/menepati janji, kontrak jelas, empati, penuhi kebutuhan dasar)",
+        "Diskusikan penyebab tidak merawat diri, manfaat menjaga kebersihan diri, tanda perawatan diri yang baik, dan gangguan kesehatan akibat perawatan diri tidak adekuat",
+        "Diskusikan frekuensi dan cara praktik perawatan kebersihan diri (mandi, gosok gigi, keramas, ganti pakaian, berhias, gunting kuku) serta latih mempraktikkannya",
+        "Latih berhias/berdandan (berpakaian rapi, menyisir rambut, menggunting kuku, bercukur)",
+        "Latih makan secara mandiri (cuci tangan sebelum/sesudah makan, menyiapkan makanan, makan tertib, merapikan alat makan)",
+        "Ajarkan BAB/BAK secara mandiri (tempat yang sesuai, membersihkan area genetalia, menyiram kloset, cuci tangan)",
+        "Pantau pelaksanaan mandiri sesuai jadwal harian, beri pujian positif, dan libatkan keluarga untuk menyediakan sarana serta mengingatkan klien"
+      ],
+      "rationale": [
+        "Hubungan saling percaya merupakan dasar kelancaran interaksi dan tindakan keperawatan selanjutnya",
+        "Pengetahuan tentang manfaat, tanda, dan frekuensi perawatan diri meningkatkan pemahaman dan kesadaran klien",
+        "Reinforcement positif meningkatkan harga diri dan motivasi klien melakukan perawatan diri",
+        "Dukungan keluarga memperkuat keberlanjutan perawatan diri klien"
+      ]
+    },
+    {
+      "diagnosis": "Isolasi sosial",
+      "goals": [
+        "TUM: Klien dapat berinteraksi dengan orang lain secara optimal",
+        "TUK 1: Klien dapat membina hubungan saling percaya",
+        "TUK 2: Klien mampu menyebutkan penyebab menarik diri",
+        "TUK 3: Klien mampu menyebutkan keuntungan berhubungan sosial dan kerugian menarik diri",
+        "TUK 4: Klien dapat melaksanakan hubungan sosial secara bertahap",
+        "TUK 5: Klien mampu menjelaskan perasaannya setelah berhubungan sosial",
+        "TUK 6: Klien mendapat dukungan keluarga dalam memperluas hubungan sosial",
+        "TUK 7: Klien dapat memanfaatkan obat dengan baik"
+      ],
+      "evaluation_criteria": [
+        "Menunjukkan tanda percaya (wajah cerah/tersenyum, mau berkenalan, ada kontak mata, bersedia menceritakan perasaan/masalah)",
+        "Mampu menyebutkan minimal 1 penyebab menarik diri (dari diri sendiri, orang lain, atau lingkungan)",
+        "Mampu menyebutkan keuntungan berhubungan sosial (banyak teman, tidak kesepian, bisa diskusi, saling menolong) dan kerugian menarik diri",
+        "Mampu melakukan interaksi bertahap (perawat, perawat lain, klien lain, kelompok) dan mengungkapkan perasaannya setelah berinteraksi",
+        "Keluarga mampu menjelaskan dan mempraktikkan cara merawat klien menarik diri",
+        "Klien mampu menyebutkan manfaat/kerugian obat, nama, warna, dosis, efek terapi/samping, dan akibat berhenti minum obat tanpa konsultasi dokter"
+      ],
+      "interventions": [
+        "Bina hubungan saling percaya dengan komunikasi terapeutik dan kontrak interaksi yang jelas",
+        "Kaji orang terdekat dan tidak dekat serta diskusikan penyebab klien menarik diri/tidak mau bergaul",
+        "Diskusikan keuntungan berhubungan sosial dan kerugian menarik diri, beri pujian atas ungkapan klien",
+        "Observasi perilaku sosial, ajarkan cara berkenalan, bantu berkenalan bertahap (perawat lain, klien lain, kelompok), libatkan dalam TAK sosialisasi, dan masukkan ke jadwal harian",
+        "Diskusikan perasaan klien setelah berinteraksi dan beri pujian",
+        "Libatkan keluarga dalam memahami dan melatih interaksi sosial klien",
+        "Diskusikan dan pantau penggunaan obat secara teratur serta akibat berhenti minum obat tanpa konsultasi dokter"
+      ],
+      "rationale": [
+        "Kepercayaan klien memudahkan pendekatan dan tindakan keperawatan",
+        "Mengetahui penyebab menarik diri membantu menentukan mekanisme koping dan strategi intervensi yang tepat",
+        "Memahami manfaat berhubungan sosial dan kerugian menarik diri memotivasi klien untuk berinteraksi",
+        "Interaksi bertahap membuat klien merasakan langsung manfaat sosialisasi dan meningkatkan konsep diri",
+        "Keluarga merupakan sistem pendukung utama untuk meningkatkan rasa percaya diri klien"
+      ]
+    },
+    {
+      "diagnosis": "Gangguan persepsi sensori: halusinasi pendengaran dan penglihatan",
+      "goals": [
+        "TUM: Klien mampu mengontrol halusinasinya",
+        "TUK 1: Klien dapat membina hubungan saling percaya dengan perawat",
+        "TUK 2: Klien dapat mengenal halusinasinya",
+        "TUK 3: Klien dapat mengontrol halusinasinya",
+        "TUK 4: Klien dapat dukungan keluarga dalam mengontrol halusinasinya",
+        "TUK 5: Klien dapat memanfaatkan obat dengan baik"
+      ],
+      "evaluation_criteria": [
+        "Menunjukkan tanda percaya (ekspresi bersahabat, rasa senang, ada kontak mata, mau berjabat tangan, menyebutkan nama, menjawab salam, duduk berdampingan, bersedia mengungkapkan masalah)",
+        "Mampu menyebutkan jenis, isi, waktu, frekuensi, situasi/kondisi pencetus, serta perasaan dan respons saat mengalami halusinasi",
+        "Mampu menyebutkan tindakan yang biasa dilakukan, menyebutkan dan memperagakan cara baru mengontrol halusinasi (menghardik, minum obat teratur, bercakap-cakap, aktivitas terjadwal), serta mengikuti TAK",
+        "Keluarga menyetujui pertemuan dan mampu menjelaskan pengertian, tanda/gejala, proses terjadinya, serta cara merawat klien halusinasi",
+        "Mampu menyebutkan manfaat/kerugian obat, nama, warna, dosis, efek terapi/samping, dan mendemonstrasikan penggunaan obat dengan benar"
+      ],
+      "interventions": [
+        "Bina hubungan saling percaya dengan kontak sering dan singkat secara bertahap",
+        "Observasi perilaku terkait halusinasi; kaji dan diskusikan jenis, isi, waktu, frekuensi, situasi pencetus, perasaan, respons, dan dampak halusinasi tanpa membenarkan isi halusinasi",
+        "Identifikasi cara yang biasa dilakukan klien dan diskusikan cara adaptif mengontrol halusinasi: (1) menghardik, (2) minum obat secara teratur, (3) bercakap-cakap dengan orang lain, (4) melakukan aktivitas terjadwal",
+        "Bantu klien memilih, memperagakan, dan memasukkan cara mengontrol halusinasi ke jadwal harian; pantau dan beri pujian; anjurkan mengikuti TAK orientasi realita/stimulasi persepsi",
+        "Buat kontrak dengan keluarga dan edukasi cara merawat klien halusinasi di rumah serta waktu kontrol",
+        "Diskusikan dan pantau kepatuhan minum obat (manfaat, kerugian, nama, warna, dosis, efek terapi/samping, akibat putus obat)"
+      ],
+      "rationale": [
+        "Kepercayaan diperoleh melalui kontak yang sering dan sikap empati tidak menghakimi",
+        "Mengidentifikasi isi, waktu, situasi, dan perasaan membantu klien mengenali halusinasi dan memilih koping yang tepat",
+        "Cara baru memberikan pilihan adaptif karena halusinasi tidak dapat diputus sekaligus",
+        "Pemantauan dan pujian membangun kepercayaan diri klien untuk berlatih secara konsisten",
+        "Dukungan keluarga dan pemahaman obat mendukung keberhasilan program pengobatan optimal"
+      ]
+    }
+  ],
+  "source_pages": {
+    "case_narrative_bab3": [40, 53],
+    "assessment_form": [84, 99],
+    "care_plan": [100, 110]
+  },
+  "ocr_quality": "fair",
+  "notes": "Pohon masalah (p45 & p98, diverifikasi visual pada p45): Koping keluarga tidak efektif -> Regimen terapeutik tidak efektif (panah kiri) dan -> Harga diri rendah -> Isolasi sosial [berkotak/core problem] -> Gangguan persepsi sensori halusinasi -> Risiko perilaku kekerasan; cabang dari Isolasi sosial -> Defisit perawatan diri [cetak tebal/fokus utama asuhan] -> Risiko kerusakan integritas kulit. Terdapat beberapa salah ketik minor di naskah asli KTI: p45 menulis tanggal intervensi '20 maret 2017 sampai dengan 22 maret 2017' (seharusnya 20-22 April 2017 sesuai p47 & seluruh lampiran), p84 menulis pindah ke ruang Antareja '11 mei 2017' (seharusnya 11 April 2017 sesuai p40), dan p107 menulis TUM halusinasi sebagai 'mandiri dalam perawatan diri sendiri' (copy-paste dari DPD; pada BAB III p51 TUM halusinasi adalah 'klien mampu mengontrol halusinasinya').",
+  "review_status": "pending_human_review",
+  "training_permission": "not_cleared"
+}

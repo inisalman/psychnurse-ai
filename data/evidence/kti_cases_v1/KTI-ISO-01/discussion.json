@@ -1,0 +1,125 @@
+{
+  "case_id": "KTI-ISO-01",
+  "by_stage": {
+    "assessment": {
+      "theory_vs_case_gaps": [
+        "Pada Isolasi Sosial: sekitar 80% tanda dan gejala pada Tn. D sesuai teori Damaiyanti (2012) dan Sutejo (2013), dengan pencetus kehilangan hubungan/perceraian.",
+        "Pada Harga Diri Rendah Kronis: data subjektif (malu, tidak percaya diri pascaperceraian, merasa sulit bekerja tetap) dan objektif (menunduk, menghindari kontak mata, suara pelan) sesuai teori Damaiyanti (2012) dan Stuart (2016).",
+        "Pada Halusinasi Pendengaran: terdapat kesenjangan antara teori Keliat (2018) dan kondisi klien saat pengkajian; klien tidak menunjukkan tanda objektif seperti berbicara/tertawa sendiri, marah tanpa sebab, mencondongkan telinga, atau menutup telinga karena halusinasinya tidak sedang aktif saat wawancara."
+      ],
+      "supporting_factors": [
+        "Kondisi isolasi sosial klien sudah tidak akut dan klien dalam keadaan tenang serta kooperatif saat pengkajian.",
+        "Klien bersedia mengungkapkan pandangan terhadap dirinya, menggali aspek positif, dan menceritakan isi halusinasi yang pernah dialami.",
+        "Klien patuh minum obat secara teratur selama dirawat di RS.",
+        "Kerja sama, arahan, dan dukungan perawat ruangan serta tersedianya sarana tempat duduk yang nyaman untuk wawancara."
+      ],
+      "inhibiting_factors": [
+        "Keluarga klien tidak dapat ditemui sehingga sulit menggali riwayat dan kondisi klien secara lebih mendalam.",
+        "Saat wawancara klien sering menunduk dan berbicara dengan suara pelan.",
+        "Klien tidak menunjukkan tanda-tanda objektif halusinasi pendengaran saat pengkajian berlangsung."
+      ],
+      "solutions": [
+        "Bekerja sama dengan perawat ruangan dan menggali informasi lebih dalam langsung kepada klien.",
+        "Meningkatkan frekuensi komunikasi dan motivasi harian oleh perawat ruangan untuk klien dengan harga diri rendah.",
+        "Mempertahankan bina hubungan saling percaya (BHSP) dan meminta bantuan perawat ruangan bila mengalami kesulitan."
+      ]
+    },
+    "diagnosis": {
+      "theory_vs_case_gaps": [
+        "Tiga diagnosis utama yang ditegakkan (Isolasi Sosial sebagai masalah utama, Harga Diri Rendah Kronis sebagai penyebab, dan GPS: Halusinasi Pendengaran sebagai akibat) telah memenuhi >80% data mayor sesuai SDKI (PPNI, 2016).",
+        "Meskipun saat pengkajian klien tidak menunjukkan tanda halusinasi aktif (berkat kepatuhan minum obat), diagnosis halusinasi pendengaran tetap diangkat karena riwayat halusinasi dapat kambuh kembali terutama saat klien menyendiri di kamar."
+      ],
+      "supporting_factors": [
+        "Data pengkajian memenuhi batasan karakteristik/data mayor sesuai SDKI sehingga memudahkan penegakan diagnosis.",
+        "Adanya arahan yang baik dari perawat ruangan dalam menentukan diagnosis keperawatan."
+      ],
+      "inhibiting_factors": [
+        "Keterbatasan waktu interaksi dengan klien (pada diagnosis Isolasi Sosial).",
+        "Tidak tampak tanda objektif halusinasi pendengaran saat berkomunikasi dengan penulis.",
+        "Tidak ditemukan faktor penghambat pada penegakan diagnosis Harga Diri Rendah Kronis."
+      ],
+      "solutions": [
+        "Meningkatkan kerja sama antara perawat ruangan dan mahasiswa dalam merumuskan diagnosis dan berbagi informasi perkembangan klien saat mahasiswa tidak berada di ruangan."
+      ]
+    },
+    "planning": {
+      "theory_vs_case_gaps": [
+        "Perencanaan untuk Isolasi Sosial dan Harga Diri Rendah Kronis sesuai dengan teori Fitria (2010), SIKI (PPNI, 2018), dan standar ruang rawat tanpa kesenjangan.",
+        "Pada Halusinasi Pendengaran terdapat kesenjangan antara teori dan praktik: penulis tidak memasukkan intervensi bercakap-cakap dan aktivitas terjadwal sebagai latihan baru karena klien sudah mengetahui cara tersebut, sehingga penulis hanya mengevaluasi pengetahuan dan pelaksanaannya."
+      ],
+      "supporting_factors": [
+        "Tersedianya standar/prosedur tetap asuhan keperawatan ruangan dan strategi pelaksanaan (SP) yang sesuai intervensi.",
+        "Dukungan perawat penanggung jawab ruangan, program TAK yang sudah terencana dengan baik, serta klien yang sudah mengetahui obatnya dan mudah diarahkan melakukan kegiatan sesuai kemampuan."
+      ],
+      "inhibiting_factors": [
+        "Tidak ditemukan faktor penghambat pada tahap perencanaan keperawatan untuk ketiga diagnosis."
+      ],
+      "solutions": [
+        "Memanfaatkan standar intervensi ruangan, SP terstruktur, dan program TAK yang tersedia."
+      ]
+    },
+    "implementation": {
+      "theory_vs_case_gaps": [
+        "Strategi pelaksanaan (SP) untuk pasien pada ketiga diagnosis terlaksana sesuai rencana (SP 1–3 Isolasi Sosial, SP 1–2 Harga Diri Rendah Kronis, SP 1–2 Halusinasi Pendengaran).",
+        "Strategi pelaksanaan (SP) keluarga tidak dapat dilakukan secara efektif karena keluarga tidak berkunjung (atau hanya berkunjung satu kali) selama masa perawatan."
+      ],
+      "supporting_factors": [
+        "Dokumentasi ruangan yang jelas sebagai pedoman praktik dan arahan perawat ruangan.",
+        "Klien bersikap kooperatif dan mampu mempraktikkan aspek positif selama dirawat.",
+        "Tersedianya fasilitas pendukung seperti taman ruangan untuk mendukung interaksi."
+      ],
+      "inhibiting_factors": [
+        "Keluarga tidak menjenguk klien sehingga edukasi dan pelibatan keluarga dalam implementasi tidak terlaksana."
+      ],
+      "solutions": [
+        "Bekerja sama dengan perawat ruangan untuk menghubungi keluarga klien."
+      ]
+    },
+    "evaluation": {
+      "theory_vs_case_gaps": [
+        "Hasil evaluasi Isolasi Sosial dan Harga Diri Rendah Kronis sesuai kriteria teori Keliat (2018) dan Keliat & Akemat (2018); masalah dinilai teratasi namun tetap memerlukan latihan lanjutan agar konsisten.",
+        "Pada Halusinasi Pendengaran, evaluasi menunjukkan klien mempraktikkan menghardik dan minum obat teratur, tetapi tidak mempraktikkan cara bercakap-cakap dan aktivitas terjadwal secara khusus untuk halusinasi (hanya dievaluasi pemahamannya); masalah dinilai teratasi namun tetap perlu dipantau karena dapat muncul sewaktu-waktu."
+      ],
+      "supporting_factors": [
+        "Klien mampu mengikuti instruksi dan melatih implementasi yang diberikan oleh penulis dan perawat ruangan.",
+        "Dukungan aktif dari perawat penanggung jawab ruangan dalam pemantauan klien."
+      ],
+      "inhibiting_factors": [
+        "Pada Isolasi Sosial, klien sudah mampu berkomunikasi bila diajak, tetapi masih kesulitan memulai pembicaraan secara mandiri.",
+        "Tidak ditemukan hambatan pada evaluasi Harga Diri Rendah Kronis dan Halusinasi Pendengaran karena klien kooperatif."
+      ],
+      "solutions": [
+        "Berkolaborasi dengan perawat penanggung jawab klien untuk memantau perkembangan, memotivasi latihan harian, dan mengevaluasi kemampuan klien secara berkelanjutan."
+      ]
+    }
+  },
+  "conclusions": [
+    "Pengkajian pada Tn. D dilakukan melalui wawancara, observasi perilaku, informasi perawat ruangan, dan telaah rekam medis dengan menerapkan BHSP sehingga terbentuk rasa percaya.",
+    "Tiga diagnosis prioritas yang ditegakkan mengacu pada SDKI adalah Isolasi Sosial (masalah utama), Harga Diri Rendah Kronis, dan Gangguan Persepsi Sensori: Halusinasi Pendengaran (catatan: pada BAB V tertulis terbalik peran akibat/penyebab antara HDR dan halusinasi dibanding BAB IV dan pohon masalah).",
+    "Perencanaan keperawatan disusun sesuai ketentuan dan standar asuhan keperawatan klien jiwa.",
+    "Implementasi dilaksanakan selama 3 hari (9–11 April 2019) untuk ketiga diagnosis utama sesuai rencana keperawatan.",
+    "Evaluasi pada 11 April 2019 menunjukkan pencapaian sesuai implementasi yang diberikan dengan dukungan klien yang kooperatif serta peran serta perawat ruangan."
+  ],
+  "recommendations": [
+    "Bagi penulis/mahasiswa: melakukan pengkajian lebih mendalam untuk memastikan masalah utama yang aktual dan dominan, melibatkan keluarga dalam pengkajian dan perawatan guna mencegah readmisi, serta berkolaborasi dengan tim kesehatan lain.",
+    "Bagi perawat ruangan: memperlakukan klien secara manusiawi, memperhatikan kebutuhan psikologis, meningkatkan frekuensi kontak dan penerapan SP, menyelenggarakan TAK sesuai gangguan klien, serta rutin mengevaluasi kemampuan yang telah dilatih.",
+    "Bagi institusi pendidikan: memperbanyak dan memperbarui referensi buku keperawatan jiwa sesuai perkembangan ilmu terkini.",
+    "Bagi wahana praktik (RS): menjadikan laporan kasus sebagai masukan evaluasi untuk perbaikan metode dan konsep pembelajaran praktik mahasiswa."
+  ],
+  "simulation_relevant_insights": [
+    "Profil klien realistis (Tn. D, 27 th, duda pascaperceraian 2014): menarik diri bukan karena bermusuhan, melainkan merasa lebih aman/tenang sendiri, malu atas penyakitnya, dan pesimis soal pekerjaan tetap.",
+    "Pola perilaku khas saat wawancara awal: kooperatif dan menjawab pertanyaan dengan nyambung/koheren, tetapi suara pelan dan lambat, afek datar, sering menunduk, menghindari kontak mata, dan sulit memulai pembicaraan.",
+    "Perhatian mudah teralih oleh stimulus sekitar (misalnya saat ditegur teman sekamar atau makanan datang), sehingga perawat perlu mengarahkan fokus kembali dengan lembut.",
+    "Kepatuhan obat di RS baik, tetapi di rumah sering putus obat saat merasa sudah sembuh dan tidak memahami fungsi tiap obat — pola klasik penyebab kekambuhan (readmisi).",
+    "Respon terhadap SP bertahap positif: setelah BHSP dan validasi empatik, klien mau menyebutkan keuntungan/kerugian berinteraksi, mempraktikkan perkenalan bertahap (1 orang → 2–3 orang → >3 orang), dan antusias menggali hobi/kemampuan positif (menggambar 3D dan senam pagi).",
+    "Hambatan komunikasi yang persisten: meski di hari ke-3 kontak mata membaik dan klien mau ikut senam/mengobrol, memulai percakapan secara inisiatif tetap menjadi tantangan yang memerlukan motivasi berulang.",
+    "Gejala halusinasi (suara orang berteriak kiamat dan menangis) muncul saat diam menyendiri; pada fase tenang tidak ada tanda objektif yang mencolok, sehingga perawat harus menggali secara verbal tanpa menghakimi."
+  ],
+  "source_pages": {
+    "bab4": [52, 76],
+    "bab5": [77, 79]
+  },
+  "text_normalization": "paraphrase",
+  "review_status": "pending_human_review",
+  "training_permission": "not_cleared"
+}

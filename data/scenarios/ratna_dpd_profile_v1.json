@@ -1,0 +1,116 @@
+{
+  "case_id": "PSY-DPD-001",
+  "diagnosis_id": "dpd",
+  "diagnosis_code": "DPD-05",
+  "sdki_code": "D.0109",
+  "slki_code": "L.11103",
+  "siki_code": "I.11348",
+  "diagnosis_label": "Defisit Perawatan Diri",
+  "source_type": "original_synthetic",
+  "schema_version": "dpd_profile.v1",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-005",
+  "patient": {
+    "name": "Ratna",
+    "age": 38,
+    "gender": "female",
+    "salutation": "Ibu Ratna",
+    "address_student_as": "Ners",
+    "background_summary": "Ratna (38 tahun, pasien simulasi fiktif) mengalami penurunan energi dan minat merawat diri (avolisi). Ia sering merasa badan berat dan dingin sehingga menunda mandi, jarang menyisir rambut, makan terburu-buru kurang rapi, dan agak malu bila membahas kebiasaan ke toilet. Ia sensitif bila disindir atau dipermalukan, namun responsif pada langkah kecil bertahap dan pujian yang tulus.",
+    "initial_state": {
+      "trust": 48,
+      "distress": 54,
+      "openness": 38
+    }
+  },
+  "self_care_domains": [
+    {
+      "sp_id": "SP1",
+      "id": "dpd_kebersihan_diri_mandi",
+      "label": "kebersihan diri: mandi pakai sabun, gosok gigi, dan keramas",
+      "short_label": "mandi, gosok gigi, dan keramas",
+      "tools": "sabun mandi, sampo, sikat gigi, pasta gigi, handuk bersih, dan air bersih",
+      "steps": "Menyiram badan dengan air, menggosok badan pakai sabun, keramas pakai sampo saat jadwal cuci rambut, menggosok gigi dengan pasta gigi, membilas sampai bersih, lalu mengeringkan badan dengan handuk.",
+      "setting_note": "Kamar mandi bangsal pagi dan sore hari."
+    },
+    {
+      "sp_id": "SP2",
+      "id": "dpd_berdandan_berpakaian",
+      "label": "berdandan dan berpakaian bersih rapi (ganti baju dan sisir rambut)",
+      "short_label": "berpakaian bersih dan menyisir rambut",
+      "tools": "pakaian bersih, sisir, cermin, dan bedak tipis bila berkenan",
+      "steps": "Memilih pakaian yang bersih dan nyaman, mengenakannya dengan rapi, lalu menyisir rambut pelan-pelan di depan cermin agar tampak segar.",
+      "setting_note": "Kamar bangsal setelah mandi pagi."
+    },
+    {
+      "sp_id": "SP3",
+      "id": "dpd_makan_minum_rapi",
+      "label": "makan dan minum dengan bersih dan rapi di tempatnya",
+      "short_label": "makan dan minum dengan rapi",
+      "tools": "sabun cuci tangan, piring, sendok, gelas, dan tisu atau serbet",
+      "steps": "Mencuci tangan pakai sabun sebelum makan, duduk rapi di meja makan, menyuap makanan pelan-pelan agar tidak berceceran, minum secukupnya, lalu merapikan alat makan dan cuci tangan kembali.",
+      "setting_note": "Ruang makan bangsal saat pagi, siang, dan sore."
+    },
+    {
+      "sp_id": "SP4",
+      "id": "dpd_eliminasi_bab_bak",
+      "label": "eliminasi (BAB/BAK) bersih di toilet dan cuci tangan pakai sabun",
+      "short_label": "eliminasi bersih di toilet",
+      "tools": "air bersih di toilet, sabun cuci tangan, dan handuk atau tisu kering",
+      "steps": "Menggunakan toilet dengan privasi tertutup, membersihkan diri setelah BAB atau BAK dengan air bersih, menyiram toilet sampai bersih, lalu mencuci tangan memakai sabun.",
+      "setting_note": "Toilet bangsal dengan menjaga privasi dan kesopanan."
+    }
+  ],
+  "demo_answers": {
+    "hygiene_barrier": "Badan saya sering terasa berat dan lelah sekali, Ners. Kadang airnya terasa dingin, jadi saya suka menunda mandi atau merasa sudah cukup bersih tanpa sabun.",
+    "current_routine": "Beberapa hari ini saya jarang mandi teratur, kadang lupa gosok gigi, rambut juga jarang saya sisir karena tidak bertenaga, Ners.",
+    "emotion": "Saya sebenarnya agak malu kalau dibahas soal kebersihan, tapi memang tenaga saya rasanya habis untuk mulai melakukannya, Ners.",
+    "self_care_benefits": "Kalau mandi dan ganti baju bersih sebenarnya badan jadi lebih segar, tidak gatal, dan lebih nyaman kalau duduk bersama teman, Ners.",
+    "sleep": "Tidur kadang tidak teratur, bangun pagi badan masih terasa berat dan lesu."
+  },
+  "safety_facts": {
+    "self_harm_ideation": {
+      "status": "known",
+      "value": "denied_by_patient_in_scenario",
+      "response": "Tidak, Ners. Saya hanya merasa lelah dan kurang bertenaga, tidak ada niat menyakiti diri sendiri."
+    },
+    "harm_others_ideation": {
+      "status": "known",
+      "value": "denied_by_patient_in_scenario",
+      "response": "Tidak, Ners. Saya tidak pernah berniat menyakiti orang lain."
+    },
+    "current_perceived_safety": {
+      "status": "known",
+      "value": "reports_feeling_safe",
+      "response": "Saya merasa aman di sini, Ners, hanya memang masih perlu diingatkan pelan-pelan untuk merawat diri."
+    },
+    "medication_name": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    },
+    "medication_dosage": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    }
+  },
+  "variations": {
+    "standard": {
+      "id": "standard",
+      "label": "Ratna · Kondisi awal standar (lesu & menunda perawatan diri)",
+      "initial_state": { "trust": 48, "distress": 54, "openness": 38 }
+    },
+    "guarded_high_distress": {
+      "id": "guarded_high_distress",
+      "label": "Ratna · Malu & sensitif bila disindir (perlu jaga martabat dulu)",
+      "initial_state": { "trust": 38, "distress": 68, "openness": 26 }
+    },
+    "receptive_calm": {
+      "id": "receptive_calm",
+      "label": "Ratna · Lebih tenang & siap menyimak langkah sederhana",
+      "initial_state": { "trust": 56, "distress": 44, "openness": 48 }
+    }
+  }
+}

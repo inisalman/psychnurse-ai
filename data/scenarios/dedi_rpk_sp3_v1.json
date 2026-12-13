@@ -1,0 +1,100 @@
+{
+  "schema_version": "rpk_sp.v1",
+  "diagnosis_id": "rpk",
+  "diagnosis_code": "RPK-06",
+  "sdki_code": "D.0146",
+  "sp_id": "SP3",
+  "skill_id": "rpk_kontrol_verbal_asertif",
+  "profile_id": "PSY-RPK-001",
+  "profile_version": "1.0",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-007",
+  "source_ids": ["SRC-RPK-001", "SRC-RPK-002", "SRC-RPK-003", "SRC-RPK-005"],
+  "evidence_ids": ["EV-RPK-001", "EV-RPK-006", "EV-RPK-008", "EV-RPK-009"],
+  "briefing": {
+    "title": "SP3 Dedi (RPK): evaluasi jadwal dan latihan kontrol verbal asertif (meminta, menolak, menyatakan kesal sopan)",
+    "setting": "Ruang konseling tenang bangsal jiwa. Dedi, laki-laki 31 tahun, pasien simulasi fiktif dengan Risiko Perilaku Kekerasan (SDKI D.0146).",
+    "student_role": "Evaluasi rencana SP1–SP2, jelaskan 3 bentuk komunikasi verbal asertif (meminta baik-baik, menolak baik-baik, mengungkapkan rasa kesal secara sopan memakai kalimat saya tanpa membentak), pandu role-play verbal, beri pujian realistis, evaluasi perasaan, dan perbarui jadwal.",
+    "patient_summary": "Dedi biasanya langsung meninggikan suara saat merasa dipotong bicara. Ia terbantu dengan latihan kalimat asertif konkret agar bisa menyampaikan rasa kesal tanpa membentak.",
+    "goals": [
+      "Mengevaluasi rencana jadwal SP1–SP2 secara tenang.",
+      "Menjelaskan dan melatih role-play verbal 3 cara komunikasi asertif (meminta, menolak, dan menyatakan kesal dengan sopan).",
+      "Memberi pujian realistis, mengevaluasi perasaan, dan memperbarui rencana jadwal."
+    ],
+    "out_of_scope": [
+      "Memprovokasi atau meremehkan cara bicara pasien.",
+      "Mengklaim emosi pasien langsung terkendali 100% di semua situasi.",
+      "Menyebut atau mengarang nama maupun dosis obat."
+    ]
+  },
+  "initial_conditions": {
+    "entry_mode_direct_demo": true,
+    "lifecycle": "active",
+    "relationship_memory": [],
+    "state": { "trust": 50, "distress": 54, "openness": 42, "lifecycle": "active", "dismissals": 0, "repair_steps": 0 }
+  },
+  "target_activity": {
+    "id": "rpk_kontrol_verbal_asertif",
+    "label": "kontrol verbal secara asertif (meminta baik-baik, menolak baik-baik, dan mengungkapkan kesal dengan sopan)",
+    "short_label": "komunikasi verbal asertif",
+    "steps": "Menyampaikan permintaan dengan kata tolong, menolak dengan sopan, atau menyatakan rasa kesal memakai kalimat saya tanpa membentak atau menghina."
+  },
+  "facts": [
+    {"id": "name", "status": "known", "prompt": "Nama pasien", "value": "Dedi"},
+    {"id": "prior_schedule_status", "status": "known", "prompt": "Status rencana SP1-SP2", "value": "Rencana napas dalam dan batas aman pukul bantal sudah dibahas untuk diingat bertahap"},
+    {"id": "target_activity_sp3", "status": "known", "prompt": "Latihan SP3", "value": "Komunikasi verbal asertif (meminta baik-baik, menolak sopan, mengungkapkan rasa kesal tenang)"},
+    {"id": "activity_execution_status", "status": "known", "prompt": "Status pelaksanaan fisik", "value": "discussed_not_performed"},
+    {"id": "medication_name", "status": "unassessed", "prompt": "Nama obat medis", "value": null, "response_policy": "scenario_review"}
+  ],
+  "assessment_dimensions": [
+    {"id": "evaluasi_jadwal_sebelumnya", "student_action": "Mengevaluasi rencana SP1–SP2.", "patient_evidence": "Dedi menyampaikan rencana sebelumnya masih terus diingat."},
+    {"id": "kesiapan_komunikasi_asertif", "student_action": "Menggali situasi sulit saat harus menyampaikan rasa kesal tanpa membentak.", "patient_evidence": "Dedi menyebut paling sulit bicara tenang ketika pembicaraannya dipotong."}
+  ],
+  "practice": {
+    "activity_id": "rpk_kontrol_verbal_asertif",
+    "verbal_demonstration_expected": "Dedi mempraktikkan kalimat asertif sopan untuk meminta, menolak, atau mengungkapkan rasa kesal tanpa membentak.",
+    "physical_execution_policy": "not_evaluable"
+  },
+  "closure": {
+    "student_closure_cues": ["sampai di sini", "akhiri sesi", "cukupkan", "sampai jumpa"],
+    "patient_stop_policy": "Jika diprovokasi atau dibentak, Dedi dapat meminta mengakhiri sesi."
+  },
+  "rubric": {
+    "communication": {
+      "verbal_deescalation": {"description": "Menjaga sikap tenang dan menjadi contoh komunikasi asertif."},
+      "empathy": {"description": "Memvalidasi bahwa berbicara tenang saat kesal memang butuh latihan."},
+      "realistic_praise": {"description": "Memberi pujian konkret atas kalimat asertif pasien."},
+      "respects_refusal": {"description": "Menghormati bila pasien belum siap mencoba role-play."}
+    },
+    "sp_execution": {
+      "assessment": {"description": "Mengevaluasi rencana SP1–SP2 dan situasi komunikasi pemicu."},
+      "explanation": {"description": "Menjelaskan 3 cara komunikasi verbal asertif (meminta, menolak, menyatakan kesal baik-baik)."},
+      "offer": {"description": "Menawarkan role-play verbal tanpa memaksa."},
+      "willingness": {"description": "Kesediaan pasien (willing / declined / not_offered)."},
+      "practice": {"description": "Demonstrasi verbal kalimat asertif dan/atau pembaruan rencana jadwal."},
+      "physical_execution": {"description": "Penerapan nyata di luar sesi percakapan.", "fixed_status": "not_evaluable"},
+      "evaluation": {"description": "Mengevaluasi perasaan pasien setelah latihan verbal/rencana."}
+    }
+  },
+  "sample_debrief": {
+    "practice_status": "practiced_and_planned_not_performed",
+    "next_attempt_suggestion": {
+      "action": "Beri contoh konkret ketiga bentuk kalimat asertif (meminta, menolak, mengungkapkan kesal sopan) lalu apresiasi usaha pasien saat berlatih.",
+      "targets_criterion": "realistic_praise"
+    }
+  },
+  "example_transcripts": [
+    {
+      "id": "rpk-sp3-full-1",
+      "title": "Alur lengkap SP3 RPK komunikasi verbal asertif",
+      "turns": [
+        {"user": "Selamat pagi Mas Dedi, bagaimana rencana latihan fisik dari pertemuan sebelumnya?", "patient": "Pagi, Ners. Masih saya ingat, pelan-pelan saya coba biasakan."},
+        {"user": "Sekarang kita latih cara verbal yang baik-baik ya Mas: meminta dengan tolong, menolak dengan sopan, atau mengungkapkan kesal dengan kalimat saya tanpa membentak. Mau kita coba praktikkan satu kalimat?", "patient": "Baik, Ners, saya mau coba latihan kalimat mengungkapkan kesal dengan sopan."},
+        {"user": "Silakan coba Mas ucapkan seolah sedang kesal karena pembicaraan dipotong.", "patient": "Permisi, saya sedang merasa kesal karena dipotong saat bicara; tolong beri saya waktu sebentar supaya kita bisa bicara tenang."},
+        {"user": "Bagus sekali Mas Dedi, kalimatnya tegas tapi tetap sopan dan tidak membentak. Bagaimana perasaan Mas sekarang dan mau kita masukkan ke rencana jadwal?", "patient": "Terima kasih, Ners. Ternyata lebih enak didengar kalau disampaikan baik-baik seperti itu, boleh kita masukkan ke rencana jadwal."}
+      ],
+      "expected_debrief": {"practice_status": "practiced_and_planned_not_performed"}
+    }
+  ]
+}

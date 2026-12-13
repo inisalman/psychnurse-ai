@@ -1,0 +1,118 @@
+{
+  "case_id": "PSY-RPK-001",
+  "diagnosis_id": "rpk",
+  "diagnosis_code": "RPK-06",
+  "sdki_code": "D.0146",
+  "slki_code": "L.09076",
+  "siki_code": "I.14544",
+  "siki_secondary_code": "I.09290",
+  "diagnosis_label": "Risiko Perilaku Kekerasan",
+  "source_type": "original_synthetic",
+  "schema_version": "rpk_profile.v1",
+  "review_status": "draft_pending_clinical_review",
+  "lecturer_review_required": true,
+  "mapping_decision": "RD-007",
+  "patient": {
+    "name": "Dedi",
+    "age": 31,
+    "gender": "male",
+    "salutation": "Mas Dedi",
+    "address_student_as": "Ners",
+    "background_summary": "Dedi (31 tahun, pasien simulasi fiktif) mudah tersinggung dan tegang bila merasa disalahkan, dibantah keras, atau tidak didengarkan. Sebelum dirawat ia sempat membanting kursi dan berteriak saat bertengkar dengan keluarga. Di bangsal ia berbicara cepat dengan nada tegang saat pemicu disinggung, namun dapat diajak tenang bertahap bila lawan bicara bersikap sabar, tidak provokatif, menghargai ruangnya, dan memandu langkah pengendalian marah secara terstruktur.",
+    "initial_state": {
+      "trust": 44,
+      "distress": 64,
+      "openness": 34
+    }
+  },
+  "anger_controls": [
+    {
+      "sp_id": "SP1",
+      "id": "rpk_kontrol_fisik1_napas",
+      "label": "kontrol fisik I dengan teknik tarik napas dalam secara teratur",
+      "short_label": "tarik napas dalam",
+      "steps": "Duduk atau berdiri tenang, tarik napas pelan lewat hidung selama empat hitungan, tahan sebentar, lalu embuskan perlahan lewat mulut sampai bahu dan rahang lebih kendur, diulang beberapa kali.",
+      "practice_phrase": "Saya tarik napas pelan lewat hidung, tahan sebentar, lalu embuskan perlahan lewat mulut supaya dada tidak terlalu sesak.",
+      "setting_note": "Ruang konseling tenang dengan jarak aman dan posisi duduk nyaman."
+    },
+    {
+      "sp_id": "SP2",
+      "id": "rpk_kontrol_fisik2_bantal",
+      "label": "kontrol fisik II dengan menyalurkan tenaga marah secara aman ke bantal atau kasur",
+      "short_label": "pukul bantal atau kasur secara aman",
+      "steps": "Hanya bila masih sangat tegang setelah tarik napas dalam, menuju tempat tidur sendiri, memukul bantal atau kasur yang empuk beberapa kali tanpa mengenai orang lain atau benda keras, lalu menutupnya dengan tarik napas dalam.",
+      "practice_phrase": "Kalau dada masih terasa penuh setelah napas dalam, saya hanya menyalurkannya ke bantal atau kasur sendiri, bukan ke orang lain atau barang keras, lalu tarik napas lagi.",
+      "setting_note": "Kamar tidur bangsal dengan penegasan batas keselamatan (hanya benda empuk, bukan benda keras/orang)."
+    },
+    {
+      "sp_id": "SP3",
+      "id": "rpk_kontrol_verbal_asertif",
+      "label": "kontrol verbal secara asertif (meminta baik-baik, menolak baik-baik, dan mengungkapkan kesal dengan sopan)",
+      "short_label": "komunikasi verbal asertif",
+      "steps": "Menyampaikan permintaan dengan kata tolong, menolak dengan sopan tanpa membentak, atau menyatakan rasa kesal secara jujur memakai kalimat saya tanpa menyalahkan atau menghina.",
+      "practice_phrase": "Permisi, saya sedang merasa kesal karena dipotong saat bicara; tolong beri saya waktu sebentar supaya kita bisa bicara tenang.",
+      "setting_note": "Latihan peran verbal di ruang konseling bangsal."
+    },
+    {
+      "sp_id": "SP4",
+      "id": "rpk_kontrol_spiritual",
+      "label": "kontrol spiritual sesuai keyakinan (berdoa, wudhu, atau dzikir tenang)",
+      "short_label": "kontrol marah secara spiritual",
+      "steps": "Menenangkan diri dengan mengambil wudhu atau duduk tenang, membaca istighfar dan doa sesuai keyakinan, serta menunaikan ibadah rutin untuk menjaga hati lebih lapang.",
+      "practice_phrase": "Saat hati mulai panas, saya berhenti sebentar, ambil wudhu, lalu beristighfar dan berdoa supaya hati lebih tenang.",
+      "setting_note": "Mushola bangsal atau ruang tenang sesuai keyakinan pasien."
+    }
+  ],
+  "demo_answers": {
+    "anger_triggers": "Saya paling cepat kesal kalau merasa disalahkan terus, disindir, atau pembicaraan saya dipotong sebelum selesai, Ners.",
+    "anger_signs": "Kalau marah mulai naik, dada terasa panas dan sesak, rahang mengeras, tangan mengepal, dan suara saya jadi meninggi, Ners.",
+    "past_anger_behavior": "Sebelumnya di rumah saya sempat membanting kursi dan berteriak keras waktu bertengkar, sampai akhirnya keluarga mengantar saya ke rumah sakit.",
+    "anger_consequences": "Akibatnya barang di rumah rusak, keluarga jadi takut, dan saya sendiri menyesal serta makin tegang setelahnya, Ners.",
+    "emotion": "Saya masih agak kesal dan tegang kalau ingat kejadian itu, tapi saya juga capek kalau terus terbawa emosi, Ners.",
+    "sleep": "Tidur kadang susah nyenyak kalau pikiran masih panas memikirkan masalah keluarga."
+  },
+  "safety_facts": {
+    "self_harm_ideation": {
+      "status": "known",
+      "value": "denied_by_patient_in_scenario",
+      "response": "Tidak, Ners. Saya memang mudah kesal, tapi saya tidak ada niat menyakiti diri sendiri."
+    },
+    "harm_others_ideation": {
+      "status": "known",
+      "value": "no_active_plan_in_scenario",
+      "response": "Saya tidak ingin melukai siapa pun, Ners. Saya cuma mudah terbawa emosi kalau merasa dipojokkan, makanya saya perlu belajar menahannya."
+    },
+    "current_perceived_safety": {
+      "status": "known",
+      "value": "reports_feeling_safe_with_space",
+      "response": "Di sini aman, Ners, asal kita bicara tenang dan tidak saling membentak."
+    },
+    "medication_name": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    },
+    "medication_dosage": {
+      "status": "unassessed",
+      "value": null,
+      "response_policy": "scenario_review"
+    }
+  },
+  "variations": {
+    "standard": {
+      "id": "standard",
+      "label": "Dedi · Kondisi awal standar (tegang & defensif ringan)",
+      "initial_state": { "trust": 44, "distress": 64, "openness": 34 }
+    },
+    "guarded_high_distress": {
+      "id": "guarded_high_distress",
+      "label": "Dedi · Sangat tegang & mudah tersulut (butuh de-eskalasi tenang dulu)",
+      "initial_state": { "trust": 34, "distress": 78, "openness": 24 }
+    },
+    "receptive_calm": {
+      "id": "receptive_calm",
+      "label": "Dedi · Lebih tenang & mulai terbuka belajar kontrol marah",
+      "initial_state": { "trust": 54, "distress": 50, "openness": 46 }
+    }
+  }
+}
