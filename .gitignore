@@ -22,3 +22,5 @@ data/local_demo/
 *.gguf
 reports/colab_bundle/
 reports/**/llama-server.log
+docs/PPT_DRAFT_FINAL_PROJECT.md
+docs/PROPOSAL_BOOTCAMP_BATCH14.md
