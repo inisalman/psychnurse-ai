@@ -1,0 +1,49 @@
+FROM ghcr.io/ggml-org/llama.cpp:server
+
+ENV MODEL_URL="https://huggingface.co/salmanid/psychnurse-student-qwen3-1.7b-all7-v1/resolve/main/student-qwen3-1.7b-all7-v1-Q4_K_M.gguf" \
+    MODEL_PATH="/models/student-qwen3-1.7b-all7-v1-Q4_K_M.gguf" \
+    LLAMA_ARG_ALIAS="student-qwen3-1.7b-all7-v1" \
+    LLAMA_ARG_HOST="0.0.0.0" \
+    LLAMA_ARG_PORT="8081" \
+    LLAMA_ARG_THREADS="3" \
+    LLAMA_ARG_CTX_SIZE="2048" \
+    LLAMA_ARG_N_PARALLEL="1"
+
+RUN cat <<'EOF' > /app/start-llama.sh
+#!/bin/sh
+set -eu
+
+mkdir -p "$(dirname "$MODEL_PATH")"
+rm -f "$(dirname "$MODEL_PATH")"/*.downloadInProgress
+
+need_download=1
+if [ -f "$MODEL_PATH" ]; then
+  size=$(wc -c < "$MODEL_PATH" | tr -d ' ')
+  if [ "${size:-0}" -ge 1000000000 ]; then
+    echo "[start-llama] Using cached model: $MODEL_PATH ($size bytes)"
+    need_download=0
+  else
+    echo "[start-llama] Removing incomplete model ($size bytes): $MODEL_PATH"
+    rm -f "$MODEL_PATH"
+  fi
+fi
+
+if [ "$need_download" -eq 1 ]; then
+  tmp_path="${MODEL_PATH}.tmp"
+  rm -f "$tmp_path"
+  echo "[start-llama] Downloading model via curl from $MODEL_URL ..."
+  curl -fSL --retry 5 --retry-delay 3 --connect-timeout 30 -o "$tmp_path" "$MODEL_URL"
+  mv "$tmp_path" "$MODEL_PATH"
+  echo "[start-llama] Download complete: $(ls -lh "$MODEL_PATH")"
+fi
+
+unset LLAMA_ARG_HF_REPO LLAMA_ARG_HF_FILE
+exec /app/llama-server -m "$MODEL_PATH"
+EOF
+
+RUN chmod +x /app/start-llama.sh
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
+  CMD curl -fsS "http://127.0.0.1:${LLAMA_ARG_PORT}/health" >/dev/null || exit 1
+
+ENTRYPOINT ["/app/start-llama.sh"]
