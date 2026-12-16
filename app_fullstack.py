@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -43,7 +44,38 @@ def _extract_token(headers) -> str | None:
     return None
 
 
-def make_fullstack_handler(store: FullStackStore, *, mode_label: str = "DETERMINISTIC RULES BASELINE", demo_seeded: bool = False):
+def _normalize_origin_host(value: str) -> str:
+    raw = (value or "").strip()
+    if not raw:
+        return ""
+    if "://" in raw:
+        return urlparse(raw).netloc.strip().lower()
+    return raw.rstrip("/").lower()
+
+
+def make_fullstack_handler(
+    store: FullStackStore,
+    *,
+    mode_label: str = "DETERMINISTIC RULES BASELINE",
+    demo_seeded: bool = False,
+    allowed_origins: frozenset[str] = frozenset(),
+    sim_status: dict | None = None,
+):
+    diagnoses_catalog = list_diagnosis_catalog(SP_SPECS, PROFILE, CASE_VARIATIONS)
+    playground_sim_status = sim_status or {
+        "connected": True,
+        "ok": True,
+        "service": "psychnurse-fullstack",
+        "mode": mode_label,
+        "llm_enabled": False,
+        "llm_model": None,
+        "allowed_sps": ["SP1", "SP2", "SP3", "SP4"],
+        "supported_diagnoses": [d["id"] for d in diagnoses_catalog],
+        "supported_profiles": [d["profile_id"] for d in diagnoses_catalog],
+        "diagnoses": diagnoses_catalog,
+        "rewrite_sp_core": False,
+    }
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):
             # Keep test output clean while still usable in server mode if overridden
@@ -95,11 +127,16 @@ def make_fullstack_handler(store: FullStackStore, *, mode_label: str = "DETERMIN
         def _require_user(self) -> dict:
             return store.authenticate_token(_extract_token(self.headers))
 
+        def _is_https(self) -> bool:
+            return (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower() == "https"
+
         def _cookie_value(self, token: str) -> str:
-            return f"{COOKIE_NAME}={token}; HttpOnly; SameSite=Lax; Path=/"
+            secure = "; Secure" if self._is_https() else ""
+            return f"{COOKIE_NAME}={token}; HttpOnly; SameSite=Lax; Path=/{secure}"
 
         def _clear_cookie_value(self) -> str:
-            return f"{COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"
+            secure = "; Secure" if self._is_https() else ""
+            return f"{COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0{secure}"
 
         def _handle_exception(self, exc: Exception):
             if isinstance(exc, AuthError):
@@ -119,10 +156,16 @@ def make_fullstack_handler(store: FullStackStore, *, mode_label: str = "DETERMIN
             path = parsed.path.rstrip("/") or "/"
             query = parse_qs(parsed.query)
             try:
+                if path == "/health":
+                    return self.send_json(200, {"ok": True, "service": "psychnurse-fullstack", "mode": mode_label})
                 if path == "/":
                     return self.send_html(200, ROOT / "web/app.html")
                 if path == "/demo":
                     return self.send_html(200, ROOT / "web/demo.html")
+                if path in ("/api/status", "/api/sim/status"):
+                    return self.send_json(200, playground_sim_status)
+                if path in ("/api/tts/status", "/api/stt/status"):
+                    return self.send_json(200, {"configured": False, "sttConfigured": False, "provider": "browser"})
                 if path == "/api/meta":
                     sps = [
                         {
@@ -174,12 +217,44 @@ def make_fullstack_handler(store: FullStackStore, *, mode_label: str = "DETERMIN
 
         def do_POST(self):
             origin = self.headers.get("Origin")
-            if origin and urlparse(origin).netloc != self.headers.get("Host"):
-                return self.send_json(403, {"error": "Asal permintaan tidak sesuai."})
+            if origin:
+                origin_host = urlparse(origin).netloc.strip().lower()
+                req_host = (self.headers.get("Host") or "").strip().lower()
+                fwd_host = (self.headers.get("X-Forwarded-Host") or "").split(",")[0].strip().lower()
+                permitted = {req_host} | ({fwd_host} if fwd_host else set()) | set(allowed_origins)
+                if origin_host not in permitted:
+                    return self.send_json(403, {"error": "Asal permintaan tidak sesuai."})
             parsed = urlparse(self.path)
             path = parsed.path.rstrip("/") or "/"
             try:
                 data = self._read_json_body()
+
+                if path in ("/api/create", "/api/sim/create"):
+                    result = store.sim_store.create(
+                        data["learner"],
+                        data.get("sp", "SP1"),
+                        profile_id=data.get("profile_id", "PSY-AH-001"),
+                        variation=data.get("variation", "standard"),
+                        case_id=data.get("case_id"),
+                        diagnosis_id=data.get("diagnosis_id"),
+                    )
+                    return self.send_json(200, result)
+
+                if path in ("/api/load", "/api/sim/load"):
+                    result = store.sim_store.load(data["id"], data["learner"])
+                    return self.send_json(200, result)
+
+                if path in ("/api/action", "/api/sim/action"):
+                    result = store.sim_store.action(
+                        data["id"],
+                        data["learner"],
+                        data["revision"],
+                        data["request_id"],
+                        data["kind"],
+                        data.get("message", ""),
+                        data.get("sp"),
+                    )
+                    return self.send_json(200, result)
 
                 if path == "/api/auth/register":
                     user = store.register_user(
@@ -266,7 +341,13 @@ def make_fullstack_handler(store: FullStackStore, *, mode_label: str = "DETERMIN
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="PsychNurse AI Full-Stack Server (Student & Lecturer Dashboard)")
+    parser.add_argument("--host", default="127.0.0.1", help="Host bind address (gunakan 0.0.0.0 di dalam Docker).")
     parser.add_argument("--port", type=int, default=8780)
+    parser.add_argument(
+        "--allowed-origins",
+        default=os.environ.get("PSYCHNURSE_ALLOWED_ORIGINS", ""),
+        help="Daftar origin/host tambahan dipisah koma untuk reverse proxy (mis. psychnurse.ngaskep.web.id).",
+    )
     parser.add_argument("--db", default=str(ROOT / "data/local_demo/fullstack.sqlite3"))
     parser.add_argument("--seed-demo", action="store_true", help="Isi akun & kelas contoh lokal secara idempoten.")
     parser.add_argument(
@@ -300,6 +381,7 @@ def create_server(
     llm_max_retries: int = 1,
     llm_sps: tuple[str, ...] | set[str] | frozenset[str] = ("SP1",),
     llm_rewrite_sp_core: bool = False,
+    allowed_origins: tuple[str, ...] | set[str] | frozenset[str] = (),
 ) -> tuple[ThreadingHTTPServer, FullStackStore]:
     base_demo = DemoStore(db_path)
     sim_store = (
@@ -319,15 +401,41 @@ def create_server(
         store.seed_demo_data()
     sps_label = ",".join(sorted(sp.upper() for sp in llm_sps))
     mode = f"LLM REWRITE ({llm_model} @ {llm_url} [{sps_label}])" if llm_url else "DETERMINISTIC RULES BASELINE"
-    server = ThreadingHTTPServer((host, port), make_fullstack_handler(store, mode_label=mode, demo_seeded=seed_demo))
+    diagnoses_catalog = list_diagnosis_catalog(SP_SPECS, PROFILE, CASE_VARIATIONS)
+    sim_status = {
+        "connected": True,
+        "ok": True,
+        "service": "psychnurse-fullstack",
+        "mode": mode,
+        "llm_enabled": bool(llm_url),
+        "llm_model": llm_model if llm_url else None,
+        "allowed_sps": sorted(sp.upper() for sp in llm_sps),
+        "supported_diagnoses": [d["id"] for d in diagnoses_catalog],
+        "supported_profiles": [d["profile_id"] for d in diagnoses_catalog],
+        "diagnoses": diagnoses_catalog,
+        "rewrite_sp_core": bool(llm_rewrite_sp_core) if llm_url else False,
+    }
+    normalized_origins = frozenset(h for h in (_normalize_origin_host(o) for o in allowed_origins) if h)
+    server = ThreadingHTTPServer(
+        (host, port),
+        make_fullstack_handler(
+            store,
+            mode_label=mode,
+            demo_seeded=seed_demo,
+            allowed_origins=normalized_origins,
+            sim_status=sim_status,
+        ),
+    )
     return server, store
 
 
 if __name__ == "__main__":
     args = build_parser().parse_args()
     parsed_sps = tuple(s.strip().upper() for s in args.llm_sps.split(",") if s.strip()) or ("SP1",)
+    parsed_origins = tuple(s.strip() for s in (args.allowed_origins or "").split(",") if s.strip())
     server, store = create_server(
         db_path=args.db,
+        host=args.host,
         port=args.port,
         seed_demo=args.seed_demo,
         llm_url=args.llm_url,
@@ -335,10 +443,11 @@ if __name__ == "__main__":
         llm_max_retries=args.llm_max_retries,
         llm_sps=parsed_sps,
         llm_rewrite_sp_core=args.llm_rewrite_sp_core,
+        allowed_origins=parsed_origins,
     )
     sps_label = ",".join(sorted(parsed_sps))
     mode = f"LLM REWRITE ({args.llm_model} @ {args.llm_url} [{sps_label}])" if args.llm_url else "DETERMINISTIC RULES BASELINE"
-    print(f"PsychNurse Full-Stack: http://127.0.0.1:{args.port} [{mode}]", flush=True)
+    print(f"PsychNurse Full-Stack: http://{args.host}:{args.port} [{mode}]", flush=True)
     if args.seed_demo:
         print("Akun demo aktif: dosen.salman / demo1234 | mhs.ayu / demo1234 | mhs.bima / demo1234", flush=True)
     try:

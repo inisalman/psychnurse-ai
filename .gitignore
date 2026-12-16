@@ -24,3 +24,6 @@ reports/colab_bundle/
 reports/**/llama-server.log
 docs/PPT_DRAFT_FINAL_PROJECT.md
 docs/PROPOSAL_BOOTCAMP_BATCH14.md
+deploy/cloudflare/node_modules/
+deploy/cloudflare/public/
+deploy/cloudflare/.cloudflare/

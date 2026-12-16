@@ -1,0 +1,116 @@
+# PsychNurse AI — Single-Node Docker Swarm Stack (GreenCloud VPS: 4 vCPU / 7.7 GiB RAM)
+#
+# 1) Build API image on VPS:
+#    docker build -t psychnurse-api:latest .
+#
+# 2) Deploy stack:
+#    docker stack deploy -c deploy/vps/docker-compose.swarm.yml psychnurse
+#
+# 3) Check status & logs:
+#    docker stack services psychnurse
+#    docker service logs -f psychnurse_llama
+#    docker service logs -f psychnurse_api
+#
+# Expose `api` (port 8780) to Cloudflare Worker via your existing Swarm HTTPS proxy
+# (Traefik / Caddy / Nginx) OR Cloudflare Tunnel (`cloudflared` -> http://api:8780).
+
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    environment:
+      LLAMA_CACHE: /models
+    command:
+      - --hf-repo
+      - salmanid/psychnurse-student-qwen3-1.7b-all7-v1
+      - --hf-file
+      - student-qwen3-1.7b-all7-v1-Q4_K_M.gguf
+      - --alias
+      - student-qwen3-1.7b-all7-v1
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8081"
+      - --threads
+      - "3"
+      - --threads-batch
+      - "3"
+      - --ctx-size
+      - "2048"
+      - --parallel
+      - "1"
+    volumes:
+      - psychnurse_models:/models
+    networks:
+      - psychnurse_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+      resources:
+        limits:
+          cpus: "3.0"
+          memory: 2560M
+        reservations:
+          memory: 1400M
+
+  api:
+    image: psychnurse-api:latest
+    environment:
+      PSYCHNURSE_HOST: 0.0.0.0
+      PSYCHNURSE_PORT: "8780"
+      PSYCHNURSE_DB: /data/fullstack.sqlite3
+      PSYCHNURSE_LLM_URL: http://llama:8081
+      PSYCHNURSE_LLM_MODEL: student-qwen3-1.7b-all7-v1
+      PSYCHNURSE_LLM_SPS: SP1,SP2,SP3,SP4
+      PSYCHNURSE_ALLOWED_ORIGINS: psychnurse.ngaskep.web.id,api-psychnurse.ngaskep.web.id
+    ports:
+      # Exposes port 8780 on the VPS host (protect with UFW/firewall so only your proxy/Cloudflare accesses it).
+      # Recommended: if using Swarm Traefik/Caddy overlay network OR cloudflared below, remove `ports:` entirely.
+      - target: 8780
+        published: 8780
+        protocol: tcp
+        mode: host
+    volumes:
+      - psychnurse_data:/data
+    networks:
+      - psychnurse_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  # Optional: Uncomment if you want zero open ports using Cloudflare Tunnel.
+  # Set CLOUDFLARED_TOKEN in your shell before `docker stack deploy`.
+  # In Cloudflare Zero Trust -> Tunnels -> Public Hostname:
+  #   api-psychnurse.ngaskep.web.id -> HTTP -> api:8780
+  #
+  # cloudflared:
+  #   image: cloudflare/cloudflared:latest
+  #   command: tunnel --no-autoupdate run --token ${CLOUDFLARED_TOKEN}
+  #   networks:
+  #     - psychnurse_net
+  #   deploy:
+  #     replicas: 1
+  #     restart_policy:
+  #       condition: on-failure
+  #     resources:
+  #       limits:
+  #         cpus: "0.25"
+  #         memory: 128M
+
+volumes:
+  psychnurse_models:
+  psychnurse_data:
+
+networks:
+  psychnurse_net:
+    driver: overlay
+    attachable: true

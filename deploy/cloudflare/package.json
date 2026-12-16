@@ -1,0 +1,19 @@
+{
+  "name": "psychnurse-ai-edge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "typegen": "cf types",
+    "dev": "npm run prepare:assets && cf dev",
+    "build": "npm run prepare:assets && cf build",
+    "deploy": "npm run prepare:assets && cf deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "@cloudflare/workers-types": "^4.20261201.0",
+    "cf": "latest",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0"
+  }
+}
