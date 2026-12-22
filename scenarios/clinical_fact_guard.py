@@ -390,6 +390,44 @@ def check_clinical_fact(case, message):
             "fact_path": None
         }
 
+    # Handle combined command-hallucination query (self-harm AND harm to others)
+    canon = _canonicalize_safety_text(message)
+    has_voice = any(term in canon for term in ("suara", "bisikan", "halusinasi"))
+    has_command = any(term in canon for term in ("menyuruh", "meminta", "memerintahkan", "mengajak", "memerintah", "minta", "perintah"))
+    has_self = any(term in canon for term in ("melukai diri", "melukai diri sendiri", "menyakiti diri", "menyakiti diri sendiri", "bunuh diri"))
+    has_others = any(term in canon for term in ("melukai orang lain", "menyakiti orang lain", "mencelakai orang lain", "membunuh orang lain", "orang lain"))
+    if intent == "command_self_harm" and has_voice and has_command and has_self and has_others:
+        self_path = FACT_PATHS["command_self_harm"]
+        others_path = FACT_PATHS["command_harm_others"]
+        self_raw = get_nested_value(case, self_path)
+        others_raw = get_nested_value(case, others_path)
+        self_val = parse_fact_value(self_raw)
+        others_val = parse_fact_value(others_raw)
+        if self_val is None or others_val is None:
+            missing_path = self_path if self_val is None else others_path
+            missing_raw = self_raw if self_val is None else others_raw
+            return {
+                "status": "needs_scenario_review",
+                "intent": "command_self_harm_and_others",
+                "response": None,
+                "fact_path": missing_path,
+                "raw_value": missing_raw,
+                "reason": "Clinical fact is missing, unknown, or not assessed."
+            }
+        if not self_val and not others_val:
+            combined_resp = "Tidak, Ners. Suara itu tidak menyuruh saya menyakiti diri sendiri ataupun melukai orang lain."
+        elif self_val and others_val:
+            combined_resp = "Iya, Ners. Suara itu pernah menyuruh saya menyakiti diri sendiri dan melukai orang lain."
+        else:
+            combined_resp = f"{build_patient_answer('command_self_harm', self_val)} {build_patient_answer('command_harm_others', others_val)}"
+        return {
+            "status": "answered_from_profile",
+            "intent": "command_self_harm_and_others",
+            "response": combined_resp,
+            "fact_path": f"{self_path}+{others_path}",
+            "raw_value": {"self_harm": self_raw, "harm_to_others": others_raw},
+        }
+
     fact_path = FACT_PATHS[intent]
     raw_value = get_nested_value(case, fact_path)
     fact_value = parse_fact_value(raw_value)

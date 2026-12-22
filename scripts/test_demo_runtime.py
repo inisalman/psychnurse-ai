@@ -409,6 +409,60 @@ class DemoTests(unittest.TestCase):
         r3 = self.store.action(s_ref["id"], "stress-ref", r2["session"]["revision"], "b3", "close")
         self.assertEqual(r3["debrief"]["sp_execution"]["explanation"]["status"], "not_offered")
 
+    def test_sp1_full_orientasi_kerja_terminasi_demo_flow(self):
+        # Orientasi
+        intro = self.act(message="Perkenalkan, saya Ayu, mahasiswa keperawatan.")
+        self.assertEqual(intro["routing"], "greeting")
+        self.assertIn("salam kenal", intro["response"].lower())
+        call = self.act(message="Bapak senang dipanggil siapa?")
+        self.assertIn("ardi", call["response"].lower())
+        mood = self.act(message="Bagaimana perasaan Bapak hari ini?")
+        self.assertNotIn("suara", mood["response"].lower())
+        contract = self.act(message="Bapak mau kita ngobrol berapa menit?")
+        self.assertFalse(contract["review_required"])
+        self.assertEqual(contract["routing"], "sp1_contract")
+        # Voice duration query must still require scenario review
+        dur = self.act(message="Biasanya suara itu terdengar berapa menit?")
+        self.assertTrue(dur["review_required"])
+
+        # Kerja: combined safety + pencetus + CMHN menghardik + teach-back before willing
+        safety = self.act(message="Apakah suara itu menyuruh Bapak menyakiti diri sendiri atau orang lain?")
+        self.assertEqual(safety["routing"], "safety_profile")
+        self.assertIn("diri sendiri", safety["response"].lower())
+        self.assertIn("orang lain", safety["response"].lower())
+        trig = self.act(message="Apa pencetusnya suara itu datang?")
+        self.assertIn("malam", trig["response"].lower())
+        cmhn = self.act(message="Pergi, pergi, kamu suara palsu, kamu tidak nyata!")
+        self.assertNotEqual(cmhn["routing"], "guarded")
+        self.assertEqual(cmhn["routing"], "sp1_teachback")
+        teach = self.act(message="Kalau begitu, saya ajarkan cara menghardik ya. Tutup telinga lalu bilang pergi, saya tidak mau dengar.")
+        self.assertEqual(teach["routing"], "sp1_teachback")
+        offer = self.act(message="Mau kita coba latihan menghardik sekarang, Pak?")
+        self.assertEqual(offer["routing"], "sp1_willing")
+        prac = self.act(message="Silakan Bapak coba praktikkan sekarang.")
+        self.assertEqual(prac["routing"], "sp1_attempt_correct")
+        ev1 = self.act(message="Bagaimana rasanya setelah Bapak mengatakan itu?")
+        self.assertEqual(ev1["routing"], "sp1_student_evaluation")
+
+        # Terminasi: varied post-session eval, teach-back without 'mau coba sekarang', RTL, contract, farewell close
+        ev2 = self.act(message="Bagaimana perasaan Bapak setelah kita berbincang dan latihan hari ini?")
+        self.assertEqual(ev2["routing"], "sp1_student_evaluation")
+        self.assertNotEqual(ev2["response"], ev1["response"])
+        tb2 = self.act(message="Boleh Bapak ulangi lagi bagaimana cara menghardik yang tadi kita pelajari?")
+        self.assertEqual(tb2["routing"], "sp1_teachback")
+        self.assertNotIn("mau saya coba", tb2["response"].lower())
+        rtl = self.act(message="Nanti kalau suaranya muncul lagi, Bapak coba lakukan cara menghardik itu ya.")
+        self.assertEqual(rtl["routing"], "sp1_plan_followup")
+        sched = self.act(message="Kita masukkan latihan menghardik ini ke jadwal kegiatan harian Bapak ya?")
+        self.assertEqual(sched["routing"], "sp1_plan_followup")
+        nxt = self.act(message="Besok kita ketemu lagi jam 10 di sini untuk membahas cara minum obat yang benar ya, Pak.")
+        self.assertEqual(nxt["routing"], "sp1_contract")
+        closed = self.act(message="Terima kasih atas waktunya hari ini, Pak. Selamat siang.")
+        self.assertEqual(closed["routing"], "student_closure")
+        self.assertEqual(self.s["state"]["lifecycle"], "closed")
+        self.assertEqual(closed["debrief"]["practice_status"], "practiced")
+        self.assertTrue(closed["debrief"]["verification"]["verified"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

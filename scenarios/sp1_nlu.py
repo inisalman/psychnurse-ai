@@ -171,6 +171,8 @@ SP1_TEACHING_CONTEXT_PHRASES = (
     "menghardik",
     "tidak mau dengar",
     "pergi saya tidak mau",
+    "pergi pergi",
+    "suara palsu",
     "bilang pergi",
     "katakan dengan tegas",
     "katakan pergi",
@@ -293,6 +295,9 @@ PARAPHRASE_INTENTS = (
             "lagi sendirian",
             "sering muncul waktu",
             "paling sering datang",
+            "pencetus",
+            "pemicu",
+            "dipicu",
         ),
     ),
     (

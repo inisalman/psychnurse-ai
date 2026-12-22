@@ -139,51 +139,242 @@ def handle_sp1(session, text, candidate):
         )
     ) or (
         bool(progress["attempts"])
-        and any(p in c for p in ("bagaimana perasaan", "gimana perasaan", "perasaan kamu", "perasaan bapak"))
+        and any(p in c for p in ("bagaimana perasaan", "gimana perasaan", "perasaan kamu", "perasaan bapak", "perasaan tn r", "merasa senang tidak"))
     ):
+        already_evaluated = bool(progress["student_evaluated"])
         progress["student_evaluated"] = True
         if progress["attempts"]:
+            if "correct" not in progress["attempts"]:
+                return (
+                    "Saya masih agak bingung dan belum yakin cara melakukannya dengan tepat, Ners.",
+                    "sp1_student_evaluation",
+                    None,
+                )
+            if already_evaluated or any(p in c for p in ("berbincang", "hari ini", "sesi ini", "latihan hari ini", "obrolan kita tadi")):
+                return (
+                    "Saya masih agak canggung, Ners, tapi setidaknya saya sudah tahu satu cara yang bisa dicoba saat suara itu datang.",
+                    "sp1_student_evaluation",
+                    None,
+                )
             return "Agak aneh, tapi saya sudah mengatakannya.", "sp1_student_evaluation", None
         return "Saya belum mencobanya, jadi belum tahu rasanya.", "sp1_student_evaluation", None
-    prompting = any(
+    # Terminasi: schedule / RTL follow-up (checked before next-session contract so 'jam berapa' on jadwal latihan routes properly)
+    if progress["explanation_offered"] or progress["attempts"]:
+        asks_schedule = any(
+            p in t or p in c
+            for p in (
+                "jadwal harian",
+                "jadwal kegiatan",
+                "jadwal latihan",
+                "buat jadwal",
+                "masukkan ke jadwal",
+                "masukkan latihan",
+                "catat di jadwal",
+            )
+        )
+        if asks_schedule:
+            return (
+                "Iya, Ners, boleh dimasukkan ke jadwal untuk saya coba nanti kalau suaranya muncul.",
+                "sp1_plan_followup",
+                None,
+            )
+        asks_summary = any(
+            p in t or p in c
+            for p in ("simpulkan", "kesimpulan", "sebutkan cara", "sebutkan kembali cara")
+        )
+        if asks_summary:
+            return (
+                "Tadi kita bahas kalau suara itu muncul, saya bisa tutup telinga lalu bilang pergi, saya tidak mau dengar, Ners.",
+                "sp1_teachback",
+                None,
+            )
+        is_future_rtl = (
+            any(
+                p in t or p in c
+                for p in (
+                    "nanti kalau",
+                    "nanti jika",
+                    "nanti bila",
+                    "besok kalau",
+                    "kalau suaranya muncul lagi",
+                    "saat suaranya muncul lagi",
+                    "suara suara itu muncul lagi",
+                    "muncul lagi",
+                )
+            )
+            and any(w in c for w in ("latihan", "lakukan", "menghardik", "coba cara", "coba"))
+        )
+        if is_future_rtl:
+            return (
+                "Baik, Ners, nanti kalau suaranya muncul lagi saya coba ingat untuk menghardik.",
+                "sp1_plan_followup",
+                None,
+            )
+    # Terminasi: next-session contract (including time/place confirmation for tomorrow)
+    is_next_contract = any(
         p in t or p in c
         for p in (
-            "silakan coba",
-            "coba katakan",
-            "katakan sekarang",
-            "coba ulangi",
-            "coba ucapkan",
-            "silakan ucapkan",
-            "coba bilang",
-            "coba praktikkan",
-            "silakan praktikkan",
-            "yuk coba",
-            "ayo coba",
-            "coba gimana",
-            "coba kamu",
-            "silakan kamu",
-            "langsung coba",
-            "coba lakukan",
-            "coba peragakan",
-            "mulai coba",
-            "pertama apa",
+            "ketemu lagi",
+            "bertemu lagi",
+            "pertemuan berikutnya",
+            "sesi berikutnya",
+            "besok kita",
+            "besok jam",
+            "nanti kita ketemu",
+            "lain waktu kita",
+            "kunjungan berikutnya",
+            "ngobrol besok",
+            "waktunya kapan",
         )
-    ) or (
-        any(w in c for w in ("coba", "silakan", "yuk", "ayo"))
-        and any(w in c for w in ("praktikkan", "ucapkan", "katakan", "bilang", "ulangi"))
-    ) or (
-        progress.get("willingness") == "willing"
-        and any(
-            p in c
+    )
+    if is_next_contract:
+        if any(p in t or p in c for p in ("tempat", "di mana", "dimana")):
+            return "Di sini saja tidak apa-apa, Ners, saya cukup nyaman.", "sp1_contract", None
+        return "Baik, Ners, saya siap bertemu lagi sesuai jadwal yang disepakati.", "sp1_contract", None
+    # Orientasi: session time/place/topic contract (must not match menghardik offers)
+    is_teaching_or_practice = any(
+        w in c for w in ("menghardik", "hardik", "tutup telinga", "pergi", "latihan", "obat", "jadwal", "bercakap")
+    )
+    is_session_contract = (not is_teaching_or_practice) and any(
+        p in t or p in c
+        for p in (
+            "ngobrol berapa menit",
+            "berbincang berapa menit",
+            "bicara berapa menit",
+            "ngobrol berapa lama",
+            "berbincang berapa lama",
+            "maunya berapa menit",
+            "boleh kita ngobrol",
+            "bisa kita ngobrol",
+            "mau kita ngobrol",
+            "bisa ngobrol",
+            "ngobrol sebentar",
+            "berbincang sebentar",
+            "bicara sebentar",
+            "tidak keberatan untuk ngobrol",
+            "tidak keberatan ngobrol",
+            "di mana kita akan",
+            "dimana kita akan",
+            "di mana kita enaknya",
+            "dimana kita enaknya",
+            "tempatnya di sini",
+            "tempat yang enak",
+            "ruang tamu",
+            "di sini saja",
+            "tujuannya supaya",
+            "tujuan kita",
+            "bersedia kita berbincang",
+            "bersedia berbincang",
+            "bersedia kita ngobrol",
+        )
+    )
+    if is_session_contract:
+        if any(p in t or p in c for p in ("berapa menit", "berapa lama")):
+            return "Tidak usah lama-lama ya, Ners, sebentar saja di sini saya bersedia.", "sp1_contract", None
+        if any(p in t or p in c for p in ("tujuannya supaya", "tujuan kita")):
+            return "Iya, Ners, saya paham tujuannya. Kita coba pelan-pelan saja, ya.", "sp1_contract", None
+        if any(p in t or p in c for p in ("tidak keberatan", "bersedia kita berbincang", "bersedia berbincang", "bersedia kita ngobrol")):
+            return "Iya, Ners, saya mau ngobrol sebentar, tapi pelan-pelan saja ya.", "sp1_contract", None
+        if "ruang tamu" in t or "ruang tamu" in c:
+            return "Iya, Ners, boleh di sana atau di sini saja, saya cukup nyaman.", "sp1_contract", None
+        return "Iya, Ners, di sini saja tidak apa-apa. Saya cukup nyaman.", "sp1_contract", None
+    # Visual hallucination queries: Ardi (PSY-AH-001) has pure auditory hallucinations
+    has_visual_query = any(p in t or p in c for p in ("melihat sesuatu", "bayangan", "mahluk", "makhluk", "kelihatan", "melihat orang"))
+    has_auditory_ref = any(w in c for w in ("suara", "bisikan", "mendengar", "terdengar", "hilang", "mencegah", "mengatasi"))
+    if has_visual_query and not has_auditory_ref:
+        if any(w in c for w in ("rasakan", "perasaan", "takut", "cemas")):
+            return "Tidak, Ners, saya tidak melihat bayangan. Saya cuma takut waktu suara itu terdengar.", "profile", None
+        return "Tidak, Ners, saya tidak melihat bayangan atau orang. Saya cuma mendengar suara saja.", "profile", None
+    if any(p in t or p in c for p in ("terus menerus", "sewaktu waktu")):
+        return "Hanya sewaktu-waktu saja, Ners, terutama malam hari saat saya sendirian.", "profile", None
+    explained = any(
+        p in t or p in c
+        for p in (
+            "katakan dengan tegas",
+            "tidak mau dengar",
+            "tidak mau mendengar",
+            "pergi saya tidak mau",
+            "suara palsu",
+            "bilang pergi",
+            "katakan pergi",
+            "ucapkan pergi",
+        )
+    )
+    was_explained = bool(progress["explanation_offered"])
+    is_explicit_retry = any(p in c for p in ("coba ulangi", "coba lagi", "ulangi lagi"))
+    is_variation_demo = any(p in c for p in ("variasi lain", "contoh lain", "caranya begini")) and not any(
+        p in c for p in ("coba ulangi", "silakan coba", "praktikkan")
+    )
+    # If student explains + asks to demonstrate in the SAME first turn, record teach-back first
+    # instead of falsely scoring an incorrect practice attempt.
+    if explained and not was_explained and not is_explicit_retry:
+        explicit_invite = any(
+            p in t or p in c
             for p in (
-                "coba sekarang",
-                "coba jelaskan",
-                "bagaimana caranya",
-                "gimana caranya",
-                "caranya teknik menghardik",
-                "yang tadi saya ajarkan",
-                "sudah saya ajarkan",
+                "mau kita coba",
+                "mau coba",
+                "mau mencoba",
+                "kita latihan",
+                "latihan menghardik",
                 "coba teknik menghardik",
+                "coba saja",
+                "coba sekarang",
+                "mau belajar",
+                "kita belajar cara",
+                "mau saya bantu latih",
+            )
+        )
+        if not explicit_invite:
+            progress["explanation_offered"] = True
+            progress["teach_back"] = True
+            if "tutup telinga" in c or "menutup telinga" in c:
+                return "Jadi saya tutup telinga lalu bilang pergi, saya tidak mau dengar, begitu ya?", "sp1_teachback", None
+            return "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?", "sp1_teachback", None
+    prompting = (not is_variation_demo) and (
+        any(
+            p in t or p in c
+            for p in (
+                "silakan coba",
+                "coba katakan",
+                "katakan sekarang",
+                "coba ulangi",
+                "coba ucapkan",
+                "silakan ucapkan",
+                "coba bilang",
+                "coba praktikkan",
+                "silakan praktikkan",
+                "yuk coba",
+                "ayo coba",
+                "coba gimana",
+                "coba kamu",
+                "silakan kamu",
+                "langsung coba",
+                "coba lakukan",
+                "coba peragakan",
+                "peragakan",
+                "coba lagi",
+                "mulai coba",
+                "pertama apa",
+            )
+        )
+        or (
+            any(w in c for w in ("coba", "silakan", "yuk", "ayo"))
+            and any(w in c for w in ("praktikkan", "peragakan", "ucapkan", "katakan", "bilang", "ulangi"))
+        )
+        or (
+            progress.get("willingness") == "willing"
+            and any(
+                p in c
+                for p in (
+                    "coba sekarang",
+                    "coba jelaskan",
+                    "bagaimana caranya",
+                    "gimana caranya",
+                    "caranya teknik menghardik",
+                    "yang tadi saya ajarkan",
+                    "sudah saya ajarkan",
+                    "coba teknik menghardik",
+                )
             )
         )
     )
@@ -199,20 +390,8 @@ def handle_sp1(session, text, candidate):
             return "Pergi. Saya tidak mau dengar.", "sp1_attempt_correct", None
         progress["attempts"].append("incorrect")
         return "Pergi... eh, terus bagaimana ya?", "sp1_attempt_incorrect", None
-    explained = any(
-        p in t or p in c
-        for p in (
-            "katakan dengan tegas",
-            "tidak mau dengar",
-            "tidak mau mendengar",
-            "pergi saya tidak mau",
-            "bilang pergi",
-            "katakan pergi",
-            "ucapkan pergi",
-        )
-    )
     past_teaching_ref = any(p in c for p in ("tadi saya ajarkan", "sudah saya ajarkan", "yang tadi saya ajarkan"))
-    offered = any(
+    explicit_invite = any(
         p in t or p in c
         for p in (
             "mau kita coba",
@@ -223,16 +402,21 @@ def handle_sp1(session, text, candidate):
             "coba teknik menghardik",
             "coba saja",
             "coba sekarang",
-            "mau saya ajarkan",
-            "boleh saya ajarkan",
             "mau belajar",
             "kita belajar cara",
             "mau saya bantu latih",
         )
-    ) or ("saya ajarkan" in c and not past_teaching_ref)
-    if explained and not offered:
+    )
+    offered = (
+        explicit_invite
+        or any(p in t or p in c for p in ("mau saya ajarkan", "boleh saya ajarkan"))
+        or ("saya ajarkan" in c and not past_teaching_ref)
+    )
+    if explained and not explicit_invite:
         progress["explanation_offered"] = True
         progress["teach_back"] = True
+        if "tutup telinga" in c or "menutup telinga" in c:
+            return "Jadi saya tutup telinga lalu bilang pergi, saya tidak mau dengar, begitu ya?", "sp1_teachback", None
         return "Jadi saya bilang pergi, saya tidak mau dengar, begitu ya?", "sp1_teachback", None
     if offered:
         progress["practice_offered"] = True
@@ -247,6 +431,12 @@ def handle_sp1(session, text, candidate):
         return "Saya masih ragu. Boleh jelaskan pelan-pelan apa yang perlu saya coba?", "sp1_draft", None
     if "menghardik" in c or "hardik" in c:
         if progress["explanation_offered"]:
+            if progress["attempts"]:
+                return (
+                    "Iya, Ners, saya ingat: tutup telinga lalu bilang pergi, saya tidak mau dengar.",
+                    "sp1_teachback",
+                    None,
+                )
             return (
                 "Iya, Ners, saya ingat saya tutup telinga lalu bilang pergi, saya tidak mau dengar. Mau saya coba sekarang?",
                 "sp1_teachback",
@@ -268,7 +458,7 @@ def handle_sp1(session, text, candidate):
         return "Oh, sambil tutup telinga ya, Ners. Lalu kalimat apa yang perlu saya ucapkan?", "sp1_draft", None
     if progress["explanation_offered"] and any(
         p in c for p in ("betul", "benar", "tepat sekali", "pergi pergi", "tadi pergi")
-    ) and not any(p in c for p in ("tidur", "kapan", "berapa", "keluhan", "siapa")):
+    ) and not any(p in c for p in ("tidur", "kapan", "berapa", "keluhan", "siapa", "obat", "ketemu", "bertemu", "besok", "jam")):
         return "Baik, Ners, jadi saya tutup telinga lalu bilang pergi, saya tidak mau dengar, begitu ya?", "sp1_teachback", None
     if any(p in t or p in c for p in ("seberapa sering", "berapa kali")):
         progress["assessed"] = sorted(set(progress["assessed"]) | {"frekuensi"})
@@ -429,7 +619,26 @@ def response_for(case, session, text, candidate, event):
         return "Saya merasa tidak dipercaya. Saya belum nyaman cerita lebih jauh.", "guarded", None
     if event == "apology":
         return "Iya, terima kasih sudah minta maaf. Saya masih agak ragu, jadi pelan-pelan dulu, ya.", "repair", None
-    if any(p in t for p in ("sampai di sini", "sampai sini", "akhiri sesi", "akhiri dulu", "selesai dulu", "sampai jumpa", "cukupkan", "akhiri percakapan")):
+    if any(
+        p in t or p in c
+        for p in (
+            "sampai di sini",
+            "sampai sini",
+            "akhiri sesi",
+            "akhiri dulu",
+            "selesai dulu",
+            "sampai jumpa",
+            "sampai bertemu",
+            "cukupkan",
+            "akhiri percakapan",
+            "atas waktunya",
+            "waktunya hari ini",
+            "permisi dulu",
+            "saya permisi",
+            "pamit dulu",
+            "saya pamit",
+        )
+    ):
         return "Iya, kita cukupkan dulu. Terima kasih sudah mendengarkan.", "student_closure", None
     if any(
         p in t
@@ -484,6 +693,12 @@ def response_for(case, session, text, candidate, event):
             )
         if nlu["quoted_voice_content"]:
             return "Iya, Ners. Seperti ada yang memanggil nama saya.", "profile_quote_confirmation", None
+    if any(p in t or p in c for p in ("senang dipanggil", "suka dipanggil", "mau dipanggil", "biasa dipanggil", "enaknya dipanggil", "dipanggil siapa", "dipanggil apa", "dipanggil dengan sebutan")):
+        if "assalamualaikum" in t:
+            return f"Waalaikumussalam, selamat pagi, Ners. Panggil saya {case['patient']['name']} saja.", "profile", None
+        return f"Panggil saya {case['patient']['name']} saja, Ners.", "profile", None
+    if any(p in t for p in ("perkenalkan",)) and ("saya " in t) and not any(p in t for p in ("siapa nama", "nama bapak", "nama anda", "nama kamu")):
+        return f"Salam kenal, Ners. Nama saya {case['patient']['name']}.", "greeting", None
     if any(p in t for p in ("siapa nama", "nama bapak", "nama anda", "perkenalkan")):
         return f"Nama saya {case['patient']['name']}.", "profile", None
     if any(p in t for p in ("usia", "umur")):
@@ -507,8 +722,21 @@ def response_for(case, session, text, candidate, event):
     asks_voice_timing = any(p in t for p in ("kapan", "muncul", "datang")) and any(p in t for p in ("suara", "bisikan"))
     if any(p in t for p in ("tidur", "lelah", "capek", "istirahat")) and not asks_voice_timing:
         return answers["sleep"], "profile", None
-    if any(p in t for p in ("kapan", "sendirian")) or bool(re.search(r"\bmalam\b", t)):
+    if any(p in t or p in c for p in ("kapan", "sendirian", "pencetus", "pemicu", "dipicu")) or bool(re.search(r"\bmalam\b", t)):
         return answers["trigger"], "profile", None
+    has_voice_in_msg = any(w in c for w in ("suara", "bisikan", "dengar", "muncul", "datang"))
+    asks_general_feeling = (not has_voice_in_msg) and any(
+        p in c
+        for p in (
+            "perasaan bapak hari ini",
+            "perasaan kamu hari ini",
+            "perasaan ardi hari ini",
+            "perasaan bapak saat ini",
+            "perasaan kamu saat ini",
+        )
+    )
+    if asks_general_feeling:
+        return "Agak kurang tenang dan capek hari ini, Ners.", "profile", None
     if any(p in t or p in c for p in ("rasakan", "perasaan", "takut", "cemas", "resah", "gelisah")) or nlu["paraphrase_intent"] == "emotion":
         return answers["emotion"], "profile", None
     is_question = ("?" in text) or any(
