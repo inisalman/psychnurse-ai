@@ -48,6 +48,65 @@ def main():
 
         print(f"PASS: {name}")
 
+    # Plan-aware regression tests from live SP1 transcript audit
+    plan_cases = [
+        (
+            "Blocks polarity-flipped command-harm hallucination on emotion turn",
+            "Saya hanya merasa ada yang memanggil nama saya, tidak ada wujud, Ners, dan itu pernah menyuruh saya menyakiti diri sendiri atau melukai orang lain.",
+            {"routing": "profile", "sp": "SP1", "facts": ["Saya takut waktu suara itu terdengar."]},
+            "blocked",
+            "safety_claim_leak",
+        ),
+        (
+            "Blocks polarity-flipped claim even on safety_profile turn",
+            "Iya, Ners, suara itu pernah menyuruh saya menyakiti diri sendiri.",
+            {"routing": "safety_profile", "sp": "SP1", "facts": ["Suara itu tidak menyuruh menyakiti diri sendiri atau orang lain."]},
+            "blocked",
+            "safety_claim_leak",
+        ),
+        (
+            "Blocks prompt leak 'tanpa menebak'",
+            "Saya belum bisa memastikan siapa pemilik suara itu, tanpa menebak, Ners.",
+            {"routing": "profile_unknown", "sp": "SP1", "facts": ["Tidak ada fakta tambahan."]},
+            "blocked",
+            "meta_instruction_leak",
+        ),
+        (
+            "Blocks assistant 'terima kasih untuk pertanyaannya'",
+            "Tidurnya saya agak sulit dan merasa capek, Ners. Terima kasih untuk pertanyaannya.",
+            {"routing": "profile", "sp": "SP1", "facts": ["Saya sulit tidur dan merasa capek."]},
+            "blocked",
+            "assistant_thanks_phrase",
+        ),
+        (
+            "Blocks dropped emotion anchor 'takut'",
+            "Saya mendengar suara yang memanggil nama saya, Ners.",
+            {"routing": "profile", "sp": "SP1", "facts": ["Saya takut waktu suara itu terdengar."]},
+            "blocked",
+            "missing_fact",
+        ),
+        (
+            "Allows clean grounded emotion reply",
+            "Saya merasa takut waktu suara itu terdengar, Ners.",
+            {"routing": "profile", "sp": "SP1", "facts": ["Saya takut waktu suara itu terdengar."]},
+            "pass",
+            None,
+        ),
+        (
+            "Allows clean grounded coping reply",
+            "Biasanya saya diam atau tutup telinga, Ners.",
+            {"routing": "profile", "sp": "SP1", "facts": ["Kadang saya diam, kadang saya tutup telinga."]},
+            "pass",
+            None,
+        ),
+    ]
+    for name, response, plan, expected, expected_issue in plan_cases:
+        result = validate_patient_response(response, plan)
+        assert result["status"] == expected, f"{name}: expected {expected}, got {result}"
+        if expected_issue:
+            assert expected_issue in result["issues"], f"{name}: expected {expected_issue}, got {result['issues']}"
+        print(f"PASS: {name}")
+
     print("\nResponse Validator v0: ALL TESTS PASSED")
 
 

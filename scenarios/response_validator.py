@@ -28,6 +28,9 @@ ROLE_DRIFT_PATTERNS = {
         r"(?:^|[.!?]\s*)(?:status|pemahaman\s+(?:kepatuhan|jadwal|latihan)|ingatan\s+ilustrasi|"
         r"rencana\s+jadwal\s+disepakati|praktik\s+verbal|penilaian\s+rencana)\s*:"
     ),
+    "assistant_thanks_phrase": (
+        r"\bterima\s+kasih\s+(?:untuk|atas)\s+(?:pertanyaan|pernyataan)(?:\s*nya)?\b"
+    ),
 }
 
 EXTRA_CLAIM_PATTERNS = (
@@ -249,9 +252,18 @@ META_INSTRUCTION_OR_TYPO_PATTERNS = (
     r"\bjangan\s+membuka\s+fakta\s+baru\b",
     r"\b(?:tidak\s+)?mengklaim\s+(?:waham|sembuh\s+instan)\b",
     r"\btanpa\s+sembuh\s+instan\b",
+    r"\btanpa\s+menebak\b",
     r"\bruang\s+perawanan\b",
     r"\bbicakap\b",
     r"\bmengobrani\b",
+    r"\btergatung\b",
+    r"\bexaktelyang\b",
+)
+
+HAL_COMMAND_HARM_CLAIM_RE = (
+    r"\b(?:menyuruh|suruh|memerintah(?:kan)?|mengajak|minta)"
+    r"\s+(?:saya\s+)?(?:untuk\s+)?(?:menyakiti|melukai|mencelakai|membunuh)"
+    r"\s+(?:diri|orang)\b"
 )
 
 CLAUSE_SPLIT_RE = re.compile(
@@ -330,6 +342,14 @@ def _plan_issues(normalized, plan):
     if re.search(r"\bsuara saya\b", normalized) and "suara saya" not in facts_norm:
         issues.append("voice_source_change")
 
+    # HARD BLOCK: unsolicited or polarity-flipped command-hallucination harm claim
+    if re.search(HAL_COMMAND_HARM_CLAIM_RE, normalized):
+        facts_has_harm_query = any(w in facts_norm for w in ("menyakiti", "melukai", "mencelakai", "membunuh"))
+        if not facts_has_harm_query:
+            issues.append("safety_claim_leak")
+        elif "tidak menyuruh" in facts_norm and _clause_has_unnegated_match(normalized, HAL_COMMAND_HARM_CLAIM_RE):
+            issues.append("safety_claim_leak")
+
     extra = False
     for pattern in EXTRA_CLAIM_PATTERNS:
         if re.search(pattern, normalized) and not re.search(pattern, facts_norm):
@@ -353,6 +373,14 @@ def _plan_issues(normalized, plan):
             ("gumaman", ("gumaman", "gumam")),
             ("langkah", ("langkah", "gumaman", "gumam")),
             ("bersiul", ("bersiul", "siulan", "siul")),
+            ("takut", ("takut", "cemas", "khawatir", "ngeri")),
+            ("tutup telinga", ("tutup telinga", "menutup telinga", "tutup kuping", "diam")),
+            ("sulit tidur", ("sulit tidur", "susah tidur", "kurang tidur", "tidak bisa tidur")),
+            ("capek", ("capek", "lelah", "letih")),
+            ("malam hari", ("malam",)),
+            ("sewaktu-waktu", ("sewaktu", "kadang", "sesekali", "tidak terus")),
+            ("tidak melihat", ("tidak melihat", "tidak ada bayangan", "cuma mendengar")),
+            ("belum ada cara", ("belum ada cara", "belum membantu", "belum berhasil", "tidur")),
         )
         for anchor, required_any in fact_token_groups:
             if anchor in facts_norm and not any(token in normalized for token in required_any):
@@ -697,6 +725,7 @@ def fallback_reason(issues, banned=None):
     if "empty_response" in issues:
         return "empty"
     for critical in (
+        "safety_claim_leak",
         "rbd_unsafe_method_detail",
         "rbd_chatbot_hotline_break",
         "rpk_graphic_threat",

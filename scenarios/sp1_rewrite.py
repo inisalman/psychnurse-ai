@@ -492,6 +492,7 @@ def select_routing_examples(
 
 
 RETRY_FEEDBACK_BY_REASON = {
+    "safety_claim_leak": "Jawaban sebelumnya menyebut atau membalik fakta keselamatan (menyuruh menyakiti diri/melukai orang lain) di luar fakta yang diizinkan. Ulangi singkat hanya dengan fakta yang diberikan tanpa menyebut perintah menyakiti diri atau orang lain.",
     "role_violation": "Jawaban sebelumnya keluar dari peran pasien atau memakai gaya asisten. Ulangi sebagai pasien (1-2 kalimat lisan), panggil lawan bicara 'Ners', jangan memberi saran atau contoh pertanyaan.",
     "extra_claim": "Jawaban sebelumnya menambah detail atau identitas di luar fakta yang diizinkan. Ulangi hanya dengan fakta yang diberikan tanpa menambah ciri bunyi atau identitas.",
     "voice_source_change": "Jawaban sebelumnya menyebut suara berasal dari diri sendiri atau lawan bicara. Ulangi sesuai fakta pengalaman suara yang diberikan tanpa mengubah sumber suara.",
