@@ -3,286 +3,842 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PsychNurse AI — Dashboard Latihan &amp; Penugasan SP1–SP4</title>
+<title>PsychNurse AI: Simulator Komunikasi Terapeutik Keperawatan Jiwa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f6f3;
-  --surface:#ffffff;
-  --surface-alt:#f8faf7;
-  --ink:#1b2a26;
-  --muted:#4c5f58;
-  --border:#cfd8d2;
-  --brand:#1f5c49;
-  --brand-hover:#184839;
-  --brand-soft:#e6f2ed;
-  --accent:#b86214;
-  --accent-soft:#fdf3e7;
-  --danger:#a62b2b;
-  --danger-soft:#fdecec;
-  --ok:#1e6b43;
-  --ok-soft:#e5f5ec;
-  --radius:10px;
-  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --canvas:#F4F8FA;
+  --surface:#FFFFFF;
+  --surface-subtle:#EAF1F5;
+  --surface-tint:#F8FBFD;
+  --ink:#0F2430;
+  --ink-muted:#415A6B;
+  --border:#CBD9E2;
+  --border-control:#7A94A6;
+  --brand:#0D7377;
+  --brand-hover:#0A5B5E;
+  --brand-soft:#E6F4F4;
+  --brand-border:#A6D8DA;
+  --amber:#B45309;
+  --amber-ink:#92400E;
+  --amber-soft:#FEF3C7;
+  --amber-border:#F3CE85;
+  --ok:#166534;
+  --ok-soft:#DCFCE7;
+  --ok-border:#A4DDB8;
+  --err:#991B1B;
+  --err-soft:#FEE2E2;
+  --err-border:#F3B4B4;
+  --bar-track:#E2ECF1;
+  --shadow-card:0 4px 16px rgba(15,36,48,.06);
+  --shadow-subtle:0 1px 3px rgba(15,36,48,.05);
+  --radius-panel:14px;
+  --radius-card:10px;
+  --radius-control:8px;
+  --radius-badge:6px;
+  --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
-a{color:var(--brand)}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--canvas);
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+a{color:var(--brand);text-decoration-thickness:1.5px;text-underline-offset:3px}
+a:hover{color:var(--brand-hover)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none !important}
+
+.skip-link{
+  position:absolute;left:-9999px;top:8px;z-index:100;
+  background:var(--brand);color:#fff;padding:10px 16px;
+  border-radius:var(--radius-control);font-weight:600;text-decoration:none;
+}
+.skip-link:focus{left:12px}
+
+.mono{font-family:var(--font-mono)}
+.muted{color:var(--ink-muted);font-size:14px}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+/* ---------------- TOPBAR ---------------- */
 header.topbar{
-  background:var(--brand);
-  color:#fff;
-  padding:12px 20px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-  box-shadow:0 2px 8px rgba(0,0,0,.08);
+  position:sticky;top:0;z-index:30;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  box-shadow:var(--shadow-subtle);
 }
-.brand-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand-title{font-weight:700;font-size:19px;letter-spacing:.2px}
-.brand-sub{font-size:13px;opacity:.88}
-.nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pill{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;
-  background:var(--brand-soft);color:var(--brand);border:1px solid #c3dfd3;
+.topbar-inner{
+  max-width:1240px;margin:0 auto;padding:10px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
-.pill.light{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)}
-.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:#b8dfc8}
-.pill.warn{background:var(--accent-soft);color:var(--accent);border-color:#efd2ad}
-.pill.danger{background:var(--danger-soft);color:var(--danger);border-color:#f0c2c2}
-.pill.neutral{background:#eef1ef;color:var(--muted);border-color:var(--border)}
-main{max-width:1120px;margin:0 auto;padding:22px 18px 48px}
+.brand-link{
+  display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);
+  min-height:44px;padding:2px 0;
+}
+.brand-mark{
+  width:34px;height:34px;border-radius:8px;flex-shrink:0;
+  background:var(--brand);color:#fff;
+  display:grid;place-items:center;
+}
+.brand-text{display:flex;flex-direction:column;gap:1px}
+.brand-title{font-weight:700;font-size:16px;letter-spacing:-.01em;line-height:1.2}
+.brand-sub{font-size:12.5px;color:var(--ink-muted);line-height:1.2}
+
+.topbar-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mobile-menu-btn{display:none}
+.nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav-link-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:44px;padding:0 13px;border-radius:var(--radius-control);
+  border:1px solid var(--border-control);background:var(--surface);color:var(--ink);
+  font-size:13.5px;font-weight:600;text-decoration:none;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.nav-link-btn:hover{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-hover)}
+
+.runtime-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 10px;border-radius:var(--radius-badge);
+  background:var(--surface-subtle);border:1px solid var(--border);
+  color:var(--ink);font-family:var(--font-mono);font-size:12px;font-weight:600;
+  max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-muted);flex-shrink:0}
+.status-dot.live{background:var(--ok)}
+.status-dot.warn{background:var(--amber)}
+.status-dot.err{background:var(--err)}
+
+.user-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 11px;border-radius:var(--radius-badge);
+  background:var(--brand-soft);border:1px solid var(--brand-border);
+  color:var(--brand-hover);font-size:13px;font-weight:600;
+}
+
+/* ---------------- LAYOUT SHELL ---------------- */
+main{
+  max-width:1240px;margin:0 auto;padding:24px 20px 56px;
+}
+
 .panel{
   background:var(--surface);
   border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:20px;
-  margin-bottom:18px;
-  box-shadow:0 1px 3px rgba(17,34,27,.04);
+  border-radius:var(--radius-panel);
+  padding:22px;
+  box-shadow:var(--shadow-subtle);
 }
-h1,h2,h3{margin:0 0 10px;line-height:1.3}
-h1{font-size:25px}
-h2{font-size:19px}
-h3{font-size:16px}
-.muted{color:var(--muted);font-size:14px}
+.panel + .panel{margin-top:20px}
+.panel-elevated{box-shadow:var(--shadow-card)}
+
+h1,h2,h3,h4{margin:0;color:var(--ink);letter-spacing:-.015em;line-height:1.28}
+h1{font-size:clamp(1.45rem,2.4vw,1.9rem);font-weight:700}
+h2{font-size:clamp(1.12rem,1.6vw,1.3rem);font-weight:700}
+h3{font-size:15.5px;font-weight:700}
+
+.section-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.section-sub{margin:4px 0 0;color:var(--ink-muted);font-size:14px}
+
+/* ---------------- BADGES & BANNERS ---------------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:var(--radius-badge);
+  font-size:12px;font-weight:600;line-height:1.35;
+  background:var(--brand-soft);color:var(--brand-hover);border:1px solid var(--brand-border);
+}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-border)}
+.pill.warn{background:var(--amber-soft);color:var(--amber-ink);border-color:var(--amber-border)}
+.pill.danger{background:var(--err-soft);color:var(--err);border-color:var(--err-border)}
+.pill.neutral{background:var(--surface-subtle);color:var(--ink-muted);border-color:var(--border)}
+.pill.mono{font-family:var(--font-mono);font-size:11.5px}
+
 .banner{
-  padding:12px 15px;border-radius:8px;margin-bottom:16px;font-size:14px;
-  border:1px solid #c3dfd3;background:var(--brand-soft);color:#174234;
+  display:flex;align-items:flex-start;gap:10px;
+  padding:12px 15px;border-radius:var(--radius-card);margin-bottom:18px;
+  font-size:13.5px;line-height:1.5;
+  border:1px solid var(--brand-border);background:var(--brand-soft);color:var(--ink);
 }
-.banner.warn{background:var(--accent-soft);border-color:#ebd0ad;color:#7a3e08}
-.banner.error{background:var(--danger-soft);border-color:#efc0c0;color:#7d1d1d}
-.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.row.between{justify-content:space-between;align-items:center}
-.field{display:flex;flex-direction:column;gap:5px;min-width:160px;flex:1}
-label{font-weight:600;font-size:13.5px}
+.banner-icon{flex-shrink:0;margin-top:2px;color:var(--brand-hover)}
+.banner.warn{background:var(--amber-soft);border-color:var(--amber-border);color:var(--amber-ink)}
+.banner.warn .banner-icon{color:var(--amber-ink)}
+.banner.error{background:var(--err-soft);border-color:var(--err-border);color:var(--err)}
+.banner.error .banner-icon{color:var(--err)}
+.banner.subtle{background:var(--surface);border-color:var(--border);color:var(--ink-muted)}
+
+/* ---------------- CONTROLS ---------------- */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{align-items:flex-end}
+.row.between{justify-content:space-between}
+.list-stack{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:160px;flex:1}
+label{font-weight:600;font-size:13.5px;color:var(--ink)}
+
 input,select,textarea,button{
-  font:inherit;padding:9px 12px;border:1px solid #8ea097;border-radius:6px;background:#fff;color:var(--ink);
+  font:inherit;
+  border-radius:var(--radius-control);
 }
-textarea{width:100%;resize:vertical}
+input,select,textarea{
+  min-height:44px;padding:10px 12px;
+  border:1px solid var(--border-control);
+  background:var(--surface);color:var(--ink);
+  transition:border-color .15s,box-shadow .15s;
+}
+input:hover,select:hover,textarea:hover{border-color:var(--brand)}
+input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+input::placeholder,textarea::placeholder{color:#5A7282}
+textarea{width:100%;min-height:84px;resize:vertical;line-height:1.5}
+
 button{
-  background:var(--brand);color:#fff;border-color:var(--brand);
-  cursor:pointer;font-weight:600;min-height:40px;transition:background .12s;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:0 16px;
+  border:1px solid var(--brand);background:var(--brand);color:#fff;
+  cursor:pointer;font-weight:600;font-size:14px;
+  transition:background .15s,border-color .15s,color .15s,transform .08s;
 }
-button:hover:not(:disabled){background:var(--brand-hover)}
-button.secondary{background:#fff;color:var(--brand);border-color:var(--brand)}
-button.secondary:hover:not(:disabled){background:var(--brand-soft)}
-button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
-button.ghost:hover:not(:disabled){background:rgba(255,255,255,.12)}
-button.small{padding:6px 10px;min-height:32px;font-size:13px}
-button:disabled{opacity:.52;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tabs{display:flex;gap:8px;border-bottom:1px solid var(--border);margin-bottom:16px;padding-bottom:10px;flex-wrap:wrap}
-.tab-btn{background:#fff;color:var(--muted);border:1px solid var(--border)}
-.tab-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
-.auth-card{max-width:480px;margin:24px auto}
-.list-stack{display:flex;flex-direction:column;gap:10px}
+button:hover:not(:disabled){background:var(--brand-hover);border-color:var(--brand-hover)}
+button:active:not(:disabled){transform:translateY(1px)}
+button.secondary{background:var(--surface);color:var(--ink);border-color:var(--border-control)}
+button.secondary:hover:not(:disabled){background:var(--brand-soft);border-color:var(--brand);color:var(--brand-hover)}
+button.subtle-btn{background:var(--surface-subtle);color:var(--ink);border-color:var(--border)}
+button.subtle-btn:hover:not(:disabled){background:var(--brand-soft);border-color:var(--brand);color:var(--brand-hover)}
+button.danger-btn{background:var(--err);color:#fff;border-color:var(--err)}
+button.danger-btn:hover:not(:disabled){background:#7F1D1D;border-color:#7F1D1D}
+button.small{min-height:44px;padding:0 13px;font-size:13.5px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.studio-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+
 .card{
-  border:1px solid var(--border);border-radius:8px;padding:14px;background:var(--surface-alt);
+  border:1px solid var(--border);border-radius:var(--radius-card);
+  padding:16px;background:var(--surface-tint);
 }
 .card-white{
-  border:1px solid var(--border);border-radius:8px;padding:14px;background:#fff;
+  border:1px solid var(--border);border-radius:var(--radius-card);
+  padding:16px;background:var(--surface);
 }
 .code-badge{
-  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
-  font-size:16px;font-weight:700;letter-spacing:1px;
-  padding:4px 10px;border-radius:6px;background:#1b2a26;color:#fff;
+  font-family:var(--font-mono);font-size:15px;font-weight:600;letter-spacing:.06em;
+  padding:8px 13px;border-radius:var(--radius-control);
+  background:var(--ink);color:#fff;display:inline-flex;align-items:center;min-height:44px;
 }
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e2e8e4;vertical-align:top}
-th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:var(--surface-alt)}
-.bar-track{height:9px;background:#e3eae6;border-radius:999px;overflow:hidden;min-width:100px}
-.bar-fill{height:100%;background:var(--brand);border-radius:999px}
-.bar-fill.warn{background:var(--accent)}
-.chat-log{
-  min-height:180px;max-height:460px;overflow-y:auto;
-  display:flex;flex-direction:column;gap:10px;padding:8px 4px;margin-bottom:14px;
-}
-.turn-box{
-  border:1px solid #dde5e0;border-radius:8px;padding:12px;background:#fcfdfb;
-}
-.msg-user{margin:0 0 8px}
-.msg-patient{margin:0;padding:10px 12px;background:var(--brand-soft);border-radius:6px}
-.debrief-list{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:8px}
-.debrief-item{border:1px solid #dfe6e1;border-radius:6px;padding:10px 12px;background:#fff}
-.quote{font-style:italic;color:var(--muted);font-size:13.5px;margin-top:4px}
+
+/* ---------------- TOAST ---------------- */
 .toast{
-  position:sticky;top:8px;z-index:20;margin-bottom:12px;
-  padding:10px 14px;border-radius:8px;font-weight:600;font-size:14px;
-  background:#1f3d32;color:#fff;display:none;
+  position:fixed;right:20px;bottom:20px;z-index:60;max-width:420px;
+  padding:12px 16px;border-radius:var(--radius-card);
+  font-weight:600;font-size:14px;line-height:1.45;
+  background:var(--ink);color:#fff;border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 28px rgba(15,36,48,.22);
+  display:none;
 }
-.toast.show{display:block}
-.toast.error{background:var(--danger)}
-.empty{color:var(--muted);font-style:italic;padding:10px 0;font-size:14px}
-[hidden]{display:none !important}
-@media(max-width:640px){
-  main{padding:14px 10px 36px}
-  .panel{padding:14px}
-  .row>*{flex:1 1 100%}
+.toast.show{display:block;animation:toastIn .18s ease-out}
+.toast.error{background:var(--err)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------------- AUTH SPLIT ---------------- */
+.auth-shell{
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,0.92fr);
+  gap:24px;align-items:start;margin-top:8px;
+}
+.auth-brief{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-panel);padding:28px;
+  box-shadow:var(--shadow-subtle);
+}
+.eyebrow-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-mono);font-size:12px;font-weight:600;
+  color:var(--brand-hover);background:var(--brand-soft);
+  border:1px solid var(--brand-border);padding:4px 10px;border-radius:var(--radius-badge);
+  margin-bottom:14px;
+}
+.auth-lead{margin:10px 0 20px;color:var(--ink-muted);font-size:15px;line-height:1.6}
+.auth-patient-preview{
+  display:flex;align-items:center;gap:14px;
+  padding:14px;border-radius:var(--radius-card);
+  background:var(--surface-tint);border:1px solid var(--border);
+  margin-bottom:18px;
+}
+.patient-avatar{
+  width:56px;height:56px;border-radius:10px;flex-shrink:0;
+  background:var(--brand-soft);border:1px solid var(--brand-border);
+  overflow:hidden;display:grid;place-items:center;
+  font-weight:700;color:var(--brand-hover);font-size:17px;
+}
+.patient-avatar img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.patient-avatar.sm{width:38px;height:38px;border-radius:8px;font-size:13px}
+.patient-avatar.md{width:46px;height:46px;border-radius:9px;font-size:15px}
+
+.feature-list{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-direction:column;gap:10px}
+.feature-list li{
+  display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--ink);
+}
+.feature-check{
+  width:20px;height:20px;border-radius:5px;flex-shrink:0;margin-top:2px;
+  background:var(--brand-soft);color:var(--brand-hover);
+  display:grid;place-items:center;
+}
+
+.auth-card{padding:26px;box-shadow:var(--shadow-card)}
+.segmented-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  padding:4px;border-radius:var(--radius-control);
+  background:var(--surface-subtle);border:1px solid var(--border);
+  margin-bottom:20px;
+}
+.tab-btn{
+  min-height:44px;border:1px solid transparent;background:transparent;
+  color:var(--ink-muted);font-weight:600;
+}
+.tab-btn:hover:not(:disabled){background:rgba(255,255,255,.65);color:var(--ink);border-color:transparent}
+.tab-btn.active{
+  background:var(--surface);color:var(--brand-hover);
+  border-color:var(--border);box-shadow:var(--shadow-subtle);
+}
+.demo-box{
+  margin-top:4px;padding:14px;border-radius:var(--radius-card);
+  background:var(--surface-tint);border:1px solid var(--border);
+}
+.demo-box-title{font-size:13px;color:var(--ink-muted);margin:0 0 10px}
+
+/* ---------------- STUDENT STUDIO ---------------- */
+.case-preview{
+  display:flex;align-items:center;gap:14px;
+  padding:14px;border-radius:var(--radius-card);
+  background:var(--surface-tint);border:1px solid var(--border);
+}
+.case-preview-body{min-width:0;flex:1}
+.case-preview-title{font-weight:700;font-size:15px;color:var(--ink);margin:0 0 2px}
+.case-preview-sub{font-size:13px;color:var(--ink-muted);margin:0}
+
+.attempt-card{
+  border:1px solid var(--border);border-radius:var(--radius-card);
+  padding:15px 16px;background:var(--surface);
+  transition:border-color .15s;
+}
+.attempt-card:hover{border-color:var(--brand-border)}
+
+/* ---------------- CONSULTATION ROOM ---------------- */
+.session-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.workspace-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.82fr) minmax(300px,1fr);
+  gap:20px;
+  align-items:start;
+}
+.chat-stage{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-panel);box-shadow:var(--shadow-card);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.chat-stage-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 18px;border-bottom:1px solid var(--border);background:var(--surface-tint);
+}
+.patient-id-row{display:flex;align-items:center;gap:12px;min-width:0}
+.patient-id-text{min-width:0}
+.patient-id-name{font-weight:700;font-size:16px;line-height:1.25}
+.patient-id-meta{font-size:13px;color:var(--ink-muted);margin-top:2px}
+
+.chat-log{
+  min-height:320px;max-height:540px;overflow-y:auto;
+  padding:18px;display:flex;flex-direction:column;gap:16px;
+  background:var(--canvas);
+}
+.turn-pair{display:flex;flex-direction:column;gap:10px}
+.bubble-row{display:flex;align-items:flex-end;gap:10px}
+.bubble-row.student{justify-content:flex-end}
+.bubble-row.patient{justify-content:flex-start}
+
+.bubble{
+  max-width:84%;padding:12px 15px;border-radius:12px;font-size:14.5px;line-height:1.55;
+  overflow-wrap:anywhere;
+}
+.bubble.student{
+  background:var(--brand-soft);color:var(--ink);
+  border:1px solid var(--brand-border);border-bottom-right-radius:4px;
+}
+.bubble.patient{
+  background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);border-bottom-left-radius:4px;
+  box-shadow:var(--shadow-subtle);
+}
+.bubble-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:5px;font-size:12px;
+}
+.bubble-speaker{font-weight:700;color:var(--ink-muted)}
+.bubble-meta{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  color:var(--brand-hover);background:var(--brand-soft);
+  padding:1px 6px;border-radius:4px;
+}
+.bubble-meta.guard{color:var(--ink-muted);background:var(--surface-subtle)}
+.bubble-meta.fb{color:var(--amber-ink);background:var(--amber-soft)}
+
+.typing-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:var(--radius-card);
+  background:var(--surface);border:1px solid var(--border);
+  font-size:13.5px;color:var(--ink-muted);width:fit-content;
+}
+.typing-spinner{
+  width:15px;height:15px;border-radius:50%;
+  border:2px solid var(--border);border-top-color:var(--brand);
+  animation:spin .75s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.composer-dock{
+  padding:16px 18px;border-top:1px solid var(--border);background:var(--surface);
+}
+.composer-label-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.composer-hint{font-size:12.5px;color:var(--ink-muted)}
+.composer-controls{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-top:10px;
+}
+.composer-left,.composer-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.audio-toggle{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  padding:0 10px;border-radius:var(--radius-control);cursor:pointer;
+  font-size:13.5px;font-weight:500;color:var(--ink);user-select:none;
+}
+.audio-toggle input[type="checkbox"]{
+  width:18px;height:18px;min-height:auto;margin:0;accent-color:var(--brand);cursor:pointer;
+}
+.voice-note{margin:6px 0 0;font-size:12.5px;color:var(--ink-muted);line-height:1.45}
+
+/* ---------------- CLINICAL RAIL ---------------- */
+.clinical-rail{
+  display:flex;flex-direction:column;gap:14px;
+  position:sticky;top:78px;
+}
+.rail-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-panel);padding:16px;
+  box-shadow:var(--shadow-subtle);
+}
+.rail-card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:12px;
+}
+.meter-list{display:flex;flex-direction:column;gap:11px}
+.meter-row-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13px;margin-bottom:5px;
+}
+.meter-name{font-weight:600;color:var(--ink)}
+.meter-val{font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--ink-muted)}
+.bar-track{height:8px;background:var(--bar-track);border-radius:999px;overflow:hidden;min-width:80px}
+.bar-fill{height:100%;background:var(--brand);border-radius:999px;transition:width .22s ease}
+.bar-fill.warn{background:var(--amber)}
+.bar-fill.danger{background:#B91C1C}
+
+.briefing-goals{
+  margin:8px 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;
+  font-size:13.5px;color:var(--ink);
+}
+.rail-actions{display:flex;flex-direction:column;gap:8px}
+.rail-actions .row{gap:8px}
+.rail-actions select{width:100%}
+
+/* ---------------- DEBRIEF ---------------- */
+.debrief-panel{margin-top:20px}
+.debrief-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:10px}
+.debrief-item{
+  border:1px solid var(--border);border-radius:var(--radius-control);
+  padding:12px 14px;background:var(--surface);
+}
+.quote-block{
+  margin-top:8px;padding:7px 11px;border-radius:0 6px 6px 0;
+  border-left:3px solid var(--brand);background:var(--surface-tint);
+  font-size:13.5px;color:var(--ink);font-style:italic;
+}
+.debrief-note{margin-top:6px;font-size:12.5px;color:var(--ink-muted)}
+
+/* ---------------- TABLES & LECTURER ---------------- */
+.table-wrap{width:100%;overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+th{
+  font-size:12px;font-weight:700;color:var(--ink-muted);
+  background:var(--surface-tint);white-space:nowrap;
+}
+
+/* ---------------- STATES ---------------- */
+.state-box{
+  padding:20px;border-radius:var(--radius-card);
+  border:1px dashed var(--border-control);background:var(--surface-tint);
+  color:var(--ink-muted);font-size:14px;
+}
+.state-box strong{color:var(--ink);display:block;margin-bottom:4px}
+.state-box.error{border-style:solid;border-color:var(--err-border);background:var(--err-soft);color:var(--err)}
+.state-box.error strong{color:var(--err)}
+
+details.tech-panel{margin-top:18px;padding:16px 20px}
+details.tech-panel summary{
+  cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-muted);
+  min-height:44px;display:flex;align-items:center;
+}
+details.tech-panel pre{
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  font-family:var(--font-mono);font-size:12px;line-height:1.5;
+  margin:10px 0 0;padding:12px;border-radius:var(--radius-control);
+  background:var(--surface-subtle);color:var(--ink);max-height:360px;overflow:auto;
+}
+
+/* ---------------- TABLET (640px - 1023px) ---------------- */
+@media(max-width:1023px){
+  .auth-shell{grid-template-columns:1fr}
+  .studio-grid{grid-template-columns:1fr}
+  .workspace-grid{grid-template-columns:1fr}
+  .clinical-rail{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .clinical-rail .rail-card.full-span{grid-column:1 / -1}
+  .chat-log{max-height:480px}
+}
+
+/* ---------------- MOBILE (< 640px) ---------------- */
+@media(max-width:767px){
+  .topbar-inner{padding:8px 14px;flex-wrap:nowrap}
+  .brand-sub{display:none}
+  .mobile-menu-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    min-height:44px;padding:0 12px;
+    background:var(--surface);color:var(--ink);border:1px solid var(--border-control);
+    border-radius:var(--radius-control);font-size:13.5px;font-weight:600;
+  }
+  .mobile-menu-btn:hover:not(:disabled),
+  .mobile-menu-btn[aria-expanded="true"]{
+    background:var(--brand-soft);border-color:var(--brand);color:var(--brand-hover);
+  }
+  .topbar-meta{
+    display:none;position:absolute;left:0;right:0;top:100%;
+    background:var(--surface);border-bottom:1px solid var(--border);
+    box-shadow:0 10px 24px rgba(15,36,48,.12);
+    padding:12px 14px 16px;flex-direction:column;align-items:stretch;gap:10px;
+  }
+  .topbar-meta.open{display:flex}
+  .topbar-meta .runtime-chip{max-width:none;justify-content:flex-start}
+  .topbar-meta .nav-link-btn{justify-content:flex-start}
+  .topbar-meta .nav-right{flex-direction:column;align-items:stretch}
+  .topbar-meta .user-chip{justify-content:flex-start;min-height:40px}
+}
+@media(max-width:639px){
+  main{padding:14px 12px 44px}
+  .panel,.auth-brief,.auth-card{padding:16px}
+  .grid-2,.clinical-rail{grid-template-columns:1fr}
+  .bubble{max-width:94%}
+  .chat-log{min-height:260px;max-height:56dvh;padding:12px}
+  .chat-stage-head,.composer-dock{padding:12px}
+  .composer-controls,.composer-left,.composer-right{width:100%}
+  .composer-left>*,.composer-right>*{flex:1 1 auto}
+  .toast{left:12px;right:12px;bottom:12px;max-width:none}
+
+  /* Reflow lecturer student table into stacked cards on mobile (zero horizontal overflow) */
+  .table-wrap{overflow-x:visible}
+  table.responsive-table thead{display:none}
+  table.responsive-table,
+  table.responsive-table tbody,
+  table.responsive-table tr,
+  table.responsive-table td{display:block;width:100%}
+  table.responsive-table tr{
+    border:1px solid var(--border);border-radius:var(--radius-card);
+    padding:12px;margin-bottom:10px;background:var(--surface-tint);
+  }
+  table.responsive-table td{
+    border:none;padding:4px 0;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  table.responsive-table td::before{
+    content:attr(data-label);
+    font-size:12px;font-weight:700;color:var(--ink-muted);flex-shrink:0;
+  }
+  table.responsive-table td.summary-cell{flex-direction:column;align-items:flex-start}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .typing-spinner,.toast.show{animation:none}
+  button,.bar-fill{transition:none}
 }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Langsung ke konten utama</a>
+
 <header class="topbar">
-  <div class="brand-wrap">
-    <div>
-      <div class="brand-title">PsychNurse AI</div>
-      <div class="brand-sub">Simulator Komunikasi Terapeutik SP1–SP4 · 7 Diagnosis Inti Keperawatan Jiwa</div>
+  <div class="topbar-inner">
+    <a class="brand-link" href="#" id="brandHomeLink" aria-label="Beranda PsychNurse AI">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">PsychNurse AI</span>
+        <span class="brand-sub">Simulator Komunikasi Terapeutik SP1-SP4</span>
+      </span>
+    </a>
+
+    <button class="mobile-menu-btn" id="btnMobileMenu" type="button" aria-expanded="false" aria-controls="topbarMenu">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+      <span>Menu</span>
+    </button>
+
+    <div class="topbar-meta" id="topbarMenu">
+      <span class="runtime-chip" id="runtimeChip" title="Status mesin simulasi aktif">
+        <span class="status-dot" id="runtimeDot" aria-hidden="true"></span>
+        <span id="modeBadge">Memuat...</span>
+      </span>
+
+      <a class="nav-link-btn" href="/playground/" title="Buka simulasi bangsal jiwa 2D pixel art">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Bangsal 2D</span>
+      </a>
+
+      <div class="nav-right" id="navRight" hidden>
+        <span class="user-chip" id="userBadge"></span>
+        <button class="secondary small" id="navDashboard" type="button">Dashboard</button>
+        <button class="subtle-btn small" id="navLogout" type="button">Keluar</button>
+      </div>
     </div>
-    <span class="pill light" id="modeBadge">Memuat…</span>
-    <a class="pill light" href="/playground/" style="text-decoration:none" title="Buka Simulasi Bangsal Jiwa 2D Pixel Art">2D Bangsal Playground ↗</a>
-  </div>
-  <div class="nav-right" id="navRight" hidden>
-    <span class="pill light" id="userBadge"></span>
-    <button class="ghost small" id="navDashboard">Dashboard</button>
-    <button class="ghost small" id="navLogout">Keluar</button>
   </div>
 </header>
 
-<main>
+<main id="mainContent">
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- AUTH VIEW -->
-  <section id="viewAuth" class="panel auth-card">
-    <div class="tabs">
-      <button class="tab-btn active" id="tabLogin" type="button">Masuk</button>
-      <button class="tab-btn" id="tabRegister" type="button">Daftar Akun</button>
-    </div>
+  <section id="viewAuth" class="auth-shell">
+    <div class="auth-brief">
+      <span class="eyebrow-tag">KEPERAWATAN JIWA · SP1-SP4</span>
+      <h1>Latihan Komunikasi Terapeutik dengan Pasien Simulasi</h1>
+      <p class="auth-lead">
+        Latih pengkajian, respons empatik, dan Strategi Pelaksanaan (SP1 sampai SP4) secara berulang sebelum praktik klinik. Sistem menjaga batas klinis pasien dan menghasilkan debrief berbasis kutipan transkrip asli.
+      </p>
 
-    <form id="formLogin" class="list-stack">
-      <h2>Masuk ke PsychNurse AI</h2>
-      <div class="field">
-        <label for="loginUsername">Username</label>
-        <input id="loginUsername" autocomplete="username" required placeholder="contoh: mhs.ayu">
-      </div>
-      <div class="field">
-        <label for="loginPassword">Kata sandi</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Minimal 6 karakter">
-      </div>
-      <button type="submit">Masuk</button>
-      <div id="demoQuickBox" class="card" hidden>
-        <div class="muted" style="margin-bottom:8px"><strong>Akun demo lokal tersedia</strong> (sandi: <code>demo1234</code>):</div>
-        <div class="row">
-          <button type="button" class="secondary small" id="quickStudent">Isi Mahasiswa (mhs.ayu)</button>
-          <button type="button" class="secondary small" id="quickLecturer">Isi Dosen (dosen.salman)</button>
+      <div class="auth-patient-preview">
+        <div class="patient-avatar" id="authPatientAvatar">
+          <img src="/assets/portraits/ardi.png" alt="Ilustrasi pasien simulasi Pak Ardi" onerror="this.remove();this.parentElement.textContent='AR';">
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:15px">Pak Ardi (32 th) · Pasien Simulasi Fiktif</div>
+          <div class="muted" style="font-size:13.5px">HAL-01 Halusinasi Auditori: Pengkajian &amp; Latihan Menghardik (SP1), ditambah 6 diagnosis inti lain.</div>
         </div>
       </div>
-    </form>
 
-    <form id="formRegister" class="list-stack" hidden>
-      <h2>Buat Akun Baru</h2>
-      <div class="field">
-        <label for="regRole">Peran Akun</label>
-        <select id="regRole">
-          <option value="student">Mahasiswa Keperawatan</option>
-          <option value="lecturer">Dosen Pembimbing</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="regDisplay">Nama Lengkap</label>
-        <input id="regDisplay" required maxlength="80" placeholder="contoh: Ayu Kartika">
-      </div>
-      <div class="field">
-        <label for="regUsername">Username (huruf kecil/angka)</label>
-        <input id="regUsername" required maxlength="40" placeholder="contoh: mhs.ayu">
-      </div>
-      <div class="field">
-        <label for="regPassword">Kata sandi (minimal 6 karakter)</label>
-        <input id="regPassword" type="password" required minlength="6" maxlength="128">
-      </div>
-      <button type="submit">Daftar &amp; Masuk</button>
-    </form>
+      <ul class="feature-list">
+        <li>
+          <span class="feature-check" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span><strong>Dinamika emosi bertahap:</strong> pasien terbuka saat direspons empatik, menutup diri saat dihakimi, dan pulih pelan setelah permintaan maaf.</span>
+        </li>
+        <li>
+          <span class="feature-check" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span><strong>Input teks stabil + suara pasien:</strong> ketik langsung di perangkat apa pun atau gunakan mikrofon opsional, dengan balasan teks dan suara Bahasa Indonesia.</span>
+        </li>
+        <li>
+          <span class="feature-check" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span><strong>Debrief terverifikasi kutipan:</strong> setiap penilaian kriteria komunikasi dan SP ditautkan ke kutipan percakapan yang benar-benar terjadi.</span>
+        </li>
+      </ul>
 
-    <p class="muted" style="margin-top:16px">
-      Catatan privasi: Latihan menggunakan pasien fiktif (Ardi). Riwayat latihan mandiri mahasiswa bersifat pribadi dan tidak dibuka ke dosen meskipun mahasiswa bergabung ke kelas.
-    </p>
+      <p class="muted" style="margin:0;font-size:13px">
+        Privasi mahasiswa: riwayat latihan mandiri bersifat pribadi dan tidak dibuka ke dosen meskipun mahasiswa bergabung ke kelas.
+      </p>
+    </div>
+
+    <div class="panel auth-card">
+      <div class="segmented-tabs" role="tablist" aria-label="Pilih masuk atau daftar akun">
+        <button class="tab-btn active" id="tabLogin" type="button" role="tab" aria-selected="true">Masuk</button>
+        <button class="tab-btn" id="tabRegister" type="button" role="tab" aria-selected="false">Daftar Akun</button>
+      </div>
+
+      <form id="formLogin" class="list-stack" novalidate>
+        <div>
+          <h2>Masuk ke Ruang Latihan</h2>
+          <p class="section-sub">Gunakan akun mahasiswa atau dosen untuk menyimpan transkrip dan debrief.</p>
+        </div>
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" autocomplete="username" required placeholder="Nama pengguna Anda">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Kata sandi</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Minimal 6 karakter">
+        </div>
+        <div id="loginError" class="banner error" hidden></div>
+        <button type="submit" id="btnLoginSubmit">Masuk</button>
+
+        <div id="demoQuickBox" class="demo-box" hidden>
+          <p class="demo-box-title"><strong>Akun demo lokal tersedia</strong> (sandi: <span class="mono">demo1234</span>):</p>
+          <div class="row">
+            <button type="button" class="secondary small" id="quickStudent">Isi Akun Mahasiswa</button>
+            <button type="button" class="secondary small" id="quickLecturer">Isi Akun Dosen</button>
+          </div>
+        </div>
+      </form>
+
+      <form id="formRegister" class="list-stack" hidden novalidate>
+        <div>
+          <h2>Buat Akun Baru</h2>
+          <p class="section-sub">Pilih peran sesuai kebutuhan latihan atau pengelolaan kelas.</p>
+        </div>
+        <div class="field">
+          <label for="regRole">Peran Akun</label>
+          <select id="regRole">
+            <option value="student">Mahasiswa Keperawatan</option>
+            <option value="lecturer">Dosen Pembimbing</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="regDisplay">Nama Lengkap</label>
+          <input id="regDisplay" required maxlength="80" placeholder="Nama lengkap Anda">
+        </div>
+        <div class="field">
+          <label for="regUsername">Username (huruf kecil/angka)</label>
+          <input id="regUsername" required maxlength="40" placeholder="contoh: mahasiswa01">
+        </div>
+        <div class="field">
+          <label for="regPassword">Kata sandi (minimal 6 karakter)</label>
+          <input id="regPassword" type="password" required minlength="6" maxlength="128" placeholder="Minimal 6 karakter">
+        </div>
+        <div id="registerError" class="banner error" hidden></div>
+        <button type="submit" id="btnRegisterSubmit">Daftar dan Masuk</button>
+      </form>
+    </div>
   </section>
 
   <!-- STUDENT DASHBOARD VIEW -->
   <section id="viewStudent" hidden>
-    <div class="banner">
-      <strong>Privasi Latihan Mandiri Terjaga:</strong> Semua percobaan yang Anda mulai dari panel <em>Latihan Mandiri</em> bersifat pribadi dan <strong>tidak dapat dilihat dosen</strong>, meskipun Anda sudah bergabung ke kelas. Hanya percobaan yang dimulai dari tombol <em>Kerjakan Tugas</em> di kelas yang dibagikan ke dosen pengampu kelas tersebut.
+    <div class="banner subtle">
+      <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      <div>
+        <strong>Privasi Latihan Mandiri:</strong> Percobaan dari panel <em>Latihan Mandiri</em> bersifat pribadi dan tidak terlihat oleh dosen. Hanya percobaan dari tombol <em>Kerjakan Tugas</em> di kelas yang dibagikan ke dosen pengampu.
+      </div>
     </div>
 
-    <div class="grid-2">
-      <div class="panel">
-        <h2>Mulai Latihan Mandiri</h2>
-        <p class="muted">Pilih diagnosis keperawatan jiwa, stasiun Strategi Pelaksanaan (SP1–SP4), dan variasi kondisi awal pasien fiktif.</p>
+    <div class="studio-grid">
+      <section class="panel panel-elevated">
+        <div class="section-head">
+          <div>
+            <h2>Mulai Latihan Mandiri</h2>
+            <p class="section-sub">Pilih diagnosis keperawatan jiwa, stasiun SP, dan kondisi awal pasien simulasi.</p>
+          </div>
+        </div>
+
         <div class="list-stack">
+          <div class="case-preview" id="studentCasePreview">
+            <div class="patient-avatar" id="stPreviewAvatar">
+              <img src="/assets/portraits/ardi.png" alt="Portrait pasien simulasi" onerror="this.remove();this.parentElement.textContent='AR';">
+            </div>
+            <div class="case-preview-body">
+              <p class="case-preview-title" id="stPreviewTitle">HAL-01 · Pak Ardi</p>
+              <p class="case-preview-sub" id="stPreviewSub">SP1 · Pengkajian dan Menghardik</p>
+            </div>
+          </div>
+
           <div class="field">
             <label for="stDiagnosis">Diagnosis / Kasus Pasien</label>
             <select id="stDiagnosis">
               <option value="halusinasi">HAL-01 · Halusinasi Auditori (Pak Ardi)</option>
             </select>
           </div>
-          <div class="field">
-            <label for="stSp">Stasiun SP</label>
-            <select id="stSp">
-              <option value="SP1">SP1 · Pengkajian &amp; Menghardik</option>
-              <option value="SP2">SP2 · Pembahasan Penggunaan Obat</option>
-              <option value="SP3">SP3 · Bercakap-cakap</option>
-              <option value="SP4">SP4 · Rencana Jadwal Aktivitas</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="stVariation">Variasi Kasus</label>
-            <select id="stVariation">
-              <option value="standard">Ardi · Kondisi awal standar (hati-hati)</option>
-              <option value="guarded_high_distress">Ardi · Lebih tertutup &amp; cemas awal</option>
-              <option value="receptive_calm">Ardi · Sedikit lebih tenang &amp; terbuka</option>
-            </select>
-          </div>
-          <button id="btnStartSelf" type="button">Mulai Latihan Mandiri</button>
-        </div>
-      </div>
 
-      <div class="panel">
-        <h2>Kelas &amp; Penugasan Kampus</h2>
-        <form id="formJoinClass" class="row" style="margin-bottom:14px">
+          <div class="row">
+            <div class="field">
+              <label for="stSp">Stasiun SP</label>
+              <select id="stSp">
+                <option value="SP1">SP1 · Pengkajian &amp; Menghardik</option>
+                <option value="SP2">SP2 · Pembahasan Penggunaan Obat</option>
+                <option value="SP3">SP3 · Bercakap-cakap</option>
+                <option value="SP4">SP4 · Rencana Jadwal Aktivitas</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="stVariation">Variasi Kondisi Awal</label>
+              <select id="stVariation">
+                <option value="standard">Standar (hati-hati)</option>
+                <option value="guarded_high_distress">Lebih tertutup &amp; cemas awal</option>
+                <option value="receptive_calm">Sedikit lebih tenang &amp; terbuka</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btnStartSelf" type="button">Mulai Sesi Wawancara</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>Kelas &amp; Penugasan Kampus</h2>
+            <p class="section-sub">Masukkan kode dari dosen untuk mengakses tugas stasiun kelas.</p>
+          </div>
+        </div>
+
+        <form id="formJoinClass" class="row end" style="margin-bottom:16px">
           <div class="field">
-            <label for="joinCodeInput">Gabung Kelas dengan Kode</label>
-            <input id="joinCodeInput" placeholder="Contoh: PSYCH-XXXXXX" required>
+            <label for="joinCodeInput">Kode Kelas</label>
+            <input id="joinCodeInput" placeholder="Masukkan kode kelas (mis. PSYCH-XXXXXX)" required>
           </div>
           <button type="submit" class="secondary">Gabung Kelas</button>
         </form>
         <div id="studentClassesList" class="list-stack"></div>
-      </div>
+      </section>
     </div>
 
-    <div class="panel">
-      <div class="row between" style="margin-bottom:12px">
+    <section class="panel" style="margin-top:20px">
+      <div class="section-head">
         <div>
           <h2>Riwayat Percobaan &amp; Debrief Pribadi</h2>
-          <p class="muted" style="margin:0">Buka kembali transkrip dan debrief tersimpan kapan saja, atau ulangi kasus dari awal.</p>
+          <p class="section-sub">Buka kembali transkrip dan bukti kutipan debrief kapan saja.</p>
         </div>
         <div class="row">
-          <select id="filterCtx" aria-label="Filter konteks">
+          <select id="filterCtx" aria-label="Filter konteks percobaan">
             <option value="">Semua Konteks</option>
             <option value="self_practice">Latihan Mandiri (Pribadi)</option>
             <option value="class_assignment">Tugas Kelas</option>
           </select>
-          <select id="filterSp" aria-label="Filter SP">
+          <select id="filterSp" aria-label="Filter stasiun SP">
             <option value="">Semua SP</option>
             <option value="SP1">SP1</option>
             <option value="SP2">SP2</option>
@@ -292,18 +848,28 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
         </div>
       </div>
       <div id="studentAttemptsList" class="list-stack"></div>
-    </div>
+    </section>
   </section>
 
   <!-- LECTURER DASHBOARD VIEW -->
   <section id="viewLecturer" hidden>
-    <div class="banner">
-      <strong>Batas Akses Dosen:</strong> Dashboard ini menampilkan penyelesaian kelas, pola kriteria rubrik yang terlewat, serta transkrip dan debrief <strong>khusus untuk percobaan penugasan kelas Anda</strong>. Riwayat latihan mandiri mahasiswa tetap bersifat pribadi.
+    <div class="banner subtle">
+      <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <div>
+        <strong>Batas Akses Dosen:</strong> Halaman ini hanya menampilkan penyelesaian tugas, pola kriteria terlewat, dan transkrip dari percobaan penugasan kelas Anda. Latihan mandiri mahasiswa tetap pribadi.
+      </div>
     </div>
 
     <div class="grid-2">
-      <div class="panel">
-        <h2>Buat Kelas Baru</h2>
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>Buat Kelas Baru</h2>
+            <p class="section-sub">Sistem otomatis membuat kode gabung unik untuk mahasiswa.</p>
+          </div>
+        </div>
         <form id="formCreateClass" class="list-stack">
           <div class="field">
             <label for="className">Nama Kelas</label>
@@ -311,23 +877,28 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
           </div>
           <div class="field">
             <label for="classDesc">Deskripsi Singkat (opsional)</label>
-            <textarea id="classDesc" rows="2" maxlength="400" placeholder="Fokus stasiun SP1–SP4 halusinasi auditori"></textarea>
+            <textarea id="classDesc" rows="2" maxlength="400" placeholder="Fokus stasiun SP1-SP4 halusinasi auditori"></textarea>
           </div>
-          <button type="submit">Buat Kelas &amp; Kode Gabung</button>
+          <button type="submit">Buat Kelas dan Kode Gabung</button>
         </form>
-      </div>
+      </section>
 
-      <div class="panel">
-        <h2>Kelas yang Anda Ampu</h2>
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>Kelas yang Anda Ampu</h2>
+            <p class="section-sub">Pilih kelas untuk mengelola penugasan dan melihat analitik rubrik.</p>
+          </div>
+        </div>
         <div id="lecturerClassesList" class="list-stack"></div>
-      </div>
+      </section>
     </div>
 
-    <section id="lecturerClassDetail" class="panel" hidden>
-      <div class="row between" style="margin-bottom:14px">
+    <section id="lecturerClassDetail" class="panel" style="margin-top:20px" hidden>
+      <div class="section-head">
         <div>
           <h2 id="lecClassTitle">Detail Kelas</h2>
-          <p id="lecClassMeta" class="muted" style="margin:0"></p>
+          <p id="lecClassMeta" class="section-sub"></p>
         </div>
         <div class="row">
           <span class="code-badge" id="lecJoinCode"></span>
@@ -335,13 +906,13 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
         </div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:16px">
+      <div class="grid-2" style="margin-bottom:20px">
         <div class="card">
           <h3>Buat Penugasan Stasiun</h3>
-          <form id="formCreateAssignment" class="list-stack" style="margin-top:8px">
+          <form id="formCreateAssignment" class="list-stack" style="margin-top:12px">
             <div class="field">
               <label for="asgTitle">Judul Penugasan</label>
-              <input id="asgTitle" required maxlength="120" placeholder="Contoh: Tugas SP1 Pengkajian & Menghardik">
+              <input id="asgTitle" required maxlength="120" placeholder="Contoh: Tugas SP1 Pengkajian dan Menghardik">
             </div>
             <div class="field">
               <label for="asgDiagnosis">Diagnosis / Kasus Pasien</label>
@@ -370,97 +941,193 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
             </div>
             <div class="field">
               <label for="asgInstr">Instruksi Tambahan (opsional)</label>
-              <textarea id="asgInstr" rows="2" maxlength="500" placeholder="Panduan singkat untuk mahasiswa..."></textarea>
+              <textarea id="asgInstr" rows="2" maxlength="500" placeholder="Panduan singkat untuk mahasiswa"></textarea>
             </div>
             <button type="submit">Tambahkan Penugasan</button>
           </form>
         </div>
 
         <div class="card">
-          <h3>Pola Kriteria Terlewat (Keseluruhan Kelas)</h3>
-          <p class="muted" style="margin-top:0">Dihitung dari debrief terverifikasi seluruh percobaan tugas yang sudah selesai.</p>
+          <h3>Kriteria Rubrik yang Paling Sering Terlewat</h3>
+          <p class="muted" style="margin:4px 0 14px">Dihitung dari debrief terverifikasi seluruh percobaan tugas selesai pada kelas ini.</p>
           <div id="lecOverallMissed" class="list-stack"></div>
         </div>
       </div>
 
-      <h3>Penugasan &amp; Penyelesaian Mahasiswa</h3>
-      <div id="lecAssignmentsList" class="list-stack" style="margin-top:10px"></div>
+      <h3 style="margin-bottom:12px">Penugasan dan Progres Mahasiswa</h3>
+      <div id="lecAssignmentsList" class="list-stack"></div>
     </section>
   </section>
 
-  <!-- SESSION / ATTEMPT WORKSPACE VIEW -->
+  <!-- SESSION / CONSULTATION ROOM VIEW -->
   <section id="viewSession" hidden>
-    <div class="row between" style="margin-bottom:12px">
-      <button type="button" class="secondary small" id="btnBackDashboard">← Kembali ke Dashboard</button>
+    <div class="session-topbar">
+      <button type="button" class="secondary small" id="btnBackDashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span>Kembali ke Dashboard</span>
+      </button>
       <div class="row" id="sessionHeaderBadges"></div>
     </div>
 
     <div id="readOnlyBanner" class="banner warn" hidden>
-      <strong>Mode Tinjauan Dosen (Baca Saja):</strong> Anda sedang meninjau percobaan tugas kelas milik <span id="roStudentName"></span>. Perubahan sesi dan pengiriman ucapan dinonaktifkan.
+      <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+      </svg>
+      <div><strong>Mode Tinjauan Dosen (Baca Saja):</strong> Meninjau percobaan tugas kelas milik <span id="roStudentName"></span>. Pengiriman ucapan dinonaktifkan.</div>
     </div>
 
     <div id="rbdSafetyBanner" class="banner error" hidden>
-      <strong>Dukungan Krisis Nyata (UI Aplikasi):</strong> Dalam simulasi ini karakter pasien tetap berada dalam peran. Untuk keadaan darurat psikologis nyata di Indonesia, hubungi <strong>SEJIWA 119 ext. 8</strong>, darurat <strong>112</strong>, IGD terdekat, atau perawat jaga.
+      <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <div><strong>Dukungan Krisis Nyata:</strong> Karakter pasien dalam simulasi tetap berada dalam peran. Untuk darurat psikologis nyata di Indonesia, hubungi <strong>SEJIWA 119 ext. 8</strong>, darurat <strong>112</strong>, IGD terdekat, atau perawat jaga.</div>
     </div>
 
-    <section class="panel" id="briefingPanel" hidden>
-      <h2 id="briefingTitle">Briefing</h2>
-      <p id="briefingText"></p>
-      <ul id="briefingGoals"></ul>
-      <p class="muted" id="briefingOut"></p>
-    </section>
+    <div class="workspace-grid">
+      <!-- LEFT: CONSULTATION STAGE -->
+      <div class="chat-stage">
+        <div class="chat-stage-head">
+          <div class="patient-id-row">
+            <div class="patient-avatar md" id="sessionPatientAvatar">AR</div>
+            <div class="patient-id-text">
+              <div class="patient-id-name" id="sessionPatientTitle">Pak Ardi</div>
+              <div class="patient-id-meta" id="sessionPatientSub">HAL-01 · SP1 Pengkajian dan Menghardik</div>
+            </div>
+          </div>
+          <span class="pill mono neutral" id="sessionModelChip">Siap</span>
+        </div>
 
-    <section class="panel">
-      <div class="row between" style="margin-bottom:10px">
-        <h2>Percakapan Wawancara</h2>
-        <div class="row" id="sessionActionRow">
-          <select id="switchSpSelect" aria-label="Pilih SP lanjutan">
-            <option value="SP1">SP1 · Menghardik</option>
-            <option value="SP2">SP2 · Obat</option>
-            <option value="SP3">SP3 · Bercakap-cakap</option>
-            <option value="SP4">SP4 · Jadwal Aktivitas</option>
-          </select>
-          <button type="button" class="secondary small" id="btnSwitchSp">Pindah SP</button>
-          <button type="button" class="secondary small" id="btnResume">Pertemuan Berikutnya</button>
-          <button type="button" class="secondary small" id="btnRetrySame">Ulangi Kasus Sama</button>
-          <button type="button" class="secondary small" id="btnTryVar">Coba Variasi Kasus</button>
-          <button type="button" class="secondary small" id="btnExport">Unduh JSON</button>
+        <div id="chatLog" class="chat-log" role="log" aria-live="polite" aria-label="Transkrip percakapan wawancara"></div>
+
+        <div id="composerBox" class="composer-dock">
+          <div class="composer-label-row">
+            <label for="msgInput">Ucapan Mahasiswa</label>
+            <span class="composer-hint">Tekan Enter untuk kirim, Shift+Enter untuk baris baru</span>
+          </div>
+          <textarea id="msgInput" rows="3" maxlength="2000" placeholder="Selamat pagi, Pak Ardi. Saya ingin mendengarkan cerita Bapak..."></textarea>
+
+          <div class="composer-controls">
+            <div class="composer-left">
+              <button type="button" class="secondary small" id="btnRecord">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>
+                </svg>
+                <span>Rekam Suara</span>
+              </button>
+              <button type="button" class="danger-btn small" id="btnStop" disabled hidden>Selesai Rekam</button>
+              <button type="button" class="subtle-btn small" id="btnReplay">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+                <span>Putar Ulang</span>
+              </button>
+              <label class="audio-toggle">
+                <input type="checkbox" id="chkAudio" checked>
+                <span>Suara pasien (TTS)</span>
+              </label>
+            </div>
+            <div class="composer-right">
+              <button type="button" id="btnSend">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+                <span>Kirim Ucapan</span>
+              </button>
+            </div>
+          </div>
+          <p class="voice-note" id="voiceNote">Input utama menggunakan teks agar stabil di semua perangkat; mikrofon opsional mengisi draf teks sebelum dikirim.</p>
         </div>
       </div>
 
-      <div id="chatLog" class="chat-log" role="log" aria-label="Transkrip percakapan"></div>
+      <!-- RIGHT: CLINICAL CONTEXT & LIVE BEHAVIOR RAIL -->
+      <aside class="clinical-rail" aria-label="Panel konteks klinis dan dinamika emosi">
+        <section class="rail-card" id="behaviorCard">
+          <div class="rail-card-head">
+            <h3>Dinamika Emosi Pasien</h3>
+            <span class="pill neutral" id="behaviorMoodPill">Hati-hati</span>
+          </div>
+          <div class="meter-list">
+            <div>
+              <div class="meter-row-top">
+                <span class="meter-name">Kepercayaan (Trust)</span>
+                <span class="meter-val" id="valTrust">50/100</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barTrust" style="width:50%"></div></div>
+            </div>
+            <div>
+              <div class="meter-row-top">
+                <span class="meter-name">Keterbukaan (Openness)</span>
+                <span class="meter-val" id="valOpenness">40/100</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barOpenness" style="width:40%"></div></div>
+            </div>
+            <div>
+              <div class="meter-row-top">
+                <span class="meter-name">Distres (Distress)</span>
+                <span class="meter-val" id="valDistress">60/100</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill warn" id="barDistress" style="width:60%"></div></div>
+            </div>
+          </div>
+        </section>
 
-      <div id="composerBox">
-        <label for="msgInput">Ucapan mahasiswa (ketik langsung, atau gunakan mikrofon opsional bila tersedia)</label>
-        <textarea id="msgInput" rows="3" maxlength="2000" placeholder="Selamat pagi, Pak Ardi. Saya ingin mendengarkan cerita Bapak..."></textarea>
-        <div class="row" style="margin-top:10px">
-          <button type="button" class="secondary" id="btnRecord">Mulai Rekam</button>
-          <button type="button" class="secondary" id="btnStop" disabled>Selesai Rekam</button>
-          <button type="button" id="btnSend">Kirim Ucapan</button>
-          <button type="button" class="secondary" id="btnReplay">Putar Ulang Jawaban</button>
+        <section class="rail-card" id="briefingPanel" hidden>
+          <div class="rail-card-head">
+            <h3 id="briefingTitle">Briefing SP</h3>
+          </div>
+          <p id="briefingText" class="muted" style="margin:0 0 8px;font-size:13.5px"></p>
+          <ul id="briefingGoals" class="briefing-goals"></ul>
+          <p class="muted" id="briefingOut" style="margin:8px 0 0;font-size:12.5px"></p>
+        </section>
+
+        <section class="rail-card full-span" id="sessionActionRow">
+          <div class="rail-card-head">
+            <h3>Kontrol Sesi</h3>
+          </div>
+          <div class="rail-actions">
+            <div class="row" id="spSwitchWrap">
+              <select id="switchSpSelect" aria-label="Pilih stasiun SP lanjutan" style="flex:1">
+                <option value="SP1">SP1 · Menghardik</option>
+                <option value="SP2">SP2 · Obat</option>
+                <option value="SP3">SP3 · Bercakap-cakap</option>
+                <option value="SP4">SP4 · Jadwal Aktivitas</option>
+              </select>
+              <button type="button" class="secondary small" id="btnSwitchSp">Pindah SP</button>
+            </div>
+            <div class="row" id="postCloseActions" hidden>
+              <button type="button" class="small" id="btnRetrySame" style="flex:1">Ulangi Kasus Sama</button>
+              <button type="button" class="secondary small" id="btnTryVar" style="flex:1">Coba Variasi</button>
+              <button type="button" class="secondary small" id="btnResume" style="flex:1">Pertemuan Berikutnya</button>
+            </div>
+            <button type="button" class="subtle-btn small" id="btnExport">Unduh Transkrip JSON</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- DEBRIEF SECTION -->
+    <section class="panel debrief-panel" id="debriefPanel">
+      <div class="section-head">
+        <div>
+          <h2>Debrief Formatif</h2>
+          <p id="debriefSummary" class="section-sub">Sesi masih berjalan. Tutup percakapan untuk melihat debrief formatif berbasis kutipan transkrip.</p>
         </div>
-        <p style="margin-top:10px">
-          <label style="font-weight:500"><input type="checkbox" id="chkAudio" checked> Bacakan jawaban pasien (TTS id-ID)</label><br>
-          <span class="muted" id="voiceNote">Mode utama mahasiswa menggunakan teks agar stabil di semua perangkat; tombol rekam mikrofon opsional untuk mengisi draf teks, dan pasien tetap menjawab dengan teks + suara.</span>
-        </p>
-      </div>
-    </section>
-
-    <section class="panel" id="debriefPanel">
-      <div class="row between">
-        <h2>Debrief Formatif</h2>
         <span class="pill ok" id="debriefVerifiedBadge" hidden>Bukti Kutipan Terverifikasi</span>
       </div>
-      <p id="debriefSummary" class="muted">Sesi masih berjalan. Tutup percakapan untuk melihat debrief formatif.</p>
       <div id="debriefSections" class="grid-2"></div>
-      <div id="debriefSuggestionBox" class="banner" style="margin-top:14px" hidden>
-        <strong>Saran Percobaan Berikutnya:</strong> <span id="debriefSuggestion"></span>
+      <div id="debriefSuggestionBox" class="banner" style="margin-top:16px;margin-bottom:0" hidden>
+        <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <div><strong>Saran Percobaan Berikutnya:</strong> <span id="debriefSuggestion"></span></div>
       </div>
     </section>
 
-    <details class="panel">
-      <summary style="cursor:pointer;font-weight:600">Keadaan Simulasi &amp; Metadata Teknis</summary>
-      <pre id="debugState" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;margin-top:10px"></pre>
+    <details class="panel tech-panel">
+      <summary>Inspektor Teknis: Keadaan Simulasi &amp; Metadata JSON</summary>
+      <pre id="debugState"></pre>
     </details>
   </section>
 </main>
@@ -477,6 +1144,11 @@ const state = {
   busy: false,
   lastReply: '',
   recording: false,
+};
+
+const PORTRAIT_BY_DIAG = {
+  halusinasi: '/assets/portraits/ardi.png',
+  hdr: '/assets/portraits/sari.png',
 };
 
 const SP_EXEC_LABELS = {
@@ -512,47 +1184,6 @@ const COMM_LABELS = {
   non_minimizing_empathy: 'Empati tanpa meremehkan',
 };
 
-function findDiagMeta(diagId, profileId) {
-  const list = (state.meta && state.meta.diagnoses) || [];
-  return list.find(d => d.id === diagId || d.profile_id === profileId) || list[0] || null;
-}
-
-function populateSelectFromDiag(diagSelectId, spSelectId, varSelectId, keepSp, keepVar) {
-  const diag = findDiagMeta($(diagSelectId).value);
-  if (!diag) return;
-  const curSp = keepSp || $(spSelectId).value || 'SP1';
-  const curVar = keepVar || $(varSelectId).value || 'standard';
-  $(spSelectId).replaceChildren(...(diag.sps || []).map(s => {
-    const o = document.createElement('option');
-    o.value = s.id;
-    o.textContent = `${s.id} · ${s.title}`;
-    return o;
-  }));
-  $(varSelectId).replaceChildren(...(diag.variations || []).map(v => {
-    const o = document.createElement('option');
-    o.value = v.id;
-    o.textContent = v.label;
-    return o;
-  }));
-  if ((diag.sps || []).some(s => s.id === curSp)) $(spSelectId).value = curSp;
-  if ((diag.variations || []).some(v => v.id === curVar)) $(varSelectId).value = curVar;
-}
-
-function initDiagnosisPickers() {
-  const list = (state.meta && state.meta.diagnoses) || [];
-  if (!list.length) return;
-  for (const [diagId, spId, varId] of [['stDiagnosis', 'stSp', 'stVariation'], ['asgDiagnosis', 'asgSp', 'asgVar']]) {
-    $(diagId).replaceChildren(...list.map(d => {
-      const o = document.createElement('option');
-      o.value = d.id;
-      o.textContent = d.label;
-      return o;
-    }));
-    populateSelectFromDiag(diagId, spId, varId);
-    $(diagId).onchange = () => populateSelectFromDiag(diagId, spId, varId);
-  }
-}
-
 const STATUS_LABELS = {
   met: ['Terpenuhi', 'ok'],
   reexplained: ['Dijelaskan ulang & berhasil', 'ok'],
@@ -569,6 +1200,106 @@ const STATUS_LABELS = {
   not_assessed: ['Belum dikaji', 'warn'],
 };
 
+function findDiagMeta(diagId, profileId) {
+  const list = (state.meta && state.meta.diagnoses) || [];
+  return list.find(d => d.id === diagId || d.profile_id === profileId) || list[0] || null;
+}
+
+function initialsOf(name) {
+  const parts = String(name || 'PS').trim().split(/\s+/);
+  return parts.slice(0, 2).map(w => (w[0] || '').toUpperCase()).join('') || 'PS';
+}
+
+function renderPortraitInto(container, diagId, patientName) {
+  container.replaceChildren();
+  const src = PORTRAIT_BY_DIAG[diagId];
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = `Portrait pasien simulasi ${patientName || ''}`.trim();
+    img.onerror = () => {
+      container.replaceChildren(document.createTextNode(initialsOf(patientName)));
+    };
+    container.append(img);
+  } else {
+    container.textContent = initialsOf(patientName);
+  }
+}
+
+function formatSpOption(s) {
+  if (!s) return '';
+  const id = String(s.id || '').trim();
+  const title = String(s.title || '').trim();
+  if (!title || title.toLowerCase() === id.toLowerCase()) return id;
+  if (title.toLowerCase().startsWith(id.toLowerCase())) return title;
+  return `${id} · ${title}`;
+}
+
+function formatRuntimeLabel(meta) {
+  if (!meta) return 'Offline';
+  if (meta.llm_model) {
+    const m = String(meta.llm_model);
+    if (m.includes('sp1-sp4-v2')) return 'Qwen3-1.7B SP1-SP4 v2';
+    if (m.includes('all7-v2')) return 'Qwen3-1.7B All-7 v2';
+    if (m.includes('all7-v1')) return 'Qwen3-1.7B All-7 v1';
+    return m;
+  }
+  const mode = String(meta.mode || 'Local');
+  if (/deterministic\s+rules/i.test(mode)) return 'Rules Baseline';
+  return mode;
+}
+
+function updateStudentPreview() {
+  const diag = findDiagMeta($('stDiagnosis').value);
+  if (!diag) return;
+  const spObj = (diag.sps || []).find(s => s.id === $('stSp').value);
+  const varObj = (diag.variations || []).find(v => v.id === $('stVariation').value);
+  renderPortraitInto($('stPreviewAvatar'), diag.id, diag.patient_name);
+  $('stPreviewTitle').textContent = `${diag.code} · ${diag.salutation || diag.patient_name}`;
+  const spTitle = spObj ? formatSpOption(spObj) : $('stSp').value;
+  const varText = varObj ? ` (${varObj.label})` : '';
+  $('stPreviewSub').textContent = `${spTitle}${varText}`;
+}
+
+function populateSelectFromDiag(diagSelectId, spSelectId, varSelectId, keepSp, keepVar) {
+  const diag = findDiagMeta($(diagSelectId).value);
+  if (!diag) return;
+  const curSp = keepSp || $(spSelectId).value || 'SP1';
+  const curVar = keepVar || $(varSelectId).value || 'standard';
+  $(spSelectId).replaceChildren(...(diag.sps || []).map(s => {
+    const o = document.createElement('option');
+    o.value = s.id;
+    o.textContent = formatSpOption(s);
+    return o;
+  }));
+  $(varSelectId).replaceChildren(...(diag.variations || []).map(v => {
+    const o = document.createElement('option');
+    o.value = v.id;
+    o.textContent = v.label;
+    return o;
+  }));
+  if ((diag.sps || []).some(s => s.id === curSp)) $(spSelectId).value = curSp;
+  if ((diag.variations || []).some(v => v.id === curVar)) $(varSelectId).value = curVar;
+  if (diagSelectId === 'stDiagnosis') updateStudentPreview();
+}
+
+function initDiagnosisPickers() {
+  const list = (state.meta && state.meta.diagnoses) || [];
+  if (!list.length) return;
+  for (const [diagId, spId, varId] of [['stDiagnosis', 'stSp', 'stVariation'], ['asgDiagnosis', 'asgSp', 'asgVar']]) {
+    $(diagId).replaceChildren(...list.map(d => {
+      const o = document.createElement('option');
+      o.value = d.id;
+      o.textContent = d.label;
+      return o;
+    }));
+    populateSelectFromDiag(diagId, spId, varId);
+    $(diagId).onchange = () => populateSelectFromDiag(diagId, spId, varId);
+  }
+  $('stSp').onchange = updateStudentPreview;
+  $('stVariation').onchange = updateStudentPreview;
+}
+
 let toastTimer = null;
 function showToast(msg, isError = false) {
   const el = $('toast');
@@ -576,6 +1307,28 @@ function showToast(msg, isError = false) {
   el.className = 'toast show' + (isError ? ' error' : '');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.className = 'toast'; }, 4200);
+}
+
+function makeStateBox(title, body, isError = false, retryFn = null) {
+  const box = document.createElement('div');
+  box.className = 'state-box' + (isError ? ' error' : '');
+  const t = document.createElement('strong');
+  t.textContent = title;
+  const p = document.createElement('span');
+  p.textContent = body;
+  box.append(t, p);
+  if (retryFn) {
+    const wrap = document.createElement('div');
+    wrap.style.marginTop = '10px';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'secondary small';
+    btn.textContent = 'Coba Muat Ulang';
+    btn.onclick = retryFn;
+    wrap.append(btn);
+    box.append(wrap);
+  }
+  return box;
 }
 
 async function api(path, opts = {}) {
@@ -619,64 +1372,110 @@ function setView(name) {
 }
 
 // ---------------- AUTH ----------------
-$('tabLogin').onclick = () => {
-  $('tabLogin').classList.add('active');
-  $('tabRegister').classList.remove('active');
-  $('formLogin').hidden = false;
-  $('formRegister').hidden = true;
-};
-$('tabRegister').onclick = () => {
-  $('tabRegister').classList.add('active');
-  $('tabLogin').classList.remove('active');
-  $('formRegister').hidden = false;
-  $('formLogin').hidden = true;
+function selectAuthTab(tab) {
+  const isLogin = tab === 'login';
+  $('tabLogin').classList.toggle('active', isLogin);
+  $('tabLogin').setAttribute('aria-selected', String(isLogin));
+  $('tabRegister').classList.toggle('active', !isLogin);
+  $('tabRegister').setAttribute('aria-selected', String(!isLogin));
+  $('formLogin').hidden = !isLogin;
+  $('formRegister').hidden = isLogin;
+  $('loginError').hidden = true;
+  $('registerError').hidden = true;
+}
+
+$('tabLogin').onclick = () => selectAuthTab('login');
+$('tabRegister').onclick = () => selectAuthTab('register');
+$('brandHomeLink').onclick = (e) => {
+  e.preventDefault();
+  if (state.user) openDashboard();
 };
 
 $('quickStudent').onclick = () => {
   $('loginUsername').value = 'mhs.ayu';
   $('loginPassword').value = 'demo1234';
+  $('loginError').hidden = true;
+  $('loginUsername').focus();
 };
 $('quickLecturer').onclick = () => {
   $('loginUsername').value = 'dosen.salman';
   $('loginPassword').value = 'demo1234';
+  $('loginError').hidden = true;
+  $('loginUsername').focus();
 };
 
 $('formLogin').onsubmit = async (e) => {
   e.preventDefault();
+  const username = $('loginUsername').value.trim();
+  const password = $('loginPassword').value;
+  if (!username || !password) {
+    $('loginError').textContent = 'Username dan kata sandi wajib diisi.';
+    $('loginError').hidden = false;
+    return;
+  }
+  $('loginError').hidden = true;
+  const btn = $('btnLoginSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Memeriksa akun...';
   try {
-    const res = await api('/api/auth/login', {
-      method: 'POST',
-      body: { username: $('loginUsername').value, password: $('loginPassword').value },
-    });
+    const res = await api('/api/auth/login', { method: 'POST', body: { username, password } });
     state.user = res.user;
-    showToast(`Selamat datang, ${res.user.display_name}!`);
+    showToast(`Selamat datang, ${res.user.display_name}.`);
     await openDashboard();
   } catch (err) {
-    showToast(err.message, true);
+    $('loginError').textContent = err.message;
+    $('loginError').hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Masuk';
   }
 };
 
 $('formRegister').onsubmit = async (e) => {
   e.preventDefault();
+  const display_name = $('regDisplay').value.trim();
+  const username = $('regUsername').value.trim();
+  const password = $('regPassword').value;
+  if (!display_name || !username || password.length < 6) {
+    $('registerError').textContent = 'Lengkapi nama, username, dan kata sandi minimal 6 karakter.';
+    $('registerError').hidden = false;
+    return;
+  }
+  $('registerError').hidden = true;
+  const btn = $('btnRegisterSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Mendaftarkan...';
   try {
     const res = await api('/api/auth/register', {
       method: 'POST',
-      body: {
-        role: $('regRole').value,
-        display_name: $('regDisplay').value,
-        username: $('regUsername').value,
-        password: $('regPassword').value,
-      },
+      body: { role: $('regRole').value, display_name, username, password },
     });
     state.user = res.user;
-    showToast(`Akun berhasil dibuat. Selamat datang, ${res.user.display_name}!`);
+    showToast(`Akun berhasil dibuat. Selamat datang, ${res.user.display_name}.`);
     await openDashboard();
   } catch (err) {
-    showToast(err.message, true);
+    $('registerError').textContent = err.message;
+    $('registerError').hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Daftar dan Masuk';
   }
 };
 
+function setMobileMenu(open) {
+  const menu = $('topbarMenu');
+  const btn = $('btnMobileMenu');
+  if (!menu || !btn) return;
+  menu.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+}
+$('btnMobileMenu').onclick = () => setMobileMenu(!$('topbarMenu').classList.contains('open'));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') setMobileMenu(false);
+});
+$('navDashboard').onclick = () => { setMobileMenu(false); openDashboard(); };
 $('navLogout').onclick = async () => {
+  setMobileMenu(false);
   await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
   state.user = null;
   state.activeAttempt = null;
@@ -685,8 +1484,6 @@ $('navLogout').onclick = async () => {
   setView('auth');
   showToast('Anda telah keluar.');
 };
-
-$('navDashboard').onclick = () => openDashboard();
 $('btnBackDashboard').onclick = () => openDashboard();
 
 async function openDashboard() {
@@ -702,22 +1499,26 @@ async function openDashboard() {
 
 // ---------------- STUDENT DASHBOARD ----------------
 async function refreshStudentDashboard() {
-  const [clsRes, attRes] = await Promise.all([
-    api('/api/student/classes'),
-    api(`/api/attempts?context_type=${encodeURIComponent($('filterCtx').value)}&sp=${encodeURIComponent($('filterSp').value)}`),
-  ]);
-  renderStudentClasses(clsRes.classes || []);
-  renderStudentAttempts(attRes.attempts || []);
+  $('studentClassesList').replaceChildren(makeStateBox('Memuat daftar kelas...', 'Mengambil data kelas dan penugasan Anda.'));
+  $('studentAttemptsList').replaceChildren(makeStateBox('Memuat riwayat percobaan...', 'Mengambil transkrip dan debrief tersimpan.'));
+  try {
+    const [clsRes, attRes] = await Promise.all([
+      api('/api/student/classes'),
+      api(`/api/attempts?context_type=${encodeURIComponent($('filterCtx').value)}&sp=${encodeURIComponent($('filterSp').value)}`),
+    ]);
+    renderStudentClasses(clsRes.classes || []);
+    renderStudentAttempts(attRes.attempts || []);
+  } catch (err) {
+    $('studentClassesList').replaceChildren(makeStateBox('Gagal memuat kelas', err.message, true, refreshStudentDashboard));
+    $('studentAttemptsList').replaceChildren(makeStateBox('Gagal memuat riwayat', err.message, true, refreshStudentDashboard));
+  }
 }
 
 function renderStudentClasses(classes) {
   const box = $('studentClassesList');
   box.replaceChildren();
   if (!classes.length) {
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = 'Belum bergabung ke kelas mana pun. Masukkan kode kelas dari dosen untuk melihat penugasan.';
-    box.append(p);
+    box.append(makeStateBox('Belum tergabung di kelas', 'Masukkan kode kelas dari dosen di atas untuk melihat daftar penugasan stasiun.'));
     return;
   }
   for (const cls of classes) {
@@ -732,14 +1533,15 @@ function renderStudentClasses(classes) {
 
     const asgs = cls.assignments || [];
     if (!asgs.length) {
-      const p = document.createElement('p');
-      p.className = 'empty';
-      p.textContent = 'Belum ada penugasan pada kelas ini.';
-      card.append(p);
+      const empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.style.margin = '10px 0 0';
+      empty.textContent = 'Belum ada penugasan pada kelas ini.';
+      card.append(empty);
     } else {
       const stack = document.createElement('div');
       stack.className = 'list-stack';
-      stack.style.marginTop = '10px';
+      stack.style.marginTop = '12px';
       for (const asg of asgs) {
         const rowCard = document.createElement('div');
         rowCard.className = 'card-white';
@@ -763,14 +1565,14 @@ function renderStudentClasses(classes) {
         if (asg.instructions) {
           const instr = document.createElement('p');
           instr.className = 'muted';
-          instr.style.margin = '6px 0';
+          instr.style.margin = '8px 0 0';
           instr.textContent = asg.instructions;
           rowCard.append(instr);
         }
 
         const actions = document.createElement('div');
         actions.className = 'row';
-        actions.style.marginTop = '8px';
+        actions.style.marginTop = '12px';
         const btnStart = document.createElement('button');
         btnStart.type = 'button';
         btnStart.className = 'small';
@@ -799,26 +1601,23 @@ function renderStudentAttempts(attempts) {
   const box = $('studentAttemptsList');
   box.replaceChildren();
   if (!attempts.length) {
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = 'Belum ada riwayat percobaan. Mulai latihan mandiri SP1 di atas.';
-    box.append(p);
+    box.append(makeStateBox('Belum ada riwayat percobaan', 'Pilih diagnosis dan SP di panel Mulai Latihan Mandiri, lalu tekan Mulai Sesi Wawancara.'));
     return;
   }
   for (const att of attempts) {
     const card = document.createElement('div');
-    card.className = 'card-white';
+    card.className = 'attempt-card';
     const top = document.createElement('div');
     top.className = 'row between';
 
     const badges = document.createElement('div');
     badges.className = 'row';
     if (att.diagnosis_label) badges.append(makePill(att.diagnosis_label, 'neutral'));
-    badges.append(makePill(att.sp));
+    badges.append(makePill(att.sp, 'mono'));
     if (att.context_type === 'class_assignment') {
       badges.append(makePill(`Tugas: ${att.assignment_title || 'Kelas'}`, 'warn'));
     } else {
-      badges.append(makePill('Latihan Mandiri (Pribadi)', 'neutral'));
+      badges.append(makePill('Latihan Mandiri', 'neutral'));
     }
     const lcTone = att.lifecycle === 'closed' ? 'ok' : att.lifecycle === 'closing' ? 'warn' : '';
     const lcText = att.lifecycle === 'closed' ? 'Selesai · Debrief siap' : att.lifecycle === 'closing' ? 'Menutup' : 'Aktif';
@@ -835,13 +1634,14 @@ function renderStudentAttempts(attempts) {
 
     const meta = document.createElement('p');
     meta.className = 'muted';
-    meta.style.margin = '8px 0 4px';
+    meta.style.margin = '10px 0 0';
     meta.textContent = `${att.variation_label} · ${att.turn_count} giliran · Diperbarui ${fmtDate(att.updated_at)}`;
     card.append(meta);
 
     if (att.debrief_summary) {
       const sum = document.createElement('p');
-      sum.style.margin = '4px 0 0';
+      sum.style.margin = '6px 0 0';
+      sum.style.fontSize = '14px';
       sum.textContent = att.debrief_summary;
       card.append(sum);
     }
@@ -878,78 +1678,82 @@ $('formJoinClass').onsubmit = async (e) => {
 
 // ---------------- LECTURER DASHBOARD ----------------
 async function refreshLecturerDashboard() {
-  const res = await api('/api/lecturer/classes');
-  const classes = res.classes || [];
-  const box = $('lecturerClassesList');
-  box.replaceChildren();
-  if (!classes.length) {
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = 'Belum ada kelas. Buat kelas baru di sebelah kiri.';
-    box.append(p);
-    $('lecturerClassDetail').hidden = true;
-    return;
-  }
-  for (const cls of classes) {
-    const card = document.createElement('div');
-    card.className = 'card';
-    const top = document.createElement('div');
-    top.className = 'row between';
-    const info = document.createElement('div');
-    const title = document.createElement('strong');
-    title.textContent = cls.name;
-    info.append(title, document.createElement('br'));
-    const sub = document.createElement('span');
-    sub.className = 'muted';
-    sub.textContent = `Kode: ${cls.join_code} · ${cls.student_count} mahasiswa · ${cls.assignment_count} tugas`;
-    info.append(sub);
+  $('lecturerClassesList').replaceChildren(makeStateBox('Memuat daftar kelas...', 'Mengambil data kelas yang Anda ampu.'));
+  try {
+    const res = await api('/api/lecturer/classes');
+    const classes = res.classes || [];
+    const box = $('lecturerClassesList');
+    box.replaceChildren();
+    if (!classes.length) {
+      box.append(makeStateBox('Belum ada kelas', 'Buat kelas baru pada formulir di samping untuk mendapatkan kode gabung mahasiswa.'));
+      $('lecturerClassDetail').hidden = true;
+      return;
+    }
+    for (const cls of classes) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const top = document.createElement('div');
+      top.className = 'row between';
+      const info = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = cls.name;
+      info.append(title, document.createElement('br'));
+      const sub = document.createElement('span');
+      sub.className = 'muted';
+      sub.textContent = `Kode: ${cls.join_code} · ${cls.student_count} mahasiswa · ${cls.assignment_count} tugas`;
+      info.append(sub);
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = state.activeClassId === cls.id ? 'small' : 'secondary small';
-    btn.textContent = 'Kelola & Lihat Analitik';
-    btn.onclick = () => openLecturerClass(cls.id);
-    top.append(info, btn);
-    card.append(top);
-    box.append(card);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = state.activeClassId === cls.id ? 'small' : 'secondary small';
+      btn.textContent = state.activeClassId === cls.id ? 'Sedang Dibuka' : 'Kelola Kelas';
+      btn.onclick = () => openLecturerClass(cls.id);
+      top.append(info, btn);
+      card.append(top);
+      box.append(card);
+    }
+    if (!state.activeClassId || !classes.some(c => c.id === state.activeClassId)) {
+      state.activeClassId = classes[0].id;
+    }
+    await openLecturerClass(state.activeClassId);
+  } catch (err) {
+    $('lecturerClassesList').replaceChildren(makeStateBox('Gagal memuat kelas', err.message, true, refreshLecturerDashboard));
   }
-  if (!state.activeClassId || !classes.some(c => c.id === state.activeClassId)) {
-    state.activeClassId = classes[0].id;
-  }
-  await openLecturerClass(state.activeClassId);
 }
 
 async function openLecturerClass(classId) {
   state.activeClassId = classId;
-  const ov = await api(`/api/lecturer/classes/${encodeURIComponent(classId)}`);
   $('lecturerClassDetail').hidden = false;
-  $('lecClassTitle').textContent = ov.class.name;
-  $('lecClassMeta').textContent = `${ov.enrolled_count} mahasiswa terdaftar · ${ov.assignments.length} penugasan aktif${ov.class.description ? ' · ' + ov.class.description : ''}`;
-  $('lecJoinCode').textContent = ov.class.join_code;
+  $('lecAssignmentsList').replaceChildren(makeStateBox('Memuat detail kelas...', 'Mengambil progres mahasiswa dan analitik rubrik.'));
+  try {
+    const ov = await api(`/api/lecturer/classes/${encodeURIComponent(classId)}`);
+    $('lecClassTitle').textContent = ov.class.name;
+    $('lecClassMeta').textContent = `${ov.enrolled_count} mahasiswa terdaftar · ${ov.assignments.length} penugasan aktif${ov.class.description ? ' · ' + ov.class.description : ''}`;
+    $('lecJoinCode').textContent = ov.class.join_code;
 
-  renderMissedBars($('lecOverallMissed'), ov.overall_missed_criteria || []);
-  renderLecturerAssignments(ov.assignments || []);
+    renderMissedBars($('lecOverallMissed'), ov.overall_missed_criteria || []);
+    renderLecturerAssignments(ov.assignments || []);
+  } catch (err) {
+    $('lecAssignmentsList').replaceChildren(makeStateBox('Gagal memuat detail kelas', err.message, true, () => openLecturerClass(classId)));
+  }
 }
 
 function renderMissedBars(container, items) {
   container.replaceChildren();
   if (!items.length) {
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = 'Belum ada pola kriteria terlewat (belum ada percobaan tugas selesai atau semua kriteria terpenuhi).';
-    container.append(p);
+    container.append(makeStateBox('Belum ada kriteria terlewat', 'Pola akan muncul setelah ada percobaan tugas selesai yang memiliki kriteria belum terpenuhi.'));
     return;
   }
   for (const item of items) {
     const wrap = document.createElement('div');
     const top = document.createElement('div');
-    top.className = 'row between';
+    top.className = 'meter-row-top';
     const lbl = document.createElement('span');
-    lbl.style.fontSize = '13.5px';
+    lbl.className = 'meter-name';
     lbl.textContent = item.label;
     const pct = Math.round((item.missed_rate || 0) * 100);
-    const stat = document.createElement('strong');
-    stat.style.fontSize = '13px';
+    const stat = document.createElement('span');
+    stat.className = 'meter-val';
     stat.textContent = `${item.missed_count}/${item.evaluated_attempts} (${pct}%)`;
     top.append(lbl, stat);
     const track = document.createElement('div');
@@ -967,10 +1771,7 @@ function renderLecturerAssignments(assignments) {
   const box = $('lecAssignmentsList');
   box.replaceChildren();
   if (!assignments.length) {
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = 'Belum ada penugasan stasiun pada kelas ini. Tambahkan melalui formulir di atas.';
-    box.append(p);
+    box.append(makeStateBox('Belum ada penugasan stasiun', 'Tambahkan penugasan baru melalui formulir Buat Penugasan Stasiun di atas.'));
     return;
   }
   for (const asg of assignments) {
@@ -986,14 +1787,14 @@ function renderLecturerAssignments(assignments) {
     const sub = document.createElement('span');
     sub.className = 'muted';
     const dTag = asg.diagnosis_label ? `${asg.diagnosis_label} · ` : '';
-    sub.textContent = `${dTag}${asg.sp} · ${asg.variation_label} · Total percobaan tugas: ${asg.total_attempts} (${asg.closed_attempts} selesai)`;
+    sub.textContent = `${dTag}${asg.sp} · ${asg.variation_label} · Total percobaan: ${asg.total_attempts} (${asg.closed_attempts} selesai)`;
     left.append(sub);
     head.append(left, makePill(`Penyelesaian: ${asg.completed_students_count}/${asg.enrolled_count} (${pct}%)`, pct >= 70 ? 'ok' : 'warn'));
     card.append(head);
 
     const track = document.createElement('div');
     track.className = 'bar-track';
-    track.style.margin = '10px 0';
+    track.style.margin = '12px 0';
     const fill = document.createElement('div');
     fill.className = 'bar-fill';
     fill.style.width = `${pct}%`;
@@ -1015,7 +1816,10 @@ function renderLecturerAssignments(assignments) {
     }
 
     if (asg.student_progress && asg.student_progress.length) {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
       const tbl = document.createElement('table');
+      tbl.className = 'responsive-table';
       const thead = document.createElement('thead');
       thead.innerHTML = '<tr><th>Mahasiswa</th><th>Status</th><th>Percobaan</th><th>Ringkasan Terakhir</th><th>Aksi</th></tr>';
       tbl.append(thead);
@@ -1023,16 +1827,27 @@ function renderLecturerAssignments(assignments) {
       for (const sp of asg.student_progress) {
         const tr = document.createElement('tr');
         const tdName = document.createElement('td');
+        tdName.dataset.label = 'Mahasiswa';
         tdName.textContent = `${sp.display_name} (${sp.username})`;
+
         const tdSt = document.createElement('td');
+        tdSt.dataset.label = 'Status';
         const stTone = sp.status === 'completed' ? 'ok' : sp.status === 'in_progress' ? 'warn' : 'neutral';
         const stText = sp.status === 'completed' ? 'Selesai' : sp.status === 'in_progress' ? 'Berjalan' : 'Belum mulai';
         tdSt.append(makePill(stText, stTone));
+
         const tdCnt = document.createElement('td');
+        tdCnt.dataset.label = 'Percobaan';
+        tdCnt.className = 'mono';
         tdCnt.textContent = String(sp.attempt_count);
+
         const tdSum = document.createElement('td');
-        tdSum.textContent = sp.latest_summary || (sp.status === 'in_progress' ? 'Sesi belum ditutup.' : '-');
+        tdSum.dataset.label = 'Ringkasan';
+        tdSum.className = 'summary-cell';
+        tdSum.textContent = sp.latest_summary || (sp.status === 'in_progress' ? 'Sesi belum ditutup.' : 'Belum ada percobaan.');
+
         const tdAct = document.createElement('td');
+        tdAct.dataset.label = 'Aksi';
         if (sp.latest_session_id) {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -1047,7 +1862,8 @@ function renderLecturerAssignments(assignments) {
         tbody.append(tr);
       }
       tbl.append(tbody);
-      card.append(tbl);
+      wrap.append(tbl);
+      card.append(wrap);
     }
     box.append(card);
   }
@@ -1105,7 +1921,7 @@ $('btnCopyCode').onclick = async () => {
   }
 };
 
-// ---------------- SESSION / ATTEMPT WORKSPACE ----------------
+// ---------------- SESSION / CONSULTATION WORKSPACE ----------------
 async function startAttempt(payload) {
   try {
     const res = await api('/api/attempts', { method: 'POST', body: payload });
@@ -1117,6 +1933,7 @@ async function startAttempt(payload) {
     const diagMeta = findDiagMeta(res.session.diagnosis_id, res.session.profile_id);
     const sal = diagMeta ? diagMeta.salutation : 'pasien';
     showToast(`Sesi ${res.session.sp} (${diagMeta ? diagMeta.code : 'HAL-01'}) dimulai. Silakan sapa ${sal}.`);
+    $('msgInput').focus();
   } catch (err) {
     showToast(err.message, true);
   }
@@ -1136,6 +1953,44 @@ async function openAttempt(sessionId) {
   }
 }
 
+function updateBehaviorPanel(st) {
+  const trust = Math.max(0, Math.min(100, Number(st.trust ?? 50)));
+  const openness = Math.max(0, Math.min(100, Number(st.openness ?? 40)));
+  const distress = Math.max(0, Math.min(100, Number(st.distress ?? 60)));
+
+  $('valTrust').textContent = `${trust}/100`;
+  $('valOpenness').textContent = `${openness}/100`;
+  $('valDistress').textContent = `${distress}/100`;
+  $('barTrust').style.width = `${trust}%`;
+  $('barOpenness').style.width = `${openness}%`;
+  $('barDistress').style.width = `${distress}%`;
+  $('barDistress').className = 'bar-fill ' + (distress >= 70 ? 'danger' : 'warn');
+
+  const moodEl = $('behaviorMoodPill');
+  if (openness <= 30 || distress >= 70) {
+    moodEl.textContent = 'Menutup diri / tegang';
+    moodEl.className = 'pill danger';
+  } else if (trust >= 58 && openness >= 48) {
+    moodEl.textContent = 'Cukup terbuka';
+    moodEl.className = 'pill ok';
+  } else {
+    moodEl.textContent = 'Hati-hati';
+    moodEl.className = 'pill warn';
+  }
+}
+
+function formatTurnMeta(rm) {
+  if (!rm || !rm.mode) return null;
+  if (rm.mode === 'llm_rewrite') {
+    const lat = typeof rm.latency_s === 'number' && rm.latency_s > 0 ? ` · ${rm.latency_s.toFixed(1)}s` : '';
+    return { text: `LLM${lat}`, cls: '' };
+  }
+  if (rm.mode === 'fallback_to_rules') {
+    return { text: 'Guardrail Fallback', cls: 'fb' };
+  }
+  return { text: 'Clinical Core', cls: 'guard' };
+}
+
 function renderSession() {
   const att = state.activeAttempt;
   const sess = state.activeSession;
@@ -1143,21 +1998,33 @@ function renderSession() {
   const readOnly = Boolean(att.read_only);
   const closed = sess.state.lifecycle === 'closed';
 
-  // Header badges
   const diagMeta = findDiagMeta(sess.diagnosis_id, sess.profile_id);
   const patientName = diagMeta ? diagMeta.patient_name : 'Ardi';
   const patientSalutation = diagMeta ? diagMeta.salutation : 'Pak Ardi';
+  const spObj = diagMeta && Array.isArray(diagMeta.sps) ? diagMeta.sps.find(s => s.id === sess.sp) : null;
+
+  // Compact header pills (strictly functional, max 3)
   const hb = $('sessionHeaderBadges');
   hb.replaceChildren();
-  if (diagMeta) hb.append(makePill(`${diagMeta.code} · ${patientName}`, 'neutral'));
-  hb.append(makePill(sess.sp));
-  hb.append(makePill(sess.variation_label || sess.variation, 'neutral'));
   if (att.context_type === 'class_assignment') {
     hb.append(makePill(`Tugas: ${att.assignment_title || 'Kelas'}`, 'warn'));
   } else {
-    hb.append(makePill('Latihan Mandiri (Pribadi)', 'neutral'));
+    hb.append(makePill('Latihan Mandiri', 'neutral'));
   }
-  hb.append(makePill(closed ? 'Selesai' : sess.state.lifecycle === 'closing' ? 'Menutup' : 'Aktif', closed ? 'ok' : ''));
+  hb.append(makePill(sess.variation_label || sess.variation, 'neutral'));
+  hb.append(makePill(closed ? 'Selesai' : sess.state.lifecycle === 'closing' ? 'Menutup' : 'Sesi Aktif', closed ? 'ok' : ''));
+
+  // Patient header inside consultation stage
+  renderPortraitInto($('sessionPatientAvatar'), sess.diagnosis_id || (diagMeta && diagMeta.id) || 'halusinasi', patientName);
+  $('sessionPatientTitle').textContent = patientSalutation;
+  const spNice = spObj ? formatSpOption(spObj) : sess.sp;
+  $('sessionPatientSub').textContent = `${diagMeta ? diagMeta.code : 'HAL-01'} · ${spNice}`;
+  const modelLabel = formatRuntimeLabel(state.meta);
+  $('sessionModelChip').textContent = modelLabel;
+  $('sessionModelChip').title = (state.meta && (state.meta.llm_model || state.meta.mode)) || modelLabel;
+
+  // Behavior meters
+  updateBehaviorPanel(sess.state || {});
 
   $('readOnlyBanner').hidden = !readOnly;
   if (readOnly) {
@@ -1170,7 +2037,7 @@ function renderSession() {
   const b = sess.briefing;
   $('briefingPanel').hidden = !b;
   if (b) {
-    $('briefingTitle').textContent = `Briefing ${sess.sp}${diagMeta ? ' · ' + diagMeta.code : ''}${sess.entry_mode === 'direct_demo' ? ' · Langsung' : ''}`;
+    $('briefingTitle').textContent = `Briefing ${sess.sp}${diagMeta ? ' · ' + diagMeta.code : ''}`;
     $('briefingText').textContent = `${b.setting || ''} ${b.student_role || ''}`.trim();
     const ul = $('briefingGoals');
     ul.replaceChildren();
@@ -1182,26 +2049,25 @@ function renderSession() {
     $('briefingOut').textContent = b.out_of_scope ? 'Di luar stasiun: ' + b.out_of_scope.join(' ') : '';
   }
 
-  // Action bar & composer visibility
+  // Action controls (contextual: post-close actions appear when session closes!)
   if (diagMeta && Array.isArray(diagMeta.sps)) {
     $('switchSpSelect').replaceChildren(...diagMeta.sps.map(s => {
       const o = document.createElement('option');
       o.value = s.id;
-      o.textContent = `${s.id} · ${s.title}`;
+      o.textContent = formatSpOption(s);
       return o;
     }));
   }
   $('switchSpSelect').value = sess.sp;
-  $('switchSpSelect').hidden = readOnly;
-  $('btnSwitchSp').hidden = readOnly;
-  $('btnResume').hidden = readOnly;
-  $('btnRetrySame').hidden = readOnly;
-  $('btnTryVar').hidden = readOnly;
+  $('spSwitchWrap').hidden = readOnly;
+  $('postCloseActions').hidden = readOnly || !closed;
   $('composerBox').hidden = readOnly;
 
   $('btnSend').disabled = state.busy || readOnly || closed;
   $('btnRecord').disabled = state.busy || readOnly || closed;
   $('btnStop').disabled = !state.recording;
+  $('btnStop').hidden = !state.recording;
+  $('btnRecord').hidden = state.recording || !recognition;
   $('btnResume').disabled = state.busy || !closed;
   $('btnRetrySame').disabled = state.busy || !closed;
   $('btnTryVar').disabled = state.busy || !closed;
@@ -1211,27 +2077,76 @@ function renderSession() {
   const log = $('chatLog');
   log.replaceChildren();
   const history = sess.history || [];
-  if (!history.length) {
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = `Belum ada giliran percakapan. Mulai dengan menyapa ${patientSalutation} secara tenang dan empatik.`;
-    log.append(p);
+  if (!history.length && !state.busy) {
+    log.append(makeStateBox(
+      `Siap memulai wawancara dengan ${patientSalutation}`,
+      `Mulai dengan salam perkenalan yang tenang, lalu gali pengalaman ${patientSalutation} sesuai tujuan ${sess.sp}.`
+    ));
   } else {
     for (const turn of history) {
-      const box = document.createElement('div');
-      box.className = 'turn-box';
-      const u = document.createElement('p');
-      u.className = 'msg-user';
-      const ub = document.createElement('strong');
-      ub.textContent = 'Mahasiswa: ';
-      u.append(ub, document.createTextNode(turn.user));
-      const p = document.createElement('p');
-      p.className = 'msg-patient';
-      const pb = document.createElement('strong');
-      pb.textContent = `Pasien (${patientName}): `;
-      p.append(pb, document.createTextNode(turn.patient));
-      box.append(u, p);
-      log.append(box);
+      const pair = document.createElement('div');
+      pair.className = 'turn-pair';
+
+      // Student bubble (right)
+      const uRow = document.createElement('div');
+      uRow.className = 'bubble-row student';
+      const uBubble = document.createElement('div');
+      uBubble.className = 'bubble student';
+      const uHead = document.createElement('div');
+      uHead.className = 'bubble-head';
+      const uSpk = document.createElement('span');
+      uSpk.className = 'bubble-speaker';
+      uSpk.textContent = 'Mahasiswa';
+      uHead.append(uSpk);
+      const uBody = document.createElement('div');
+      uBody.textContent = turn.user;
+      uBubble.append(uHead, uBody);
+      uRow.append(uBubble);
+
+      // Patient bubble (left)
+      const pRow = document.createElement('div');
+      pRow.className = 'bubble-row patient';
+      const pAv = document.createElement('div');
+      pAv.className = 'patient-avatar sm';
+      renderPortraitInto(pAv, sess.diagnosis_id || (diagMeta && diagMeta.id) || 'halusinasi', patientName);
+
+      const pBubble = document.createElement('div');
+      pBubble.className = 'bubble patient';
+      const pHead = document.createElement('div');
+      pHead.className = 'bubble-head';
+      const pSpk = document.createElement('span');
+      pSpk.className = 'bubble-speaker';
+      pSpk.textContent = patientSalutation;
+      pHead.append(pSpk);
+
+      const metaTag = formatTurnMeta(turn.rewrite_meta);
+      if (metaTag) {
+        const badge = document.createElement('span');
+        badge.className = 'bubble-meta' + (metaTag.cls ? ' ' + metaTag.cls : '');
+        badge.textContent = metaTag.text;
+        pHead.append(badge);
+      }
+
+      const pBody = document.createElement('div');
+      pBody.textContent = turn.patient;
+      pBubble.append(pHead, pBody);
+      pRow.append(pAv, pBubble);
+
+      pair.append(uRow, pRow);
+      log.append(pair);
+    }
+
+    if (state.busy) {
+      const waitRow = document.createElement('div');
+      waitRow.className = 'typing-row';
+      waitRow.setAttribute('role', 'status');
+      const sp = document.createElement('span');
+      sp.className = 'typing-spinner';
+      sp.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span');
+      txt.textContent = `${patientSalutation} sedang menanggapi...`;
+      waitRow.append(sp, txt);
+      log.append(waitRow);
     }
   }
   log.scrollTop = log.scrollHeight;
@@ -1239,7 +2154,7 @@ function renderSession() {
   // Debrief
   renderDebrief(sess.debrief, closed);
 
-  // Debug state
+  // Technical debug inspector
   $('debugState').textContent = JSON.stringify({
     attempt: att,
     revision: sess.revision,
@@ -1257,7 +2172,7 @@ function renderDebrief(debrief, closed) {
   if (!debrief) {
     $('debriefSummary').textContent = closed
       ? 'Debrief belum tersedia untuk sesi ini.'
-      : 'Sesi masih berjalan. Tutup percakapan (mis. "Kita cukupkan dulu, terima kasih.") untuk menghasilkan debrief formatif.';
+      : 'Sesi masih berjalan. Tutup percakapan (mis. "Terima kasih atas waktunya, Pak. Sampai jumpa.") untuk menghasilkan debrief formatif.';
     $('debriefSuggestionBox').hidden = true;
     return;
   }
@@ -1284,14 +2199,13 @@ function renderDebrief(debrief, closed) {
       li.append(top);
       if (item.quotes && item.quotes.length) {
         const q = document.createElement('div');
-        q.className = 'quote';
-        q.textContent = `Kutipan: “${item.quotes[0]}”`;
+        q.className = 'quote-block';
+        q.textContent = `“${item.quotes[0]}”`;
         li.append(q);
       }
       if (item.note && !item.note.endsWith('_verified')) {
         const note = document.createElement('div');
-        note.className = 'muted';
-        note.style.fontSize = '12.5px';
+        note.className = 'debrief-note';
         note.textContent = item.note;
         li.append(note);
       }
@@ -1313,6 +2227,11 @@ function renderDebrief(debrief, closed) {
 
 async function runSessionAction(kind, message = '') {
   if (!state.activeSession || state.busy) return;
+  if (kind === 'message' && !String(message || '').trim()) {
+    showToast('Ketik ucapan mahasiswa terlebih dahulu.', true);
+    $('msgInput').focus();
+    return;
+  }
   state.busy = true;
   renderSession();
   try {
@@ -1342,7 +2261,8 @@ async function runSessionAction(kind, message = '') {
       $('msgInput').value = '';
       if ($('chkAudio').checked) speak(res.response);
       if (res.session.state.lifecycle === 'closed') {
-        showToast('Sesi ditutup. Debrief formatif siap dibaca!');
+        showToast('Sesi ditutup. Debrief formatif siap dibaca.');
+        $('debriefPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     } else {
       showToast('Status sesi diperbarui.');
@@ -1356,11 +2276,20 @@ async function runSessionAction(kind, message = '') {
 }
 
 $('btnSend').onclick = () => runSessionAction('message', $('msgInput').value);
+$('msgInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!$('btnSend').disabled) runSessionAction('message', $('msgInput').value);
+  }
+});
 $('btnResume').onclick = () => runSessionAction('resume');
 $('btnRetrySame').onclick = () => runSessionAction('retry_same');
 $('btnTryVar').onclick = () => runSessionAction('try_variation');
 $('btnSwitchSp').onclick = () => runSessionAction('sp');
-$('btnReplay').onclick = () => speak(state.lastReply);
+$('btnReplay').onclick = () => {
+  if (!state.lastReply) return showToast('Belum ada jawaban pasien untuk diputar ulang.');
+  speak(state.lastReply);
+};
 $('btnExport').onclick = () => {
   if (!state.activeSession) return;
   const blob = new Blob([JSON.stringify({ attempt: state.activeAttempt, session: state.activeSession }, null, 2)], { type: 'application/json' });
@@ -1388,7 +2317,7 @@ function updateVoiceStatus() {
   const base = note.dataset.base || (note.dataset.base = note.textContent);
   note.textContent = v
     ? `${base} Suara TTS aktif: ${v.name} (${v.lang}).`
-    : `${base} Tips: buka di Microsoft Edge atau Chrome online untuk suara Indonesia natural (Microsoft Ardi).`;
+    : `${base} Untuk suara Indonesia natural, buka di Edge atau Chrome dengan suara sistem id-ID.`;
 }
 if ('speechSynthesis' in window) {
   speechSynthesis.onvoiceschanged = updateVoiceStatus;
@@ -1412,7 +2341,7 @@ if (Recognition) {
   recognition.lang = 'id-ID';
   recognition.continuous = false;
   recognition.interimResults = false;
-  recognition.onstart = () => { state.recording = true; renderSession(); showToast('Merekam ucapan…'); };
+  recognition.onstart = () => { state.recording = true; renderSession(); showToast('Merekam ucapan...'); };
   recognition.onresult = e => {
     $('msgInput').value = Array.from(e.results).map(r => r[0].transcript).join(' ');
     showToast('Transkrip siap. Periksa teks sebelum mengirim.');
@@ -1432,11 +2361,15 @@ if (Recognition) {
 async function init() {
   try {
     state.meta = await api('/api/meta');
-    $('modeBadge').textContent = state.meta.mode || 'Local';
+    const shortMode = formatRuntimeLabel(state.meta);
+    $('modeBadge').textContent = shortMode;
+    $('runtimeChip').title = state.meta.llm_model || state.meta.mode || shortMode;
+    $('runtimeDot').className = 'status-dot ' + (state.meta.llm_enabled ? 'live' : 'warn');
     if (state.meta.demo_seeded) $('demoQuickBox').hidden = false;
     initDiagnosisPickers();
   } catch {
     $('modeBadge').textContent = 'Offline';
+    $('runtimeDot').className = 'status-dot err';
   }
   try {
     const me = await api('/api/auth/me');

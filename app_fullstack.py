@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -105,6 +106,16 @@ def make_fullstack_handler(
             self.end_headers()
             self.wfile.write(body)
 
+        def send_png(self, path: Path):
+            body = path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+
         def _read_json_body(self) -> dict:
             raw_len = self.headers.get("Content-Length", "0")
             try:
@@ -162,6 +173,16 @@ def make_fullstack_handler(
                     return self.send_html(200, ROOT / "web/app.html")
                 if path == "/demo":
                     return self.send_html(200, ROOT / "web/demo.html")
+                if path.startswith("/assets/portraits/"):
+                    fname = path.split("/")[-1]
+                    if re.fullmatch(r"[a-z0-9_]+\.png", fname):
+                        for candidate in (
+                            ROOT / "playground/apps/client/public/assets/portraits" / fname,
+                            ROOT / "deploy/cloudflare/public/assets/portraits" / fname,
+                        ):
+                            if candidate.is_file():
+                                return self.send_png(candidate)
+                    return self.send_json(404, {"error": "Aset tidak ditemukan."})
                 if path in ("/api/status", "/api/sim/status"):
                     return self.send_json(200, playground_sim_status)
                 if path in ("/api/tts/status", "/api/stt/status"):
@@ -184,6 +205,8 @@ def make_fullstack_handler(
                             "variations": list(CASE_VARIATIONS.values()),
                             "diagnoses": diagnoses,
                             "mode": mode_label,
+                            "llm_enabled": bool(playground_sim_status.get("llm_enabled")),
+                            "llm_model": playground_sim_status.get("llm_model"),
                             "demo_seeded": demo_seeded,
                         },
                     )
