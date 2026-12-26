@@ -7,7 +7,7 @@ Arsitektur produksi split yang hemat RAM, bebas CORS, bebas bug cookie lintas do
   - `/playground/` → **2D Pixel Art Bangsal Playground** (Phaser 3 + React)
   - `/api/*` & `/health` → di-proxy **same-origin** ke VPS GreenCloud
 - **Backend AI + LLM (VPS GreenCloud — 4 vCPU EPYC-Rome / 7.7 GiB RAM, Single-Node Swarm):** `https://api-psychnurse.ngaskep.web.id`
-  - `llama` (`ghcr.io/ggml-org/llama.cpp:server`): auto-download `student-qwen3-1.7b-all7-v1-Q4_K_M.gguf` (~1.03 GB) dari Hugging Face `salmanid/psychnurse-student-qwen3-1.7b-all7-v1`, internal Swarm network saja (`memory limit 2.5G`, `cpus 3.0`, `--threads 3 --ctx-size 2048 --parallel 1`)
+  - `llama` (`ghcr.io/ggml-org/llama.cpp:server`): auto-download `student-qwen3-1.7b-sp1-sp4-v2-Q4_K_M.gguf` (~1.03 GB) dari Hugging Face `salmanid/psychnurse-student-qwen3-1.7b-sp1-sp4-v2`, internal Swarm network saja (`memory limit 2.5G`, `cpus 3.0`, `--threads 3 --ctx-size 2048 --parallel 1 --flash-attn on`)
   - `api` (`psychnurse-api:latest`): melayani Web Dashboard API + 2D Playground `/api/sim/*` sekaligus (`memory limit 512M`, `cpus 1.0`)
 
 ---
@@ -85,6 +85,6 @@ npm run deploy
 ## Bagian 3 — Verifikasi End-to-End Sebelum Presentasi
 
 1. Buka **`https://psychnurse.ngaskep.web.id`** → login pakai akun demo **`mhs.ayu` / `demo1234`** (atau **`dosen.salman` / `demo1234`**).
-2. Mulai sesi **SP1 Halusinasi Auditori (Ardi)** → ketik sapaan → pastikan respons pasien datang dari `student-qwen3-1.7b-all7-v1` (cek badge mode di header) + suara TTS berbunyi.
+2. Mulai sesi **SP1 Halusinasi Auditori (Ardi)** → ketik sapaan → pastikan respons pasien datang dari `student-qwen3-1.7b-sp1-sp4-v2` (cek badge mode di header) + suara TTS berbunyi.
 3. Klik **`2D Bangsal Playground ↗`** di topbar → buka **`https://psychnurse.ngaskep.web.id/playground/`** → pastikan avatar, map 2D pixel art, portrait (`/assets/portraits/ardi.png`), dan percakapan live terhubung ke backend VPS.
 4. Update link Live Demo di `README.md` dan slide Canva!

@@ -21,11 +21,11 @@ services:
       LLAMA_CACHE: /models
     command:
       - --hf-repo
-      - salmanid/psychnurse-student-qwen3-1.7b-all7-v1
+      - salmanid/psychnurse-student-qwen3-1.7b-sp1-sp4-v2
       - --hf-file
-      - student-qwen3-1.7b-all7-v1-Q4_K_M.gguf
+      - student-qwen3-1.7b-sp1-sp4-v2-Q4_K_M.gguf
       - --alias
-      - student-qwen3-1.7b-all7-v1
+      - student-qwen3-1.7b-sp1-sp4-v2
       - --host
       - 0.0.0.0
       - --port
@@ -38,6 +38,8 @@ services:
       - "2048"
       - --parallel
       - "1"
+      - --flash-attn
+      - "on"
     volumes:
       - psychnurse_models:/models
     networks:
@@ -61,7 +63,7 @@ services:
       PSYCHNURSE_PORT: "8780"
       PSYCHNURSE_DB: /data/fullstack.sqlite3
       PSYCHNURSE_LLM_URL: http://llama:8081
-      PSYCHNURSE_LLM_MODEL: student-qwen3-1.7b-all7-v1
+      PSYCHNURSE_LLM_MODEL: student-qwen3-1.7b-sp1-sp4-v2
       PSYCHNURSE_LLM_SPS: SP1,SP2,SP3,SP4
       PSYCHNURSE_ALLOWED_ORIGINS: psychnurse.ngaskep.web.id,api-psychnurse.ngaskep.web.id
     ports:

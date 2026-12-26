@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PSYCHNURSE_PORT=8780 \
     PSYCHNURSE_DB=/data/fullstack.sqlite3 \
     PSYCHNURSE_LLM_URL=http://llama:8081 \
-    PSYCHNURSE_LLM_MODEL=student-qwen3-1.7b-all7-v1 \
+    PSYCHNURSE_LLM_MODEL=student-qwen3-1.7b-sp1-sp4-v2 \
     PSYCHNURSE_LLM_SPS=SP1,SP2,SP3,SP4 \
     PSYCHNURSE_ALLOWED_ORIGINS=psychnurse.ngaskep.web.id
 
