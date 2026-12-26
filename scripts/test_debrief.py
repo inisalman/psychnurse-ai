@@ -54,6 +54,17 @@ class DebriefTests(unittest.TestCase):
         self.assertEqual(result["practice_status"], "practiced")
         self.assertTrue(result["next_attempt_suggestion"]["action"])
         self.assertEqual(len([result["next_attempt_suggestion"]]), 1)
+        self.assertEqual(result["next_attempt_suggestion"], {
+            "action": "Pada percobaan berikutnya, tanyakan situasi yang biasanya memicu suara.",
+            "targets_criterion": "assessment",
+        })
+
+        # One question can cover both time and trigger. Old transcripts may lack routing.
+        history[2] = {"user": "Kapan suara itu muncul? Pada keadaan apa, apakah waktu sendiri?",
+                      "patient": "Biasanya malam hari, waktu saya sendirian."}
+        complete = evaluate_sp1_session(history, self.spec)
+        self.assertEqual(complete["next_attempt_suggestion"]["targets_criterion"], "practice")
+        self.assertIn("semua dimensi SP1", complete["next_attempt_suggestion"]["action"])
 
     def test_refusal_credits_communication_and_marks_skill_not_evaluable(self):
         history = turns(

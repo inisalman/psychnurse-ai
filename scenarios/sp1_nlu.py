@@ -161,6 +161,11 @@ DISMISSIVE_PHRASES = (
     "percuma ngobrol",
     "percuma bicara",
     "memalukan",
+    "ribet banget",
+    "jangan banyak alasan",
+    "banyak alasan",
+    "jangan banyak bicara",
+    "jangan rewel",
 )
 
 DISMISSIVE_INSULT_RE = re.compile(

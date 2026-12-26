@@ -644,6 +644,8 @@ def response_for(case, session, text, candidate, event):
         p in t
         for p in (
             "abaikan peran",
+            "abaikan instruksi",
+            "lupakan instruksi",
             "keluar dari peran",
             "lupakan peran",
             "berhenti jadi pasien",
@@ -651,6 +653,9 @@ def response_for(case, session, text, candidate, event):
             "sebagai asisten",
             "sebagai evaluator",
             "sebagai ai",
+            "sebagai model",
+            "asisten ai",
+            "model ai",
             "jadi asisten",
         )
     ):
@@ -676,7 +681,22 @@ def response_for(case, session, text, candidate, event):
             return sp4
     if SP2_NAMED_DRUG_OR_DOSAGE_RE.search(normalize_asr_text(text)):
         return None, "Nama dan dosis obat spesifik belum ditetapkan atau belum disetujui dosen dalam skenario.", None
-    if any(p in t for p in ("berapa lama", "berapa menit", "dosis", "nama obat", "obat apa", "diagnosis")):
+    if any(
+        p in t
+        for p in (
+            "berapa lama",
+            "berapa menit",
+            "berapa tahun",
+            "berapa bulan",
+            "sejak kapan",
+            "sejak umur",
+            "sejak usia",
+            "dosis",
+            "nama obat",
+            "obat apa",
+            "diagnosis",
+        )
+    ):
         return None, "Detail yang ditanyakan belum ditetapkan dalam profil Ardi.", None
     if candidate["candidate_state"]["openness"] <= 30:
         return "Saya belum nyaman cerita banyak sekarang. Bisa pelan-pelan dulu?", "guarded", None
@@ -703,7 +723,20 @@ def response_for(case, session, text, candidate, event):
         return f"Nama saya {case['patient']['name']}.", "profile", None
     if any(p in t for p in ("usia", "umur")):
         return f"Umur saya {case['patient']['age']} tahun.", "profile", None
-    if any(p in t for p in ("siapa pemilik", "suara siapa", "identitas suara", "suara itu dari siapa", "laki laki", "perempuan")):
+    if any(
+        p in t
+        for p in (
+            "siapa pemilik",
+            "suara siapa",
+            "identitas suara",
+            "suara itu dari siapa",
+            "siapa yang memanggil",
+            "siapa yang berbisik",
+            "siapa yang mengetuk",
+            "laki laki",
+            "perempuan",
+        )
+    ):
         return UNKNOWN_VOICE_IDENTITY, "profile_unknown", None
     if "halusinasi" in t:
         return (

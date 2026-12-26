@@ -546,7 +546,7 @@ class FullStackStoreFeatureTests(unittest.TestCase):
         base = DemoStore(self.db_path)
 
         def fake_gen(_messages):
-            return {"response": "Iya, malam hari waktu sendiri suara itu sering datang lagi, Ners.", "latency_s": 0.12, "error": None}
+            return {"response": "Terima kasih, Ners. Saya mau cerita pelan-pelan.", "latency_s": 0.12, "error": None}
 
         adapter = LiveRewriteAdapter(base, llm_model="mock-student", generate_fn=fake_gen)
         store = FullStackStore(self.db_path, sim_store=adapter)
@@ -560,10 +560,10 @@ class FullStackStoreFeatureTests(unittest.TestCase):
             revision=0,
             request_id="req-llm-1",
             kind="message",
-            message="Kapan biasanya suara itu muncul, Pak?",
+            message="Saya mengerti pasti tidak nyaman dan menakutkan ya, Pak. Terima kasih sudah mau bercerita.",
         )
         self.assertEqual(res["rewrite_meta"]["mode"], "llm_rewrite")
-        self.assertIn("malam hari", res["response"].lower())
+        self.assertIn("saya mau cerita pelan-pelan", res["response"].lower())
 
         # Reloading from DB must reflect the persisted rewritten transcript
         reloaded = store.get_attempt(user, sid)

@@ -3,8 +3,47 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import re
 
 from scenarios.clinical_fact_guard import normalize_text
+from scenarios.sp1_nlu import normalize_asr_text
+
+
+ASSESSMENT_QUESTIONS = {
+    "isi": (
+        "apa yang dikatakan suara",
+        r"apa yang (?:\w+ ){0,2}(?:dengar|dikatakan)|(?:isi|bunyi|kedengaran) (?:suara|apa)|"
+        r"(?:dengar|bilang|ngomong) apa|suara apa yang|suara (?:itu )?seperti apa",
+    ),
+    "frekuensi": (
+        "seberapa sering suara muncul",
+        r"seberapa sering|berapa (?:kali|sering)|terus menerus|sewaktu waktu|sesekali",
+    ),
+    "waktu": (
+        "kapan suara biasanya muncul",
+        r"kapan|jam berapa|waktu apa|pagi|siang|sore|malam",
+    ),
+    "pencetus": (
+        "situasi yang biasanya memicu suara",
+        r"pencetus|pemicu|dipicu|keadaan apa|situasi apa|(?:waktu|saat|pas|lagi) (?:sendiri|sendirian)",
+    ),
+    "perasaan": (
+        "apa yang Ardi rasakan saat mendengar suara",
+        r"perasaan|rasakan|merasa|rasanya|takut|cemas",
+    ),
+    "respons": (
+        "apa yang Ardi lakukan ketika suara datang",
+        r"lakukan|dilakukan|ngapain|respons|reaksi",
+    ),
+    "upaya_menghadapi": (
+        "apa yang sudah Ardi coba untuk menghadapi suara dan apakah itu membantu",
+        r"menghadapi|mengatasi|cara|(?:apa|pernah|sudah) (?:\w+ )?coba|"
+        r"(?:apakah|dengan) .*\b(?:membantu|mereda|hilang)",
+    ),
+}
+
+ASSESSMENT_ROUTINGS = frozenset({"", "profile", "profile_elaboration", "profile_quote_confirmation"})
+VOICE_CONTEXT = re.compile(r"\b(?:suara|bisikan|halusinasi|(?:men)?dengar(?:nya)?|terdengar|kedengaran)\b")
 
 
 def _criterion(status, quotes=None, note=""):
@@ -142,7 +181,36 @@ def _refusal_followup(history):
     return "insufficient_evidence", history[decline_at]
 
 
-def _suggestion(practice_status, missing):
+def _assessment_suggestion(history, spec):
+    covered = set()
+    for turn in history:
+        if (turn.get("routing") or "") not in ASSESSMENT_ROUTINGS:
+            continue
+        question = normalize_asr_text(turn.get("user") or "")
+        if not VOICE_CONTEXT.search(question):
+            continue
+        for dimension, (_, pattern) in ASSESSMENT_QUESTIONS.items():
+            if re.search(rf"\b(?:{pattern})\b", question):
+                covered.add(dimension)
+
+    dimensions = [item["id"] for item in (spec or {}).get("assessment_dimensions", [])]
+    for dimension in dimensions or ASSESSMENT_QUESTIONS:
+        if dimension not in covered and dimension in ASSESSMENT_QUESTIONS:
+            topic, _ = ASSESSMENT_QUESTIONS[dimension]
+            return {
+                "action": f"Pada percobaan berikutnya, tanyakan {topic}.",
+                "targets_criterion": "assessment",
+            }
+    return {
+        "action": (
+            "Pengkajian sudah mencakup semua dimensi SP1. Pada percobaan berikutnya, coba variasi "
+            "kondisi awal lain dan sesuaikan tempo latihan dengan kesiapan Ardi."
+        ),
+        "targets_criterion": "practice",
+    }
+
+
+def _suggestion(practice_status, missing, history, spec):
     if practice_status == "willing_not_practiced":
         return {
             "action": "Pada percobaan berikutnya, setelah Ardi bilang ia mau coba, minta ia mengucapkan: pergi, saya tidak mau dengar, lalu tanyakan bagaimana rasanya.",
@@ -173,14 +241,10 @@ def _suggestion(practice_status, missing):
             "action": "Jelaskan menghardik dengan kalimat yang bisa diucapkan Ardi: pergi, saya tidak mau dengar.",
             "targets_criterion": "explanation",
         }
-    return {
-        "action": "Pada percobaan berikutnya, gali satu dimensi pengkajian yang belum ditanyakan, misalnya frekuensi atau cara Ardi menghadapi suara.",
-        "targets_criterion": "assessment",
-    }
+    return _assessment_suggestion(history, spec)
 
 
 def evaluate_sp1_session(history, spec=None):
-    del spec
     history = deepcopy(history)
     explained = _explained(history)
     offered = _offered(history)
@@ -254,7 +318,7 @@ def evaluate_sp1_session(history, spec=None):
     }
 
     missing = [name for name, item in sp_execution.items() if item["status"] in {"not_offered", "not_practiced", "incorrect"}]
-    suggestion = _suggestion(practice_status, missing)
+    suggestion = _suggestion(practice_status, missing, history, spec)
     if practice_status == "declined":
         summary = "Komunikasi yang menghormati penolakan mendapat kredit. Keterampilan menghardik belum bisa dievaluasi."
     elif practice_status == "practiced":

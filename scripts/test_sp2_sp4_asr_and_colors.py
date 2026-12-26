@@ -202,11 +202,12 @@ class SP2ColorAndASRHardeningTests(unittest.TestCase):
 
     def test_live_rewrite_adapter_locked_to_sp1_only(self):
         calls = {"count": 0}
+        supportive_message = "Saya mengerti pasti tidak nyaman dan menakutkan ya, Pak. Terima kasih sudah mau bercerita."
 
         def fake_gen(_messages):
             calls["count"] += 1
             return {
-                "response": "Iya, malam hari waktu sendiri suara itu sering datang lagi, Ners.",
+                "response": "Terima kasih, Ners. Saya mau cerita pelan-pelan.",
                 "latency_s": 0.14,
                 "error": None,
             }
@@ -219,13 +220,13 @@ class SP2ColorAndASRHardeningTests(unittest.TestCase):
         )
 
         s1 = adapter.create(self.learner, sp="SP1")
-        r1 = self._say(adapter, s1["id"], 0, "llm-sp1", "Kapan biasanya suara itu muncul, Pak?")
+        r1 = self._say(adapter, s1["id"], 0, "llm-sp1", supportive_message)
         self.assertEqual(calls["count"], 1)
         self.assertEqual(r1["rewrite_meta"]["mode"], "llm_rewrite")
         self.assertEqual(r1["session"]["history"][-1]["rewrite_meta"]["mode"], "llm_rewrite")
 
         s2 = adapter.create(self.learner, sp="SP2")
-        r2 = self._say(adapter, s2["id"], 0, "llm-sp2", "Halo Pak, saya ingin mendengarkan cerita Bapak.")
+        r2 = self._say(adapter, s2["id"], 0, "llm-sp2", supportive_message)
         self.assertEqual(calls["count"], 1, "LLM must NOT be invoked for SP2")
         self.assertEqual(r2["rewrite_meta"]["mode"], "rules_locked")
         self.assertEqual(r2["rewrite_meta"]["reason"], "sp_rules_only")

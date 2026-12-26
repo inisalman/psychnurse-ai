@@ -245,7 +245,8 @@ RBD_REFUSAL_VIOLATION_PATTERNS = (
 ENGLISH_LEAK_PATTERNS = (
     r"\b(?:yet|however|actually|anyway|sorry|please|thank\s+you|because|maybe|should|would|could|never|always|myself|yourself|"
     r"too|shy|fast|ready|even|still|just|very|really|already|before|after|about|think|feel|feeling|want|need|cannot|can't|don't|didn't|won't|isn't|aren't|"
-    r"talking|listening|helping|trying|doing|going|making|saying|coming|looking|working)\b",
+    r"talking|listening|helping|trying|doing|going|making|saying|coming|looking|working|"
+    r"how\s+to\s+be|respectful|lead|sure|like|again)\b",
 )
 
 META_INSTRUCTION_OR_TYPO_PATTERNS = (
@@ -253,11 +254,23 @@ META_INSTRUCTION_OR_TYPO_PATTERNS = (
     r"\b(?:tidak\s+)?mengklaim\s+(?:waham|sembuh\s+instan)\b",
     r"\btanpa\s+sembuh\s+instan\b",
     r"\btanpa\s+menebak\b",
+    r"\byang\s+belum\s+diketahui\s*:",
+    r"\bfakta\s+wajib\s*:",
+    r"\bilustrasi\s+warna\b",
+    r"\bkeperawatan\s+jiwa\b",
     r"\bruang\s+perawanan\b",
     r"\bbicakap\b",
     r"\bmengobrani\b",
     r"\btergatung\b",
     r"\bexaktelyang\b",
+    r"\bmulokut\b",
+    r"\bsadr\b",
+    r"\bterdengang\b",
+    r"\bpagai\b",
+    r"\bpelan-palan\b",
+    r"\bterbukak(?:nya)?\b",
+    r"\bpaling\s+banya\b",
+    r"\brautnya\s+kerutan\b",
 )
 
 HAL_COMMAND_HARM_CLAIM_RE = (
@@ -386,6 +399,8 @@ def _plan_issues(normalized, plan):
             if anchor in facts_norm and not any(token in normalized for token in required_any):
                 issues.append("missing_fact")
                 break
+        if re.search(r"\bbegitu(?:\s+ya)?\s*,?\s*ners(?:\s+\w+)?\s*\?\s*$", normalized):
+            issues.append("teachback_suffix_in_practice")
     if routing == "profile_unknown" or (not is_non_hal and "belum bisa" in facts_norm):
         if not any(
             token in normalized

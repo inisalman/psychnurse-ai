@@ -181,12 +181,13 @@ class LiveRewriteAdapter:
                 if (self.rewrite_sp_core and active_sp in {"SP2", "SP3", "SP4"})
                 else CONVERSATION_ROUTINGS
             )
-        if not plan.get("call_model") or plan.get("routing") not in eligible_routings:
+        routing = plan.get("routing")
+        if not plan.get("call_model") or routing not in eligible_routings:
             meta_locked = {
                 "mode": "rules_locked",
                 "reason": "guardrail_or_sp_state",
                 "sp": active_sp,
-                "routing": plan.get("routing"),
+                "routing": routing,
                 "fallback": None,
                 "retries": 0,
             }

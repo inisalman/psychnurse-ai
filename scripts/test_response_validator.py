@@ -99,6 +99,27 @@ def main():
             "pass",
             None,
         ),
+        (
+            "Blocks trailing 'Begitu, Ners Ayu?' on profile intro",
+            "Waalaikumussalam, selamat pagi, Ners. Panggil saya Ardi saja. Begitu, Ners Ayu?",
+            {"routing": "profile", "sp": "SP1", "facts": ["Waalaikumussalam, selamat pagi, Ners. Panggil saya Ardi saja."]},
+            "blocked",
+            "teachback_suffix_in_practice",
+        ),
+        (
+            "Blocks verbatim schema leak 'Yang belum diketahui:'",
+            "Sebenarnya dulu saya lumayan rapi, Ners. Yang belum diketahui: tidak ada.",
+            {"routing": "hdr_positive_aspects", "sp": "SP1", "facts": ["Dulu lumayan rapi."]},
+            "blocked",
+            "meta_instruction_leak",
+        ),
+        (
+            "Blocks newly caught English leaks and morphology typos",
+            "Saya masih belajar how to be more respectful, Ners.",
+            {"routing": "guarded", "sp": "SP1", "facts": ["Belum nyaman cerita lebih jauh."]},
+            "blocked",
+            "english_word_leak",
+        ),
     ]
     for name, response, plan, expected, expected_issue in plan_cases:
         result = validate_patient_response(response, plan)
